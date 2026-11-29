@@ -8,14 +8,14 @@ from markupsafe import Markup, escape
 from odoo import api, fields, models
 from odoo.tools import html2plaintext
 
-from .tools import CONSENT_WINDOW_HOURS, GIFT_NAMES, MESSAGES, bean_row, extract_code, fmt_token, keyword_intent, normalize_phone
+from .tools import CONSENT_WINDOW_HOURS, GIFT_NAMES, MESSAGES, bean_row, extract_code_ex, fmt_token, keyword_intent, normalize_phone
 
 _logger = logging.getLogger(__name__)
 
 STALE_HOURS = 2  # inbound messages older than this (history sync, very late webhooks) are not answered
 
 TZ = pytz.timezone("Europe/Istanbul")
-BACKOFF_MIN = [1, 5, 15, 60, 240]
+BACKOFF_MIN = [1, 1, 2, 5, 15, 60, 240]
 PENDING_RETRY_MIN = 2  # backup only: paying the bill wakes the waiting scans at once
 PAID_STATES = ("paid", "done", "invoiced")
 
@@ -28,6 +28,7 @@ class CzLoyaltyInbound(models.Model):
     wa_message_id = fields.Many2one("whatsapp.message", ondelete="set null", index=True)
     msg_uid = fields.Char(index=True, help="Meta message id; Meta can deliver the same message twice")
     mobile_raw = fields.Char()
+    code = fields.Char(index=True, help="Receipt code found in the message (scanned or typed)")
     phone = fields.Char(index=True)
     body = fields.Text()
     received_at = fields.Datetime(default=fields.Datetime.now, required=True)
@@ -93,7 +94,7 @@ class CzLoyaltyInbound(models.Model):
             return
         waiting = self.browse()
         for code in codes:
-            waiting |= self.search([("state", "=", "pending"), ("body", "ilike", code)])
+            waiting |= self.search([("state", "in", ("pending", "failed")), "|", ("code", "=", code), ("body", "ilike", code)])
         if waiting:
             waiting.write({"next_attempt_at": fields.Datetime.now()})
             cron = self.env.ref("cz_loyalty.ir_cron_cz_loyalty_inbound", raise_if_not_found=False)
@@ -122,6 +123,54 @@ class CzLoyaltyInbound(models.Model):
                 rec._schedule_retry(str(e))
             self.env.cr.commit()
 
+    @api.model
+    def _cron_safety_net(self, lookback_min=180):
+        """Every few minutes: nothing a guest sends may be lost or left unanswered without someone knowing.
+        1) inbound WhatsApp messages with no queue record are queued; 2) stuck, dead and unsent replies are reported."""
+        cfg = self.env["cz.loyalty.config"].get()
+        if cfg.mode == "off":
+            return
+        now = fields.Datetime.now()
+        WA = self.env["whatsapp.message"].sudo()
+        acc = [("wa_account_id", "in", cfg.wa_account_ids.ids)] if cfg.wa_account_ids else []
+        problems = []
+        inbound = WA.search(acc + [("message_type", "=", "inbound"), ("msg_uid", "!=", False),
+                                   ("create_date", ">=", now - timedelta(minutes=lookback_min)),
+                                   ("create_date", "<", now - timedelta(minutes=1))])
+        if inbound:
+            known = set(self.search([("msg_uid", "in", inbound.mapped("msg_uid"))]).mapped("msg_uid"))
+            missing = inbound.filtered(lambda m: m.msg_uid not in known)
+            if missing:
+                created = self._enqueue(missing)
+                if created:
+                    problems.append("%s mesaj sıraya geri alındı: %s" % (len(created), ", ".join(created.mapped("phone") or [])))
+                    cron = self.env.ref("cz_loyalty.ir_cron_cz_loyalty_inbound", raise_if_not_found=False)
+                    if cron:
+                        cron._trigger()
+        ICP = self.env["ir.config_parameter"].sudo()
+        last = int(ICP.get_param("cz_loyalty.last_failed_wa_id", 0) or 0)
+        failed = WA.search(acc + [("message_type", "=", "outbound"), ("state", "=", "error"), ("id", ">", last),
+                                  ("wa_template_id", "=", False), ("create_date", ">=", now - timedelta(hours=23))], order="id")
+        if failed:
+            ICP.set_param("cz_loyalty.last_failed_wa_id", failed[-1].id)
+            problems += ["Gönderilemedi %s: %s %s" % (w.mobile_number, w.failure_type or "", (w.failure_reason or "")[:120])
+                         for w in failed]
+        stuck = self.search([("state", "in", ("queued", "failed")), ("received_at", "<", now - timedelta(minutes=10))])
+        if stuck:
+            problems.append("%s mesaj 10 dakikadan uzun süredir bekliyor" % len(stuck))
+        dead = self.search([("state", "=", "dead"), ("write_date", ">=", now - timedelta(minutes=lookback_min)),
+                            ("write_date", "<", now - timedelta(minutes=0))])
+        last_dead = int(ICP.get_param("cz_loyalty.last_dead_id", 0) or 0)
+        dead = dead.filtered(lambda r: r.id > last_dead)
+        if dead:
+            ICP.set_param("cz_loyalty.last_dead_id", max(dead.ids))
+            problems.append("%s mesaj cevaplanamadı: %s" % (len(dead), ", ".join(dead.mapped("phone") or [])))
+        if problems:
+            _logger.warning("cz_loyalty safety net: %s", " | ".join(problems))
+            if cfg.alert_partner_ids:
+                cfg.message_post(body=Markup("<b>Kakao Hazinesi uyarı</b><br/>") + Markup("<br/>").join(escape(p) for p in problems),
+                                 partner_ids=cfg.alert_partner_ids.ids, message_type="comment", subtype_xmlid="mail.mt_comment")
+
     def _schedule_retry(self, error):
         self.ensure_one()
         attempts = self.attempts + 1
@@ -140,8 +189,12 @@ class CzLoyaltyInbound(models.Model):
         if not cfg.is_allowed(self.phone):
             self.write({"state": "ignored", "result": "staff" if cfg.is_staff(self.phone) else "not_allowed"})
             return
-        code = extract_code(self.body)
+        code, bare = extract_code_ex(self.body)
+        if code and bare and not self.env["pos.order"].sudo().search_count([("cz_loyalty_code", "=", code)]):
+            code = False  # 8 typed characters that are not one of our receipts: a normal message
         if code:
+            if self.code != code:
+                self.code = code
             return self._handle_code(cfg, code)
         member = self.env["cz.loyalty.member"].sudo().search([("phone", "=", self.phone)], limit=1)
         intent = keyword_intent(self.body)
@@ -228,16 +281,25 @@ class CzLoyaltyInbound(models.Model):
         Ledger = self.env["cz.loyalty.ledger"].sudo()
         earned = Ledger.search([("pos_order_id", "=", order.id), ("kind", "=", "earn")], limit=1)
         if earned:
-            if self.state == "pending" and earned.member_id.phone == self.phone:
-                # This scan was waiting for the payment, and the guest scanned again meanwhile: already credited.
-                return self._finish("superseded", False, earned.member_id)
+            if earned.member_id.phone == self.phone:
+                if self.state == "pending":
+                    # This scan was waiting for the payment, and the guest scanned again meanwhile: already credited.
+                    return self._finish("superseded", False, earned.member_id)
+                # The same guest scanned the same receipt again: reassure, do not accuse.
+                return self._finish("already_yours", MESSAGES["already_yours"].format(
+                    **self._progress(cfg, earned.member_id.beans)), earned.member_id)
             return self._finish("used", MESSAGES["used"])
         member, is_new = self.env["cz.loyalty.member"]._find_or_create(self.phone, self._profile_name())
         if member.blocked:
             return self._finish("blocked", False, member)
         skip_daily = cfg.mode == "test" and cfg.test_skip_daily_limit
+        # One bean per business day of the RECEIPT (06:00 → 06:00), so receipts from different days scanned
+        # together (e.g. sealed pre-launch receipts on launch day) each count.
+        day_start = self._local_day_start_utc(order.date_order)
         if not skip_daily and Ledger.search_count([
-                ("member_id", "=", member.id), ("kind", "=", "earn"), ("create_date", ">=", self._local_day_start_utc())]):
+                ("member_id", "=", member.id), ("kind", "=", "earn"),
+                ("pos_order_id.date_order", ">=", day_start),
+                ("pos_order_id.date_order", "<", day_start + timedelta(days=1))]):
             return self._finish("daily", MESSAGES["daily"], member)
         before = member.beans
         base = {"member_id": member.id, "pos_order_id": order.id, "pos_config_id": order.config_id.id,
@@ -269,9 +331,15 @@ class CzLoyaltyInbound(models.Model):
             member.awaiting_consent = True
             texts.append(MESSAGES["consent"].format(kvkk_url=cfg.kvkk_url or ""))
             result += "_new"
+        # Close the other waiting scans of this receipt by this guest BEFORE anything is sent, so a lock
+        # conflict can only roll back silently and retry, never after a reply already went out.
+        siblings = self.search([("id", "!=", self.id), ("state", "in", ("pending", "queued", "failed")),
+                                ("phone", "=", self.phone), "|", ("code", "=", order.cz_loyalty_code),
+                                ("body", "ilike", order.cz_loyalty_code)])
+        if siblings:
+            self.env.cr.execute("SELECT id FROM cz_loyalty_inbound WHERE id IN %s FOR UPDATE NOWAIT", (tuple(siblings.ids),))
+            siblings.write({"state": "done", "result": "superseded"})
         res = self._finish(result, texts, member)
-        self.search([("id", "!=", self.id), ("state", "=", "pending"), ("phone", "=", self.phone),
-                     ("body", "ilike", order.cz_loyalty_code)]).write({"state": "done", "result": "superseded"})
         if result.startswith("gift_"):
             self._send_gift_qr(reward)
         return res
@@ -353,8 +421,8 @@ class CzLoyaltyInbound(models.Model):
         return "%d %s" % (day.day, months[day.month - 1])
 
     @staticmethod
-    def _local_day_start_utc():
-        local_now = datetime.now(TZ)
+    def _local_day_start_utc(at_utc=None):
+        local_now = pytz.utc.localize(at_utc).astimezone(TZ) if at_utc else datetime.now(TZ)
         start = TZ.localize(datetime.combine(local_now.date(), time(6, 0)))
         if local_now < start:  # business day runs 06:00 → 06:00 (late-night tables)
             start -= timedelta(days=1)
@@ -384,4 +452,8 @@ class CzLoyaltyInbound(models.Model):
         if not channel:
             raise RuntimeError("No WhatsApp conversation found for %s" % self.wa_message_id.mobile_number)
         body = Markup("<br/>").join(escape(line) for line in text.split("\n"))
-        channel.message_post(body=body, message_type="whatsapp_message", subtype_xmlid="mail.mt_comment")
+        mail = channel.message_post(body=body, message_type="whatsapp_message", subtype_xmlid="mail.mt_comment")
+        wa = mail.wa_message_ids.filtered(lambda w: w.message_type == "outbound")[:1] if mail and "wa_message_ids" in mail._fields else False
+        if wa and wa.state == "error":
+            # Meta refused the reply: roll back and retry soon instead of leaving the guest without an answer.
+            raise RuntimeError("WhatsApp send failed (%s): %s" % (wa.failure_type or "", wa.failure_reason or ""))

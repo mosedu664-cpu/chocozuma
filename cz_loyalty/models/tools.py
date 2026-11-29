@@ -7,7 +7,12 @@ import unicodedata
 # Crockford base32 without I, L, O, U: no look-alike characters on a receipt.
 CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 CODE_LEN = 8
-CODE_RE = re.compile(r"ZUMA[\s\-_]*([0-9A-HJKMNP-TV-Z]{8})", re.IGNORECASE)
+CODE_RE = re.compile(r"ZUMA[\s\-_:.]*([0-9A-Z]{4})[\s\-]?([0-9A-Z]{4})(?![0-9A-Z])", re.IGNORECASE)
+# A guest who cannot scan may type only the serial printed on the banknote: "ABCD EFGH".
+BARE_RE = re.compile(r"^\W*([0-9A-Z]{4})[\s\-]?([0-9A-Z]{4})\W*$", re.IGNORECASE)
+# Look-alikes a guest may type for characters the code never uses.
+_ALIAS = str.maketrans({"O": "0", "I": "1", "L": "1", "U": "V"})
+_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
 
 def new_order_code():
@@ -45,11 +50,35 @@ def norm_text(text):
     return re.sub(r"\s+", " ", t.lower()).strip()
 
 
+def _clean_code_text(text):
+    t = unicodedata.normalize("NFKC", text).translate(_DIGITS)
+    return t.replace("İ", "I").replace("ı", "I").upper()
+
+
 def extract_code(text):
+    """The receipt code in a message: from the prefilled QR text, or typed by hand."""
+    code, _bare = extract_code_ex(text)
+    return code
+
+
+def extract_code_ex(text):
+    """(code, bare). bare=True when the guest typed only the 8 characters, without 'ZUMA'."""
     if not text:
-        return False
-    m = CODE_RE.search(text.upper())
-    return m.group(1).upper() if m else False
+        return False, False
+    t = _clean_code_text(text)
+    m = CODE_RE.search(t)
+    bare = False
+    if not m:
+        m = BARE_RE.match(t.strip())
+        bare = True
+    if not m:
+        return False, False
+    code = (m.group(1) + m.group(2)).translate(_ALIAS)
+    if not all(c in CODE_ALPHABET for c in code):
+        return False, False
+    if bare and not any(c.isdigit() for c in code):
+        return False, False  # "TESEKKUR" and other plain words are not codes
+    return code, bare
 
 
 # On the shop's own number guests also chat about orders, so only words nobody uses in an order
@@ -65,7 +94,8 @@ CONSENT_WINDOW_HOURS = 24
 
 
 def keyword_intent(text):
-    t = norm_text(text).strip(" .!«»\"'")
+    t = norm_text(text)
+    t = re.sub(r"[^a-z, ]", "", t).strip(" ,")
     for intent, words in KEYWORDS.items():
         if t in words:
             return intent
@@ -97,6 +127,7 @@ MESSAGES = {
     "balance": "Kesenizde {beans} kakao tanesi var ✦\n{row}\n{gift}'na {left} tane kaldı.",
     "code_line": "{gift} kodunuz: {token} (son gün {expiry})",
     "no_code": "Şu an bekleyen bir ikramınız yok. {gift}'na {left} tane kaldı.",
+    "already_yours": "Bu fişin tanesi zaten kesenizde ✦\n{row}\n{gift}'na {left} tane kaldı.",
     "used": "Bu fişin tanesi daha önce bir keseye eklenmiş. Bir karışıklık varsa buradan yazın, hemen bakalım.",
     "expired": "Bu fişin süresi dolmuş. Bir sonraki gelişinizde taneniz sizi bekliyor olacak.",
     "invalid": "Bu kodu bulamadık. Fişteki QR'ı bir kez daha okutabilir misiniz?",
