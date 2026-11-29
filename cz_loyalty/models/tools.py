@@ -90,7 +90,7 @@ MESSAGES = {
     "prelaunch_intro": "Kakao Hazinesi {day}'ta açılıyor ✦",
     "prelaunch": "Kakao Hazinesi {day}'ta açılıyor ✦ Taneniz şimdiden kesenizde, sizi bekliyor.",
     "welcome": "Kakao Hazinesi'ne hoş geldiniz{name} ✦\nFişinizden 1 tane + hoş geldin hediyesi 1 tane = 2 tane.\n{row}\n{gift}'na {left} tane kaldı.{contact}",
-    "consent": "Size özel ikram ve haberlerimizi ara sıra WhatsApp'tan gönderelim mi? «Evet» ya da «Hayır» yazmanız yeterli. Kesenize bu cevaptan bağımsız olarak tane eklenmeye devam eder.\nAydınlatma metni: {kvkk_url}",
+    "consent": "Choco Zuma'nın size özel ikram, kampanya ve duyurularını ara sıra WhatsApp'tan göndermesine onay veriyor musunuz? Onay için «Evet», istemiyorsanız «Hayır» yazın. Cevabınız kesenizi etkilemez; onayınızı dilediğiniz an «durdur» yazarak geri alabilirsiniz.\nAydınlatma metni: {kvkk_url}",
     "credit": "Kakao taneniz kesenize eklendi ✦\n{row}\n{gift}'na {left} tane kaldı.",
     "gift_small": "Dördüncü kakao taneniz kesenizde ✦\nŞefin İkramı sizi bekliyor: {dish}, bizden size.\nBir sonraki gelişinizde sipariş verirken bu kodu göstermeniz yeterli:\n{token}\nSon gün: {expiry}",
     "gift_big": "Keseniz doldu ✦\nHazine Tabağı artık sizin: {dish}, bizden size.\nBir sonraki gelişinizde sipariş verirken bu kodu göstermeniz yeterli:\n{token}\nSon gün: {expiry}\nKeseniz yeni taneler için yeniden açıldı.",
