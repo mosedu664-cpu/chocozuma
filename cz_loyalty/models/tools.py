@@ -87,12 +87,13 @@ GIFT_NAMES = {"small": "Şefin İkramı", "big": "Hazine Tabağı"}
 
 # Customer-facing texts (Turkish). "siz" form, only the ✦ mark, hospitality words (ikram, misafir).
 MESSAGES = {
+    "prelaunch_intro": "Kakao Hazinesi {day}'ta açılıyor ✦",
     "prelaunch": "Kakao Hazinesi {day}'ta açılıyor ✦ Taneniz şimdiden kesenizde, sizi bekliyor.",
-    "welcome": "Kakao Hazinesi'ne hoş geldiniz{name} ✦\nFişinizden 1 tane + hoş geldin hediyesi 1 tane = 2 tane.\n{row}\n{gift}'na {left} tane kaldı.",
-    "consent": "İkramınız hazır olduğunda WhatsApp'tan haber verelim mi? «Evet» ya da «Hayır» yazmanız yeterli.\nAydınlatma metni: {kvkk_url}",
+    "welcome": "Kakao Hazinesi'ne hoş geldiniz{name} ✦\nFişinizden 1 tane + hoş geldin hediyesi 1 tane = 2 tane.\n{row}\n{gift}'na {left} tane kaldı.{contact}",
+    "consent": "Choco Zuma'nın size özel ikram, kampanya ve duyurularını ara sıra WhatsApp'tan göndermesine onay veriyor musunuz? Onay için «Evet», istemiyorsanız «Hayır» yazın. Cevabınız kesenizi etkilemez; onayınızı dilediğiniz an «durdur» yazarak geri alabilirsiniz.\nAydınlatma metni: {kvkk_url}",
     "credit": "Kakao taneniz kesenize eklendi ✦\n{row}\n{gift}'na {left} tane kaldı.",
-    "gift_small": "Dördüncü kakao taneniz kesenizde ✦\nŞefin İkramı sizi bekliyor: menümüzde yer almayan, yalnızca Kakao Hazinesi misafirlerimize hazırladığımız küçük bir lezzet.\nBir sonraki gelişinizde sipariş verirken bu kodu göstermeniz yeterli:\n{token}\nSon gün: {expiry}",
-    "gift_big": "Keseniz doldu ✦\nHazine Tabağı artık sizin: menüde bulamayacağınız, şefimizin özel tabağı.\nBir sonraki gelişinizde sipariş verirken bu kodu göstermeniz yeterli:\n{token}\nSon gün: {expiry}\nKeseniz yeni taneler için yeniden açıldı.",
+    "gift_small": "Dördüncü kakao taneniz kesenizde ✦\nŞefin İkramı sizi bekliyor: {dish}, bizden size.\nBir sonraki gelişinizde sipariş verirken bu kodu göstermeniz yeterli:\n{token}\nSon gün: {expiry}",
+    "gift_big": "Keseniz doldu ✦\nHazine Tabağı artık sizin: {dish}, bizden size.\nBir sonraki gelişinizde sipariş verirken bu kodu göstermeniz yeterli:\n{token}\nSon gün: {expiry}\nKeseniz yeni taneler için yeniden açıldı.",
     "balance": "Kesenizde {beans} kakao tanesi var ✦\n{row}\n{gift}'na {left} tane kaldı.",
     "code_line": "{gift} kodunuz: {token} (son gün {expiry})",
     "no_code": "Şu an bekleyen bir ikramınız yok. {gift}'na {left} tane kaldı.",
@@ -103,5 +104,7 @@ MESSAGES = {
     "daily": "Bugünkü taneniz zaten kesenizde. Yarın görüşmek üzere ✦",
     "small_order": "Bu fiş Kakao Hazinesi'ne dahil değil. Yine bekleriz ✦",
     "optin": "Teşekkür ederiz. İkramınız hazır olduğunda haber vereceğiz ✦",
+    "intro": "Merhaba, Choco Zuma'ya hoş geldiniz ✦\nBu numara Kakao Hazinesi'nin numarasıdır. Her ziyaretinizde fişinizdeki kodu kameranızla okutun; kakao taneleriniz burada birikir.\n{small_at} tanede Şefin İkramı, {cycle_len} tanede Hazine Tabağı sizin.\nBakiyeniz için «kese», ikram kodlarınız için «kod» yazmanız yeterli.{contact}",
+    "contact_line": "\nSipariş, rezervasyon ve diğer sorularınız için: wa.me/{number}",
     "optout": "Bilgilendirme mesajlarını durdurduk. Keseniz aynen devam ediyor.",
 }
