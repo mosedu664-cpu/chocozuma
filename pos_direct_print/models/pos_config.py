@@ -215,6 +215,15 @@ class PrintJobs(models.Model):
             if img.width > max_width:
                 img.thumbnail((max_width, 9999), resample_filter)
 
+            # Centre the receipt on printers whose head is 576 dots or less
+            # (paper_width set to the head width in dots). Printers with a
+            # larger or empty paper_width keep the old left-aligned output.
+            head_width = new_print_job.printer_id.paper_width or 0
+            if 384 <= head_width <= 576 and img.width < head_width:
+                padded = Image.new('RGB', (head_width, img.height), (255, 255, 255))
+                padded.paste(img, ((head_width - img.width) // 2, 0))
+                img = padded
+
             img_bw = img.convert('1')
             p = Dummy()
             p.profile.media['width']['pixels'] = img.width  # Matches actual image width
