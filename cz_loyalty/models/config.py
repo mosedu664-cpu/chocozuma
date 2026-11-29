@@ -39,6 +39,19 @@ class CzLoyaltyConfig(models.Model):
     reward_big_product_id = fields.Many2one(
         "product.product", string="Big gift product (Hazine Tabağı)", tracking=True,
         help="Off-menu dish at the big threshold. Must be available in every branch POS.")
+    reward_small_dish = fields.Char(
+        string="Small gift dish (in the message)", default="Mini Zuma Roll", tracking=True,
+        help="Dish named in the WhatsApp message of the small gift: «Şefin İkramı sizi bekliyor: <dish>, bizden size.»")
+    reward_big_dish = fields.Char(
+        string="Big gift dish (in the message)", default="Chocolate Volcano", tracking=True,
+        help="Dish named in the WhatsApp message of the big gift: «Hazine Tabağı artık sizin: <dish>, bizden size.»")
+    contact_number = fields.Char(
+        string="Contact number for guests", default="+905392231801", tracking=True,
+        help="Shown in the welcome and intro messages for orders, reservations and other questions. Empty: no line.")
+    intro_enabled = fields.Boolean(
+        string="Explain the program to first-time writers", default=True, tracking=True,
+        help="A guest who writes to the program number for the first time something that is not a receipt code "
+             "gets a short explanation (at most once a day). Report recipients and staff never get it.")
     test_skip_daily_limit = fields.Boolean(
         string="Test mode: allow several beans per day", default=True, tracking=True,
         help="Only applies in Test mode, so a full cycle can be tested in one sitting.")
@@ -57,6 +70,11 @@ class CzLoyaltyConfig(models.Model):
              "Codes printed before it stay valid until the launch day plus the code validity.")
     kvkk_url = fields.Char(string="KVKK notice URL", default="https://b2b.chocozuma.com/kvkk-aydinlatma-metni")
     alert_partner_ids = fields.Many2many("res.partner", string="Alert recipients")
+
+    def _contact_line(self):
+        from .tools import MESSAGES
+        digits = "".join(c for c in (self.contact_number or "") if c.isdigit())
+        return MESSAGES["contact_line"].format(number=digits) if digits else ""
 
     def _launch_start_utc(self):
         """00:00 Istanbul on the launch day, as naive UTC (False when no launch day is set)."""
