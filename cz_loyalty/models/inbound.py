@@ -16,7 +16,7 @@ STALE_HOURS = 2  # inbound messages older than this (history sync, very late web
 
 TZ = pytz.timezone("Europe/Istanbul")
 BACKOFF_MIN = [1, 5, 15, 60, 240]
-PENDING_RETRY_MIN = 10
+PENDING_RETRY_MIN = 2  # backup only: paying the bill wakes the waiting scans at once
 PAID_STATES = ("paid", "done", "invoiced")
 
 
@@ -86,6 +86,21 @@ class CzLoyaltyInbound(models.Model):
 
     # ------------------------------------------------------------------ cron
     @api.model
+    def _wake_for_orders(self, orders):
+        """A bill was paid: scans that were waiting for it are processed at once instead of at the next retry."""
+        codes = [c for c in orders.mapped("cz_loyalty_code") if c]
+        if not codes:
+            return
+        waiting = self.browse()
+        for code in codes:
+            waiting |= self.search([("state", "=", "pending"), ("body", "ilike", code)])
+        if waiting:
+            waiting.write({"next_attempt_at": fields.Datetime.now()})
+            cron = self.env.ref("cz_loyalty.ir_cron_cz_loyalty_inbound", raise_if_not_found=False)
+            if cron:
+                cron._trigger()
+
+    @api.model
     def _cron_process(self, limit=50):
         self.env.cr.execute(
             """SELECT id FROM cz_loyalty_inbound
@@ -140,8 +155,36 @@ class CzLoyaltyInbound(models.Model):
             return self._finish("balance", self._balance_text(cfg, member), member)
         if member and intent == "code":
             return self._finish("code", self._codes_text(cfg, member), member)
-        # Anything else is a normal conversation (e.g. a home order): leave it to the staff.
+        # A first-time writer who did not send a code: explain the program once, then leave it to the staff.
+        if not member and self._should_send_intro(cfg):
+            texts = [MESSAGES["intro"].format(small_at=cfg.small_at, cycle_len=cfg.cycle_len, contact=cfg._contact_line())]
+            if cfg._is_prelaunch():
+                texts.insert(0, MESSAGES["prelaunch_intro"].format(day=self._fmt_launch(cfg.launch_date)))
+            return self._finish("intro", texts)
+        # Anything else is a normal conversation: leave it to the staff.
         self.write({"state": "ignored", "result": "conversation", "member_id": member.id or False})
+
+    def _should_send_intro(self, cfg):
+        """Once a day at most, never to staff or to people who receive our reports on this number."""
+        if not cfg.intro_enabled or self.simulated and not self.phone:
+            return False
+        if cfg.is_staff(self.phone):
+            return False
+        since = fields.Datetime.now() - timedelta(hours=24)
+        if self.search_count([("phone", "=", self.phone), ("result", "=", "intro"), ("create_date", ">=", since),
+                              ("id", "!=", self.id)]):
+            return False
+        msg = self.wa_message_id
+        if msg:
+            # Report recipients (accounting, managers) get template messages from this number: they are not guests.
+            if self.env["whatsapp.message"].sudo().search_count([
+                    ("mobile_number", "=", msg.mobile_number), ("message_type", "=", "outbound"),
+                    ("wa_template_id", "!=", False)]):
+                return False
+            partner = self._channel().whatsapp_partner_id if "whatsapp_partner_id" in self.env["discuss.channel"]._fields else False
+            if partner and partner.user_ids.filtered(lambda u: not u.share):
+                return False
+        return True
 
     def _handle_code(self, cfg, code):
         Order = self.env["pos.order"].sudo()
@@ -180,7 +223,11 @@ class CzLoyaltyInbound(models.Model):
         if self._is_refunded(order):
             return self._finish("refunded", MESSAGES["invalid"])
         Ledger = self.env["cz.loyalty.ledger"].sudo()
-        if Ledger.search_count([("pos_order_id", "=", order.id), ("kind", "=", "earn")]):
+        earned = Ledger.search([("pos_order_id", "=", order.id), ("kind", "=", "earn")], limit=1)
+        if earned:
+            if self.state == "pending" and earned.member_id.phone == self.phone:
+                # This scan was waiting for the payment, and the guest scanned again meanwhile: already credited.
+                return self._finish("superseded", False, earned.member_id)
             return self._finish("used", MESSAGES["used"])
         member, is_new = self.env["cz.loyalty.member"]._find_or_create(self.phone, self._profile_name())
         if member.blocked:
@@ -203,15 +250,16 @@ class CzLoyaltyInbound(models.Model):
         if before < cfg.small_at <= after and after < cfg.cycle_len and not member.reward_ids.filtered(
                 lambda r: r.kind == "small" and r.cycle == member.cycles_done and r.state != "cancelled"):
             reward = self.env["cz.loyalty.reward"]._issue(member, "small")
-            texts.append(MESSAGES["gift_small"].format(token=fmt_token(reward.token), expiry=self._fmt_date(reward.expires_at)))
+            texts.append(MESSAGES["gift_small"].format(dish=cfg.reward_small_dish or "Şefin İkramı", token=fmt_token(reward.token), expiry=self._fmt_date(reward.expires_at)))
             result = "gift_small"
         elif after >= cfg.cycle_len:
             reward = self.env["cz.loyalty.reward"]._issue(member, "big")
-            texts.append(MESSAGES["gift_big"].format(token=fmt_token(reward.token), expiry=self._fmt_date(reward.expires_at)))
+            texts.append(MESSAGES["gift_big"].format(dish=cfg.reward_big_dish or "Hazine Tabağı", token=fmt_token(reward.token), expiry=self._fmt_date(reward.expires_at)))
             result = "gift_big"
         else:
             key = "welcome" if first_ever else "credit"
-            texts.append(MESSAGES[key].format(name="", **self._progress(cfg, after)))
+            texts.append(MESSAGES[key].format(name="", contact=cfg._contact_line() if key == "welcome" else "",
+                                              **self._progress(cfg, after)))
         if cfg._is_prelaunch():
             texts.insert(0, MESSAGES["prelaunch"].format(day=self._fmt_launch(cfg.launch_date)))
         if first_ever:
@@ -219,6 +267,8 @@ class CzLoyaltyInbound(models.Model):
             texts.append(MESSAGES["consent"].format(kvkk_url=cfg.kvkk_url or ""))
             result += "_new"
         res = self._finish(result, texts, member)
+        self.search([("id", "!=", self.id), ("state", "=", "pending"), ("phone", "=", self.phone),
+                     ("body", "ilike", order.cz_loyalty_code)]).write({"state": "done", "result": "superseded"})
         if result.startswith("gift_"):
             self._send_gift_qr(reward)
         return res

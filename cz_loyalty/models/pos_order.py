@@ -49,6 +49,11 @@ class PosOrder(models.Model):
                              "used_company_id": order.company_id.id})
         except Exception:
             _logger.exception("cz_loyalty: could not link the gift to its order (payment is unaffected)")
+        try:
+            with self.env.cr.savepoint():
+                self.env["cz.loyalty.inbound"].sudo()._wake_for_orders(self)
+        except Exception:
+            _logger.exception("cz_loyalty: could not wake the scans waiting for this bill (payment is unaffected)")
         return res
 
     def write(self, vals):
