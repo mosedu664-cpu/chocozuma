@@ -10,6 +10,15 @@
             <field name="interval_type">minutes</field>
             <field name="active">True</field>
         </record>
+        <record id="ir_cron_cz_loyalty_safety_net" model="ir.cron">
+            <field name="name">Kakao Hazinesi: safety net (missing, stuck or unsent messages)</field>
+            <field name="model_id" ref="model_cz_loyalty_inbound"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_safety_net()</field>
+            <field name="interval_number">3</field>
+            <field name="interval_type">minutes</field>
+            <field name="active">True</field>
+        </record>
         <record id="ir_cron_cz_loyalty_expire" model="ir.cron">
             <field name="name">Kakao Hazinesi: expire old rewards</field>
             <field name="model_id" ref="model_cz_loyalty_reward"/>

@@ -89,6 +89,22 @@ class CzLoyaltyConfig(models.Model):
         start = self._launch_start_utc()
         return bool(start and fields.Datetime.now() < start)
 
+    def write(self, vals):
+        going_live = vals.get("mode") == "live" and any(c.mode != "live" for c in self)
+        res = super().write(vals)
+        if going_live:
+            # Guests who scanned while the program was in Test mode were recorded, not answered: answer them now,
+            # as long as WhatsApp still allows a free reply (24 hours after their message).
+            from datetime import timedelta
+            self.env["cz.loyalty.inbound"].sudo().search([
+                ("state", "=", "ignored"), ("result", "=", "not_allowed"),
+                ("received_at", ">=", fields.Datetime.now() - timedelta(hours=23)),
+            ]).write({"state": "queued", "result": False, "next_attempt_at": fields.Datetime.now()})
+            cron = self.env.ref("cz_loyalty.ir_cron_cz_loyalty_inbound", raise_if_not_found=False)
+            if cron:
+                cron._trigger()
+        return res
+
     @api.model
     def get(self):
         cfg = self.sudo().search([], limit=1)
