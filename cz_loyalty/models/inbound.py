@@ -111,6 +111,9 @@ class CzLoyaltyInbound(models.Model):
         )
         ids = [r[0] for r in self.env.cr.fetchall()]
         for rec in self.browse(ids):
+            rec.invalidate_recordset(["state"])
+            if rec.state not in ("queued", "pending", "failed"):
+                continue  # closed meanwhile by another scan of the same receipt
             try:
                 with self.env.cr.savepoint():
                     rec._process()
