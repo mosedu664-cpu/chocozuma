@@ -3,21 +3,40 @@
 
     <t t-name="cz_pos_whatsapp.Panel">
         <div class="cz-wa-panel" t-ref="root" role="dialog" aria-label="Kakao Hattı ✦"
+             t-att-class="{'cz-wa-closing': state.closing}"
              t-att-style="'top:' + state.top + 'px'" t-att-data-rev="wa.rev"
              t-on-keydown="onKeydown" t-on-keyup="stopKeys" t-on-keypress="stopKeys">
             <header t-if="state.view === 'list'" class="cz-wa-head">
-                <div class="cz-wa-title">Kakao Hattı <span class="cz-wa-mark">✦</span></div>
-                <div class="cz-wa-counter">
-                    Bekleyen <t t-esc="pos.czWaBadge()"/> · Bugün <t t-esc="wa.counts.today or 0"/>
+                <div class="cz-wa-brand">
+                    <span class="cz-wa-brandmark" aria-hidden="true">✦</span>
+                    <div class="cz-wa-brandtext">
+                        <div class="cz-wa-title">Kakao Hattı</div>
+                        <div class="cz-wa-branch">
+                            <i class="cz-wa-live" t-att-class="online ? 'cz-wa-live-on' : 'cz-wa-live-off'"/>
+                            <span class="cz-wa-branch-name" t-esc="branchName"/>
+                            <span class="cz-wa-branch-state" t-esc="online ? 'bağlı' : 'bağlantı yok'"/>
+                        </div>
+                    </div>
                 </div>
                 <button class="cz-wa-iconbtn" t-on-click="() => this.h(() => this.pos.czWaToggleMute())"
-                        t-att-title="wa.muted ? 'Sesi aç' : 'Sessiz'">
-                    <t t-if="wa.muted">Sesi aç</t><t t-else="">Sessiz</t>
+                        t-att-title="wa.muted ? 'Sesi aç' : 'Sessiz'" t-att-aria-label="wa.muted ? 'Sesi aç' : 'Sessiz'">
+                    <i class="cz-wa-ico" t-att-class="wa.muted ? 'cz-wa-ico-belloff' : 'cz-wa-ico-bell'"/>
                 </button>
-                <button class="cz-wa-iconbtn cz-wa-close" title="Kapat" aria-label="Kapat" t-on-click="() => this.close()">×</button>
+                <button class="cz-wa-iconbtn cz-wa-close" title="Kapat" aria-label="Kapat" t-on-click="() => this.close()">
+                    <i class="cz-wa-ico cz-wa-ico-close"/>
+                </button>
+                <div class="cz-wa-stats">
+                    <span class="cz-wa-stat" t-att-class="'cz-wa-stat-' + headLevel">
+                        <b t-esc="waitingCount"/> bekleyen
+                    </span>
+                    <span class="cz-wa-stat"><b t-esc="wa.counts.today or 0"/> bugün</span>
+                    <span t-if="offHours" class="cz-wa-stat cz-wa-stat-off">Kapalı · süreler açılışta başlar</span>
+                    <span t-elif="sendModeShort" class="cz-wa-stat cz-wa-stat-mode" t-esc="sendModeShort"/>
+                </div>
             </header>
+            <div t-if="state.view === 'list'" class="cz-wa-accent"/>
             <div t-if="state.error" class="cz-wa-error" t-on-click="() => this.state.error = ''">
-                <t t-esc="state.error"/> <span class="cz-wa-error-x">×</span>
+                <span t-esc="state.error"/> <i class="cz-wa-ico cz-wa-ico-close"/>
             </div>
             <t t-if="state.view === 'list'" t-call="cz_pos_whatsapp.PanelList"/>
             <t t-else="" t-call="cz_pos_whatsapp.PanelChat"/>
@@ -28,52 +47,101 @@
     <!-- ============================================================ list -->
     <t t-name="cz_pos_whatsapp.PanelList">
         <div class="cz-wa-search">
+            <i class="cz-wa-ico cz-wa-ico-search"/>
             <input type="search" placeholder="Ara: isim, numara, mesaj" t-att-value="state.search" t-on-input="onSearch"/>
         </div>
         <div class="cz-wa-list">
-            <div t-if="state.loadingList and !state.threads.length" class="cz-wa-empty">Yükleniyor…</div>
+            <t t-if="state.loadingList and !state.threads.length">
+                <div t-foreach="[0, 1, 2, 3, 4]" t-as="sk" t-key="sk" class="cz-wa-skel" t-att-style="'--cz-wa-n:' + sk">
+                    <span class="cz-wa-skel-av"/>
+                    <span class="cz-wa-skel-lines"><i/><i/><i/></span>
+                </div>
+            </t>
             <t t-else="">
-                <div t-if="waiting.length" class="cz-wa-section">Bekleyen</div>
-                <div t-else="" class="cz-wa-empty">Her şey cevaplandı ✦</div>
-                <t t-foreach="waiting" t-as="t" t-key="t.id">
-                    <t t-call="cz_pos_whatsapp.PanelRow"/>
-                </t>
-                <t t-if="answered.length">
-                    <div class="cz-wa-section">Cevaplandı</div>
-                    <t t-foreach="answered" t-as="t" t-key="t.id">
+                <t t-if="waiting.length">
+                    <div class="cz-wa-section cz-wa-section-wait">
+                        <span>Bekleyen</span><b t-esc="waiting.length"/>
+                    </div>
+                    <t t-foreach="waiting" t-as="t" t-key="t.id">
                         <t t-call="cz_pos_whatsapp.PanelRow"/>
                     </t>
-                    <button t-if="answeredTotal > 10 and !state.showAllAnswered" class="cz-wa-more"
-                            t-on-click="() => this.state.showAllAnswered = true">
-                        Daha fazla (<t t-esc="answeredTotal - 10"/>)
+                </t>
+                <div t-elif="!state.search" class="cz-wa-empty">
+                    <span class="cz-wa-empty-mark" aria-hidden="true">✦</span>
+                    <span class="cz-wa-empty-title">Her şey cevaplandı</span>
+                    <span class="cz-wa-empty-sub">Yeni mesaj geldiğinde burada, en üstte belirir.</span>
+                </div>
+                <t t-if="todayRows.length">
+                    <div class="cz-wa-section">
+                        <span>Bugün</span><b t-esc="todayRows.length"/>
+                    </div>
+                    <t t-foreach="todayRows" t-as="t" t-key="t.id">
+                        <t t-call="cz_pos_whatsapp.PanelRow"/>
+                    </t>
+                </t>
+                <t t-if="oldTotal">
+                    <div class="cz-wa-section cz-wa-section-old">
+                        <span>Eski</span><b t-esc="oldTotal"/>
+                    </div>
+                    <t t-foreach="oldRows" t-as="t" t-key="t.id">
+                        <t t-call="cz_pos_whatsapp.PanelRow"/>
+                    </t>
+                    <button t-if="oldTotal > oldRows.length" class="cz-wa-more"
+                            t-on-click="() => this.state.showAllOld = true">
+                        Daha fazla (<t t-esc="oldTotal - oldRows.length"/>)
                     </button>
                 </t>
+                <div t-if="state.search and !state.threads.length" class="cz-wa-empty cz-wa-empty-small">
+                    <span class="cz-wa-empty-mark" aria-hidden="true">✦</span>
+                    <span class="cz-wa-empty-title">Sonuç yok</span>
+                    <span class="cz-wa-empty-sub">İsim, numara ya da mesajdan bir kelime deneyin.</span>
+                </div>
             </t>
         </div>
     </t>
 
     <t t-name="cz_pos_whatsapp.PanelRow">
-        <button class="cz-wa-row" t-att-class="'cz-wa-lvl-' + rowLevel(t) + (t.unanswered ? '' : ' cz-wa-row-done')"
+        <t t-set="urg" t-value="rowUrgency(t)"/>
+        <button class="cz-wa-row" t-att-class="rowClass(t, urg)" t-att-style="'--cz-wa-n:' + (t_index > 8 ? 8 : t_index)"
                 t-on-click="() => this.h(() => this.openThread(t))">
-            <span class="cz-wa-avatar" t-att-class="'cz-wa-ring-' + rowLevel(t)" t-esc="rowInitials(t)"/>
+            <span class="cz-wa-avwrap" t-att-class="urg ? 'cz-wa-urg-' + urg : ''" t-att-style="'--cz-wa-p:' + rowProgress(t)">
+                <span class="cz-wa-avatar" t-att-class="'cz-wa-av-' + rowTone(t)" t-esc="rowInitials(t)"/>
+                <i t-if="rowUnread(t)" class="cz-wa-unread" title="Yeni mesaj"/>
+            </span>
             <span class="cz-wa-row-main">
                 <span class="cz-wa-row-top">
                     <span class="cz-wa-row-name" t-esc="rowName(t)"/>
-                    <span t-if="t.unanswered" class="cz-wa-timer" t-esc="rowTimer(t)"/>
-                    <t t-set="tag" t-value="rowTag(t)"/>
-                    <span t-if="tag and t.unanswered" class="cz-wa-tag" t-att-class="'cz-wa-tag-' + tag.cls">
-                        <i class="cz-wa-dot"/><t t-esc="tag.label"/>
-                    </span>
+                    <span t-if="urg" class="cz-wa-timer" t-att-class="'cz-wa-timer-' + urg" t-esc="rowTimer(t)"/>
+                    <span t-else="" class="cz-wa-row-time" t-esc="rowTime(t)"/>
                 </span>
-                <span t-if="t.preview" class="cz-wa-row-preview">“<t t-esc="t.preview"/>”</span>
+                <span t-if="t.preview" class="cz-wa-row-preview">
+                    <t t-set="mi" t-value="rowMediaIcon(t)"/>
+                    <i t-if="mi" class="cz-wa-ico" t-att-class="'cz-wa-ico-' + mi"/><t t-esc="t.preview"/>
+                </span>
                 <span class="cz-wa-row-meta">
-                    <t t-set="win" t-value="rowWindow(t)"/>
-                    <span class="cz-wa-window" t-att-class="'cz-wa-window-' + win.cls">
-                        <span class="cz-wa-ring" t-att-style="ring(t)"/><t t-esc="win.label"/>
+                    <t t-if="urg or rowIsStale(t)">
+                        <t t-foreach="rowTags(t)" t-as="tag" t-key="tag.code">
+                            <span class="cz-wa-tag" t-att-class="'cz-wa-tag-' + tag.code">
+                                <i class="cz-wa-ico" t-att-class="'cz-wa-ico-' + tag.icon"/><t t-esc="tag.label"/>
+                            </span>
+                        </t>
+                    </t>
+                    <span t-if="rowIsStale(t)" class="cz-wa-stale">Pencere kapandı</span>
+                    <t t-set="via" t-value="rowVia(t)"/>
+                    <span t-if="via" class="cz-wa-via" t-att-class="'cz-wa-via-' + via.kind">
+                        <i class="cz-wa-ico cz-wa-tick" t-att-class="via.tickCls"/>
+                        <i class="cz-wa-ico" t-att-class="'cz-wa-ico-' + via.icon"/>
+                        <t t-esc="via.label"/>
                     </span>
-                    <span t-if="t.beans !== null and t.beans !== undefined" class="cz-wa-beans">✦ <t t-esc="t.beans"/> tane</span>
-                    <span t-if="!t.unanswered" class="cz-wa-done" t-esc="rowAnsweredLine(t)"/>
-                    <span t-if="t.stage === 'sipariste'" class="cz-wa-stage">Siparişte</span>
+                    <span t-if="t.stage === 'sipariste'" class="cz-wa-stage"><i class="cz-wa-ico cz-wa-ico-bag"/>Siparişte</span>
+                    <span t-if="urg === 'hold'" class="cz-wa-stage cz-wa-stage-hold"><i class="cz-wa-ico cz-wa-ico-pause"/>Bekletildi</span>
+                    <span t-if="t.beans !== null and t.beans !== undefined" class="cz-wa-pouch" title="Kakao Hazinesi">
+                        <span class="cz-wa-pouch-mark">✦</span><t t-esc="t.beans"/> tane
+                    </span>
+                    <t t-set="win" t-value="rowWindow(t)"/>
+                    <span t-if="urg and win.cls === 'closing'" class="cz-wa-window cz-wa-window-closing">
+                        <span class="cz-wa-ring" t-att-style="'--cz-wa-pct:' + win.pct"/><t t-esc="win.label"/>
+                    </span>
                 </span>
             </span>
         </button>
@@ -82,61 +150,107 @@
     <!-- ============================================================ conversation -->
     <t t-name="cz_pos_whatsapp.PanelChat">
         <div class="cz-wa-chathead">
-            <button class="cz-wa-iconbtn" aria-label="Geri" title="Geri" t-on-click="() => this.h(() => this.backToList())">←</button>
+            <button class="cz-wa-iconbtn" aria-label="Geri" title="Geri" t-on-click="() => this.h(() => this.backToList())">
+                <i class="cz-wa-ico cz-wa-ico-back"/>
+            </button>
+            <t t-set="aurg" t-value="rowUrgency(state.active)"/>
+            <span class="cz-wa-avwrap cz-wa-avwrap-sm" t-att-class="aurg ? 'cz-wa-urg-' + aurg : ''"
+                  t-att-style="'--cz-wa-p:' + rowProgress(state.active)">
+                <span class="cz-wa-avatar" t-att-class="'cz-wa-av-' + rowTone(state.active)" t-esc="rowInitials(state.active)"/>
+            </span>
             <div class="cz-wa-chathead-main">
                 <div class="cz-wa-chathead-name" t-esc="headerName"/>
-                <div class="cz-wa-chathead-phone" t-esc="headerPhone"/>
+                <div class="cz-wa-chathead-sub">
+                    <span class="cz-wa-chathead-phone" t-esc="headerPhone"/>
+                    <span t-if="aurg" class="cz-wa-timer" t-att-class="'cz-wa-timer-' + aurg" t-esc="rowTimer(state.active)"/>
+                </div>
             </div>
-            <span class="cz-wa-window" t-att-class="'cz-wa-window-' + activeWindow.cls">
-                <span class="cz-wa-ring" t-att-style="'--cz-wa-pct:' + activeWindow.pct"/><t t-esc="activeWindow.label"/>
-            </span>
-            <button class="cz-wa-iconbtn" title="Tamamlandı (listeden düşer)" aria-label="Tamamlandı"
-                    t-on-click="() => this.h(() => this.setStage('tamam'))">✓</button>
+            <button class="cz-wa-iconbtn cz-wa-iconbtn-ok" title="Tamamlandı (listeden düşer)" aria-label="Tamamlandı"
+                    t-on-click="() => this.h(() => this.setStage('tamam'))"><i class="cz-wa-ico cz-wa-ico-check"/></button>
             <button class="cz-wa-iconbtn" title="Yok say" aria-label="Yok say"
-                    t-on-click="() => this.h(() => this.setStage('yoksay'))">⦸</button>
-            <button class="cz-wa-iconbtn cz-wa-close" title="Kapat" aria-label="Kapat" t-on-click="() => this.close()">×</button>
+                    t-on-click="() => this.h(() => this.setStage('yoksay'))"><i class="cz-wa-ico cz-wa-ico-ban"/></button>
+            <button class="cz-wa-iconbtn cz-wa-close" title="Kapat" aria-label="Kapat" t-on-click="() => this.close()">
+                <i class="cz-wa-ico cz-wa-ico-close"/>
+            </button>
         </div>
-        <div t-if="state.context" class="cz-wa-loyalty">
-            <t t-if="loyaltyLine"><span t-esc="loyaltyLine"/>
-                <button t-if="gift" class="cz-wa-chip cz-wa-chip-small" t-on-click="() => this.h(() => this.remindGift())">Hediyeyi hatırlat</button>
-            </t>
-            <t t-else="">
-                <span class="cz-wa-muted">Kakao Hazinesi üyesi değil</span>
-                <button class="cz-wa-chip cz-wa-chip-small" t-on-click="() => this.h(() => this.explainProgram())">Programı anlat</button>
-            </t>
+        <div class="cz-wa-accent"/>
+        <div class="cz-wa-context">
+            <div class="cz-wa-ctxline">
+                <span class="cz-wa-window" t-att-class="'cz-wa-window-' + activeWindow.cls">
+                    <span class="cz-wa-ring" t-att-style="'--cz-wa-pct:' + activeWindow.pct"/><t t-esc="activeWindowLabel"/>
+                </span>
+                <t t-foreach="activeTags" t-as="tag" t-key="tag.code">
+                    <span class="cz-wa-tag" t-att-class="'cz-wa-tag-' + tag.code">
+                        <i class="cz-wa-ico" t-att-class="'cz-wa-ico-' + tag.icon"/><t t-esc="tag.label"/>
+                    </span>
+                </t>
+                <span t-if="state.active and state.active.stage === 'sipariste'" class="cz-wa-stage"><i class="cz-wa-ico cz-wa-ico-bag"/>Siparişte</span>
+            </div>
+            <div t-if="state.context" class="cz-wa-loyalty">
+                <t t-if="loyalty">
+                    <span class="cz-wa-pouch cz-wa-pouch-lg" title="Kakao Hazinesi">
+                        <span class="cz-wa-pouch-mark">✦</span><b t-esc="loyalty.beans"/> tane
+                    </span>
+                    <span class="cz-wa-loyalty-text" t-esc="loyalty.text"/>
+                    <button t-if="gift" class="cz-wa-chip cz-wa-chip-small" t-on-click="() => this.h(() => this.remindGift())">Hediyeyi hatırlat</button>
+                </t>
+                <t t-else="">
+                    <span class="cz-wa-pouch cz-wa-pouch-none"><span class="cz-wa-pouch-mark">✦</span>Üye değil</span>
+                    <span class="cz-wa-loyalty-text cz-wa-muted">Kakao Hazinesi üyesi değil</span>
+                    <button class="cz-wa-chip cz-wa-chip-small" t-on-click="() => this.h(() => this.explainProgram())">Programı anlat</button>
+                </t>
+            </div>
+            <div t-elif="state.active" class="cz-wa-loyalty cz-wa-loyalty-skel"><i/><i/></div>
+            <div t-if="lastOrderLine" class="cz-wa-lastorder">
+                <i class="cz-wa-ico cz-wa-ico-receipt"/><span t-esc="lastOrderLine"/>
+            </div>
         </div>
-        <div t-if="lastOrderLine" class="cz-wa-lastorder" t-esc="lastOrderLine"/>
         <div class="cz-wa-msgs" t-ref="scroller">
             <button t-if="state.hasMoreMsgs" class="cz-wa-more" t-on-click="() => this.h(() => this.loadOlder())">Daha eski mesajlar</button>
-            <div t-if="state.loadingMsgs and !state.messages.length" class="cz-wa-empty">Yükleniyor…</div>
-            <t t-foreach="state.messages" t-as="m" t-key="m.id">
-                <div class="cz-wa-bubble" t-att-class="msgClass(m)" t-on-click="() => this.selectMsg(m)">
-                    <div t-if="msgLabel(m)" class="cz-wa-bubble-label" t-esc="msgLabel(m)"/>
-                    <t t-foreach="m.attachments" t-as="att" t-key="att.id">
-                        <img t-if="att.kind === 'image' or att.kind === 'sticker'" t-att-src="att.url" loading="lazy"
-                             t-att-alt="att.label" t-att-class="state.enlarged === att.id ? 'cz-wa-img cz-wa-img-big' : 'cz-wa-img'"
-                             t-on-click.stop="() => this.toggleImage(att)"/>
-                        <audio t-elif="att.kind === 'audio'" class="cz-wa-audio" controls="controls" preload="none" t-att-src="att.url"/>
-                        <video t-elif="att.kind === 'video'" class="cz-wa-img" controls="controls" preload="none" t-att-src="att.url"/>
-                        <a t-else="" class="cz-wa-file" t-att-href="att.url" target="_blank" t-esc="att.label + ' · ' + att.name"/>
-                    </t>
-                    <div t-if="m.text" class="cz-wa-text" t-esc="m.text"/>
-                    <div class="cz-wa-meta">
-                        <span t-esc="msgTime(m)"/>
-                        <span t-if="ticks(m)" class="cz-wa-ticks" t-att-class="m.wa_state === 'read' ? 'cz-wa-read' : ''" t-esc="ticks(m)"/>
+            <t t-if="state.loadingMsgs and !state.messages.length">
+                <div class="cz-wa-skelbubble cz-wa-in"/>
+                <div class="cz-wa-skelbubble cz-wa-in cz-wa-skelbubble-short"/>
+                <div class="cz-wa-skelbubble cz-wa-out"/>
+            </t>
+            <t t-foreach="chatItems" t-as="it" t-key="it.key">
+                <div t-if="it.day" class="cz-wa-day"><span t-esc="it.day"/></div>
+                <t t-else="">
+                    <t t-set="m" t-value="it.m"/>
+                    <div class="cz-wa-bubble" t-att-class="msgClass(m, it)" t-on-click="() => this.selectMsg(m)">
+                        <t t-set="mvia" t-value="msgVia(m)"/>
+                        <div t-if="mvia and it.first" class="cz-wa-bubble-label" t-att-class="'cz-wa-via-' + mvia.kind">
+                            <i class="cz-wa-ico" t-att-class="'cz-wa-ico-' + mvia.icon"/><t t-esc="mvia.label"/>
+                        </div>
+                        <t t-foreach="m.attachments" t-as="att" t-key="att.id">
+                            <img t-if="att.kind === 'image' or att.kind === 'sticker'" t-att-src="att.url" loading="lazy"
+                                 t-att-alt="att.label" t-att-class="state.enlarged === att.id ? 'cz-wa-img cz-wa-img-big' : 'cz-wa-img'"
+                                 t-on-load="() => this.onMediaLoad()" t-on-click.stop="() => this.toggleImage(att)"/>
+                            <div t-elif="att.kind === 'audio'" class="cz-wa-voice">
+                                <span class="cz-wa-voice-ico"><i class="cz-wa-ico cz-wa-ico-mic"/></span>
+                                <audio class="cz-wa-audio" controls="controls" preload="none" t-att-src="att.url"/>
+                            </div>
+                            <video t-elif="att.kind === 'video'" class="cz-wa-img cz-wa-video" controls="controls" preload="none" t-att-src="att.url"/>
+                            <a t-else="" class="cz-wa-file" t-att-href="att.url" target="_blank">
+                                <i class="cz-wa-ico cz-wa-ico-file"/><span t-esc="att.label + ' · ' + att.name"/>
+                            </a>
+                        </t>
+                        <div t-if="m.text" class="cz-wa-text" t-esc="m.text"/>
+                        <div class="cz-wa-meta">
+                            <span t-esc="msgTime(m)"/>
+                            <i t-if="tickCls(m)" class="cz-wa-ico cz-wa-tick" t-att-class="tickCls(m)"/>
+                        </div>
+                        <button t-if="m.wa_state === 'error'" class="cz-wa-senderr" t-att-title="m.wa_error"
+                                t-on-click.stop="() => this.retry(m)"><i class="cz-wa-ico cz-wa-ico-alert"/>Gönderilemedi · Tekrar dene</button>
+                        <div t-if="state.selectedMsgId === m.id" class="cz-wa-bubble-actions">
+                            <button class="cz-wa-chip cz-wa-chip-small" t-on-click.stop="() => this.saveAddress(m)">
+                                <i class="cz-wa-ico cz-wa-ico-pin"/>Adres olarak kaydet</button>
+                            <button class="cz-wa-chip cz-wa-chip-small" t-on-click.stop="() => this.h(() => this.openDraft([m.id]))">
+                                <i class="cz-wa-ico cz-wa-ico-bag"/>Sepete ekle</button>
+                        </div>
                     </div>
-                    <button t-if="m.wa_state === 'error'" class="cz-wa-senderr" t-att-title="m.wa_error"
-                            t-on-click.stop="() => this.retry(m)">Gönderilemedi · Tekrar dene</button>
-                    <div t-if="state.selectedMsgId === m.id" class="cz-wa-bubble-actions">
-                        <button class="cz-wa-chip cz-wa-chip-small" t-on-click.stop="() => this.saveAddress(m)">Adres olarak kaydet</button>
-                        <button class="cz-wa-chip cz-wa-chip-small" t-on-click.stop="() => this.h(() => this.openDraft([m.id]))">Sepete ekle</button>
-                    </div>
-                </div>
+                </t>
             </t>
         </div>
-        <button t-if="showPour" class="cz-wa-pour" t-on-click="() => this.h(() => this.openDraft())">
-            Sepete Dök ✦ (<t t-esc="guestSince.length"/> mesaj)
-        </button>
         <t t-if="state.draft" t-call="cz_pos_whatsapp.PanelDraft"/>
         <t t-else="" t-call="cz_pos_whatsapp.PanelComposer"/>
     </t>
@@ -144,14 +258,20 @@
     <!-- ============================================================ composer -->
     <t t-name="cz_pos_whatsapp.PanelComposer">
         <footer class="cz-wa-composer">
+            <button t-if="showPour" class="cz-wa-pour" t-on-click="() => this.h(() => this.openDraft())">
+                <span class="cz-wa-pour-mark" aria-hidden="true">✦</span>
+                <span class="cz-wa-pour-text">Sepete Dök</span>
+                <span class="cz-wa-pour-n"><t t-esc="guestSince.length"/> mesaj</span>
+            </button>
             <div t-if="sendModeLine" class="cz-wa-modeline" t-esc="sendModeLine"/>
             <div t-if="activeWindow.closed" class="cz-wa-closed">
-                24 saatlik pencere kapandı. Bu misafire şimdilik telefondan yazın.
+                <i class="cz-wa-ico cz-wa-ico-clock"/>
+                <span>24 saatlik pencere kapandı. Bu misafire şimdilik telefondan yazın.</span>
             </div>
             <t t-else="">
-                <div t-if="collisionLine" class="cz-wa-collision" t-esc="collisionLine"/>
+                <div t-if="collisionLine" class="cz-wa-collision"><i class="cz-wa-ico cz-wa-ico-phone"/><span t-esc="collisionLine"/></div>
                 <div t-if="state.pick" class="cz-wa-pick">
-                    <span>Süre (dk):</span>
+                    <span>Süre (dk)</span>
                     <t t-foreach="state.pick.options" t-as="opt" t-key="opt">
                         <button class="cz-wa-chip cz-wa-chip-strong" t-on-click="() => this.h(() => this.pickValue(opt))" t-esc="opt"/>
                     </t>
@@ -159,7 +279,8 @@
                 </div>
                 <div class="cz-wa-chips">
                     <button t-if="canAlindi" class="cz-wa-chip cz-wa-chip-strong" t-on-click="() => this.h(() => this.alindi())">Alındı ✦</button>
-                    <button t-if="canBeklet" class="cz-wa-chip cz-wa-chip-hold" t-on-click="() => this.h(() => this.beklet())">Beklet</button>
+                    <button t-if="canBeklet" class="cz-wa-chip cz-wa-chip-hold" t-on-click="() => this.h(() => this.beklet())">
+                        <i class="cz-wa-ico cz-wa-ico-pause"/>Beklet</button>
                     <t t-foreach="chips" t-as="q" t-key="q.id">
                         <button class="cz-wa-chip" t-esc="q.name"
                                 t-on-pointerdown="() => this.onChipDown(q)" t-on-pointerup="() => this.onChipUp(q)"
@@ -167,12 +288,13 @@
                     </t>
                 </div>
                 <div class="cz-wa-inputrow">
-                    <textarea t-ref="input" rows="2" placeholder="Mesaj yazın…" t-model="state.text" class="cz-wa-input"/>
-                    <button class="cz-wa-send" t-att-disabled="state.sending or !state.text.trim()"
+                    <textarea t-ref="input" rows="1" placeholder="Mesaj yazın…" t-model="state.text" class="cz-wa-input"/>
+                    <button class="cz-wa-send" t-att-class="{'cz-wa-send-warn': state.collision}"
+                            t-att-disabled="state.sending or !state.text.trim()"
                             t-on-click="() => this.h(() => this.sendText())">
-                        <t t-if="state.sending">…</t>
+                        <t t-if="state.sending"><span class="cz-wa-dots"><i/><i/><i/></span></t>
                         <t t-elif="state.collision">Yine de gönder</t>
-                        <t t-else="">Gönder</t>
+                        <t t-else=""><i class="cz-wa-ico cz-wa-ico-send"/>Gönder</t>
                     </button>
                 </div>
             </t>
@@ -182,14 +304,23 @@
     <!-- ============================================================ draft cart -->
     <t t-name="cz_pos_whatsapp.PanelDraft">
         <section class="cz-wa-draft">
+            <div class="cz-wa-draft-handle" aria-hidden="true"/>
             <div class="cz-wa-draft-head">
-                <span>Sipariş taslağı</span>
-                <button class="cz-wa-iconbtn" title="Kapat" aria-label="Kapat" t-on-click="() => this.closeDraft()">×</button>
+                <span class="cz-wa-draft-title"><span class="cz-wa-pour-mark">✦</span>Sipariş taslağı</span>
+                <span t-if="state.draft.lines.length" class="cz-wa-draft-count"><t t-esc="state.draft.lines.length"/> satır</span>
+                <button class="cz-wa-iconbtn" title="Kapat" aria-label="Kapat" t-on-click="() => this.closeDraft()">
+                    <i class="cz-wa-ico cz-wa-ico-close"/>
+                </button>
             </div>
             <div class="cz-wa-draft-body">
-                <div t-if="state.draft.loading" class="cz-wa-empty">Mesaj okunuyor…</div>
+                <t t-if="state.draft.loading">
+                    <div class="cz-wa-reading"><span class="cz-wa-dots"><i/><i/><i/></span>Mesaj okunuyor…</div>
+                    <div class="cz-wa-skelline"/>
+                    <div class="cz-wa-skelline"/>
+                </t>
                 <t t-foreach="state.draft.lines" t-as="l" t-key="l.uid">
-                    <div class="cz-wa-line" t-att-class="'cz-wa-band-' + lineBand(l)">
+                    <t t-set="lb" t-value="lineBand(l)"/>
+                    <div class="cz-wa-line" t-att-class="'cz-wa-band-' + lb">
                         <div class="cz-wa-line-top">
                             <div class="cz-wa-line-name">
                                 <t t-if="l.productId" t-esc="productName(l.productId, l)"/>
@@ -200,15 +331,20 @@
                                 <span t-esc="l.qty"/>
                                 <button aria-label="Artır" t-on-click="() => this.qty(l, 1)">+</button>
                             </div>
-                            <button class="cz-wa-iconbtn" aria-label="Sil" title="Sil" t-on-click="() => this.removeLine(l)">×</button>
+                            <button class="cz-wa-iconbtn cz-wa-iconbtn-sm" aria-label="Sil" title="Sil" t-on-click="() => this.removeLine(l)">
+                                <i class="cz-wa-ico cz-wa-ico-close"/>
+                            </button>
                         </div>
-                        <div t-if="l.raw" class="cz-wa-line-raw">«<t t-esc="l.raw"/>»</div>
+                        <div class="cz-wa-line-sub">
+                            <span class="cz-wa-bandchip" t-esc="bandLabel(lb)"/>
+                            <span t-if="l.raw" class="cz-wa-line-raw">«<t t-esc="l.raw"/>»</span>
+                        </div>
                         <div t-if="altCandidates(l).length" class="cz-wa-alts">
                             <t t-foreach="altCandidates(l)" t-as="c" t-key="c.product_id">
                                 <button class="cz-wa-chip cz-wa-chip-small" t-on-click="() => this.choose(l, c.product_id)" t-esc="c.name"/>
                             </t>
                         </div>
-                        <div t-if="!l.productId or lineBand(l) === 'check'" class="cz-wa-line-search">
+                        <div t-if="!l.productId or lb === 'check'" class="cz-wa-line-search">
                             <input type="search" placeholder="Ürün ara…" t-att-value="l.search"
                                    t-on-input="(ev) => this.onLineSearch(l, ev)"/>
                             <t t-set="found" t-value="searchResults(l)"/>
@@ -222,10 +358,11 @@
                                t-on-input="(ev) => this.onLineNote(l, ev)"/>
                     </div>
                 </t>
-                <button t-if="!state.draft.loading" class="cz-wa-more" t-on-click="() => this.addLine()">+ Ürün ekle</button>
+                <button t-if="!state.draft.loading" class="cz-wa-more" t-on-click="() => this.addLine()">
+                    <i class="cz-wa-ico cz-wa-ico-plus"/>Ürün ekle</button>
                 <div class="cz-wa-draft-foot">
                     <div class="cz-wa-guest"><t t-esc="headerName"/> · <t t-esc="headerPhone"/></div>
-                    <label class="cz-wa-field">Adres
+                    <label class="cz-wa-field"><span><i class="cz-wa-ico cz-wa-ico-pin"/>Adres</span>
                         <input type="text" placeholder="Kurye için adres" t-att-value="state.draft.address" t-on-input="onAddress"/>
                     </label>
                     <div class="cz-wa-paychips">
@@ -234,16 +371,18 @@
                                     t-on-click="() => this.setPayment(p[0])" t-esc="p[1]"/>
                         </t>
                     </div>
-                    <label class="cz-wa-field">Not
+                    <label class="cz-wa-field"><span>Not</span>
                         <input type="text" placeholder="Sipariş notu" t-att-value="state.draft.notes" t-on-input="onNotes"/>
                     </label>
-                    <div class="cz-wa-total">≈ <t t-esc="draftTotal"/> ₺ <span class="cz-wa-muted">(kesin tutar sepette)</span></div>
                 </div>
             </div>
             <div t-if="state.draft.error" class="cz-wa-error-inline" t-esc="state.draft.error"/>
             <div class="cz-wa-draft-actions">
-                <button class="cz-wa-primary" t-att-disabled="!draftReady" t-on-click="() => this.h(() => this.createOrder('paket'))">Paket</button>
-                <button class="cz-wa-primary" t-att-disabled="!draftReady" t-on-click="() => this.h(() => this.createOrder('kurye'))">Kurye</button>
+                <div class="cz-wa-total"><span>≈ <b t-esc="draftTotal"/> ₺</span><small>kesin tutar sepette</small></div>
+                <button class="cz-wa-primary" t-att-disabled="!draftReady" t-on-click="() => this.h(() => this.createOrder('paket'))">
+                    <i class="cz-wa-ico cz-wa-ico-bag"/>Paket</button>
+                <button class="cz-wa-primary" t-att-disabled="!draftReady" t-on-click="() => this.h(() => this.createOrder('kurye'))">
+                    <i class="cz-wa-ico cz-wa-ico-truck"/>Kurye</button>
             </div>
         </section>
     </t>
