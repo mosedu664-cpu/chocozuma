@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kept on update (noupdate): the owner may edit them. -->
+    <data noupdate="1">
+        <!-- cz_wa_safety.alert_partner_ids (comma-separated res.partner ids) is NOT created here: when it
+             is missing or empty the alert goes to the partners of the active admins (Settings group).
+             Create it in Settings > Technical > System Parameters to choose the recipients. -->
+        <!-- 1 = apply Meta delivery statuses (ticks) on the coexistence direct route. 0 = off. -->
+        <record id="param_statuses_enabled" model="ir.config_parameter">
+            <field name="key">cz_wa_safety.statuses_enabled</field>
+            <field name="value">1</field>
+        </record>
+    </data>
+</odoo>

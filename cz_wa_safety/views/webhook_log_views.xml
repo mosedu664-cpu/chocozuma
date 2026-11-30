@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cz_wa_webhook_log_list" model="ir.ui.view">
+        <field name="name">cz.wa.webhook.log.list</field>
+        <field name="model">cz.wa.webhook.log</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="state == 'failed'" decoration-muted="state in ('ignored', 'done')"
+                  decoration-success="state == 'replayed'" decoration-warning="state == 'received'">
+                <field name="received_at"/>
+                <field name="route" optional="hide"/>
+                <field name="account_id"/>
+                <field name="change_fields"/>
+                <field name="message_count" optional="show"/>
+                <field name="status_count" optional="hide"/>
+                <field name="state" widget="badge"/>
+                <field name="attempts"/>
+                <field name="error_line"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cz_wa_webhook_log_form" model="ir.ui.view">
+        <field name="name">cz.wa.webhook.log.form</field>
+        <field name="model">cz.wa.webhook.log</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header>
+                    <button name="action_replay" type="object" string="Yeniden işle"
+                            class="btn-primary" invisible="state != 'failed'"/>
+                    <button name="action_replay" type="object" string="Yeniden işle"
+                            invisible="state == 'failed'"
+                            confirm="Bu teslimat zaten işlendi. Tekrar işlensin mi? (Bilinen mesajlar atlanır.)"/>
+                    <field name="state" widget="statusbar" statusbar_visible="received,done,failed,replayed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="received_at"/>
+                            <field name="route"/>
+                            <field name="account_id"/>
+                            <field name="change_fields"/>
+                            <field name="message_count"/>
+                            <field name="status_count"/>
+                        </group>
+                        <group>
+                            <field name="attempts"/>
+                            <field name="last_attempt_at"/>
+                            <field name="next_attempt_at"/>
+                            <field name="processed_at"/>
+                            <field name="failed_at"/>
+                            <field name="alerted"/>
+                            <field name="payload_truncated" invisible="not payload_truncated"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Hata" name="error" invisible="not error">
+                            <field name="error" nolabel="1"/>
+                        </page>
+                        <page string="Gövde" name="payload">
+                            <field name="payload_pretty" nolabel="1"/>
+                        </page>
+                        <page string="Uyarılar" name="notes" invisible="not notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                        <page string="wamid" name="wamids">
+                            <field name="wamids" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cz_wa_webhook_log_search" model="ir.ui.view">
+        <field name="name">cz.wa.webhook.log.search</field>
+        <field name="model">cz.wa.webhook.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="wamids" string="wamid"/>
+                <field name="account_id"/>
+                <field name="change_fields"/>
+                <field name="error"/>
+                <filter name="failed" string="Hatalı" domain="[('state', '=', 'failed')]"/>
+                <filter name="received" string="Onaylanmamış" domain="[('state', '=', 'received')]"/>
+                <filter name="today" string="Bugün"
+                        domain="[('received_at', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="direct" string="Direct" domain="[('route', '=', 'direct')]"/>
+                <filter name="native" string="Native" domain="[('route', '=', 'native')]"/>
+                <group expand="0" string="Grupla">
+                    <filter name="group_state" string="Durum" context="{'group_by': 'state'}"/>
+                    <filter name="group_field" string="Alan" context="{'group_by': 'change_fields'}"/>
+                    <filter name="group_day" string="Gün" context="{'group_by': 'received_at:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cz_wa_webhook_log" model="ir.actions.act_window">
+        <field name="name">Webhook günlüğü</field>
+        <field name="res_model">cz.wa.webhook.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_cz_wa_webhook_log_search"/>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Henüz webhook teslimatı yok.</p>
+            <p>WhatsApp (Meta) her teslimatı işlenmeden önce buraya ham olarak yazılır.
+               Hatalı olanlar 10 dakikada bir yeniden işlenir.</p>
+        </field>
+    </record>
+
+    <record id="action_server_cz_wa_webhook_replay" model="ir.actions.server">
+        <field name="name">Yeniden işle</field>
+        <field name="model_id" ref="model_cz_wa_webhook_log"/>
+        <field name="binding_model_id" ref="model_cz_wa_webhook_log"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_replay()</field>
+    </record>
+
+    <!-- Menu "WhatsApp > Configuration > Webhook günlüğü": the enterprise menu xmlids are not in this
+         repo, so the parent is found at runtime (the menu of the WhatsApp accounts action). -->
+    <function model="cz.wa.webhook.log" name="_cz_ensure_menu"/>
+
+</odoo>
