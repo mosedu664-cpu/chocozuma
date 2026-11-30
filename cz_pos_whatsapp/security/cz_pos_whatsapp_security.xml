@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_cz_pos_whatsapp" model="ir.module.category">
+        <field name="name">Kakao Hattı</field>
+        <field name="description">WhatsApp inside the POS (Choco Zuma)</field>
+        <field name="sequence">61</field>
+    </record>
+
+    <!-- Users who see the Kakao Hattı button in the POS. Assign by hand after install
+         (Mo = ADMIN, Kayasehir manager, kaya kasa garc); nobody is added by XML. -->
+    <record id="group_wa_desk" model="res.groups">
+        <field name="name">Kakao Hattı kullanıcısı</field>
+        <field name="category_id" ref="module_category_cz_pos_whatsapp"/>
+        <field name="comment">Sees and answers the branch WhatsApp inside the POS (only on POS with a Kakao Hattı account).</field>
+    </record>
+</odoo>
