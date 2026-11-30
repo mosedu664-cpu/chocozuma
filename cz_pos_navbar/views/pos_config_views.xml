@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_config_view_form_cz_nav" model="ir.ui.view">
+        <field name="name">pos.config.form.cz.pos.navbar</field>
+        <field name="model">pos.config</field>
+        <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Choco Zuma — POS üst şerit" name="cz_pos_navbar">
+                    <group>
+                        <field name="cz_nav_enabled"/>
+                    </group>
+                    <group>
+                        <field name="cz_nav_warn_min" invisible="not cz_nav_enabled"/>
+                        <field name="cz_nav_late_min" invisible="not cz_nav_enabled"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
