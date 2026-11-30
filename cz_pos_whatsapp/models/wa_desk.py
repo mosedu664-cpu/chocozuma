@@ -141,11 +141,15 @@ class CzPosWaDesk(models.AbstractModel):
             threads = threads[:limit]
         members = self._cz_members(threads.mapped("phone"))
         states = threads._cz_last_out_states()
+        previews = threads._cz_out_previews()
+        unread = threads._cz_unread_counts()
         # the badge counts only guests who are really waiting now (see wa_text.wait_status)
         waiting = Thread.search_count(base + Thread._cz_waiting_domain())
         today = Thread.search_count(base + [("last_in_at", ">=", self._today_start_utc())])
         return {
-            "threads": [t._cz_thread_dict(member=members.get(t.phone), out_state=states.get(t.id, "")) for t in threads],
+            "threads": [t._cz_thread_dict(member=members.get(t.phone), out_state=states.get(t.id, ""),
+                                          out_preview=previews.get(t.id, ""), unread=unread.get(t.id, 0))
+                        for t in threads],
             "has_more": has_more,
             "counts": {"waiting": waiting, "today": today},
             "server_now": self._now_str(),
