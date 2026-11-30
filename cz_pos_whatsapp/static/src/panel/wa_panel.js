@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, onMounted, onPatched, onWillUnmount, useEffect, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onPatched, onWillStart, onWillUnmount, useEffect, useRef, useState } from "@odoo/owl";
 import { usePos } from "@point_of_sale/app/store/pos_hook";
 import { czWaRegistry } from "@cz_pos_whatsapp/stub/wa_store";
 import {
@@ -52,7 +52,6 @@ export class CzWaPanel extends Component {
 
     setup() {
         this.pos = usePos();
-        this.waState = useState(this.pos.czWa);
         this.root = useRef("root");
         this.scroller = useRef("scroller");
         this.input = useRef("input");
@@ -85,10 +84,8 @@ export class CzWaPanel extends Component {
         this._stickBottom = true;
         this._timers = [];
 
-        // Never block the first render on the network: the host re-renders every few seconds (timers),
-        // and a pending onWillStart would be restarted each time, so the panel would never appear.
-        onMounted(() => {
-            this.guard(async () => {
+        onWillStart(async () => {
+            await this.guard(async () => {
                 const [quick] = await Promise.all([this.rpc("quick_replies"), this.refreshList()]);
                 this.state.quick = quick || [];
             });
@@ -136,7 +133,7 @@ export class CzWaPanel extends Component {
 
     // ------------------------------------------------------------------ plumbing
     get wa() {
-        return this.waState || this.pos.czWa;
+        return this.pos.czWa;
     }
     get info() {
         return this.wa.info || {};
