@@ -1,8 +1,10 @@
 # Kakao Hattı ✦ — WhatsApp inside the POS (`cz_pos_whatsapp`)
 
-Phase 1 (Day 1 + Day 2 of `ARCHITECTURE.md`). Odoo 18 Enterprise, version `18.0.1.1.2`
+Phase 1 (Day 1 + Day 2 of `ARCHITECTURE.md`). Odoo 18 Enterprise, version `18.0.1.1.3`
 (1.1.0 = honest «Bekleyen» rule; 1.1.1 = the panel looks and behaves like the phone messenger the cashiers
-already use; 1.1.2 = the panel follows the on-screen keyboard, see «On-screen keyboard» below).
+already use; 1.1.2 = the panel follows the on-screen keyboard, see «On-screen keyboard» below; 1.1.3 = no
+shake when the iPad keyboard opens, Arabic text, quick replies per POS, device matrix: see «What changed in
+18.0.1.1.3», «Devices» and «Second branch (Metrokent)»).
 Depends on `point_of_sale`, `pos_restaurant`, `whatsapp`, `mail`, `cz_loyalty`.
 `pos_preparation_display` is not used.
 
@@ -81,18 +83,19 @@ Depends on `point_of_sale`, `pos_restaurant`, `whatsapp`, `mail`, `cz_loyalty`.
 cz_pos_whatsapp/
 ├── __manifest__.py, __init__.py, hooks.py   post_init_hook = backfill from history
 ├── migrations/18.0.1.1.0/post-migrate.py    recompute every conversation row once (new «Bekleyen» rule)
+├── migrations/18.0.1.1.3/post-migrate.py    branch-neutral «Selam»; replies with bank details limited to their POS
 ├── models/
 │   ├── wa_text.py          PURE Python: normaliser, tags, closers, parser, matcher, thread state machine,
 │   │                       wait_status (waiting / stale / answered), opening hours + honest timer
 │   ├── pos_config.py       settings + computed cz_wa_desk / cz_wa_desk_info (per session user)
 │   ├── wa_thread.py        cz.pos.wa.thread (one row per conversation), classification, bus, rebuild
 │   ├── wa_desk.py          cz.pos.wa.desk (AbstractModel): every RPC, _cz_guard first, sudo after
-│   ├── wa_dictionary.py    quick replies, alias dictionary, sent log
+│   ├── wa_dictionary.py    quick replies (optional «Şubeler» = pos.config), alias dictionary, sent log
 │   ├── discuss_channel.py  message_post hook (savepoint, never raises)
 │   └── whatsapp_message.py create fallback (history import) + tick notifications
 ├── controllers/main.py     GET /cz_pos_whatsapp/media/<att_id>?config_id=…  (auth=user, guarded)
 ├── security/               group «Kakao Hattı kullanıcısı», ACLs
-├── data/quick_reply_data.xml   15 Turkish quick replies (noupdate)
+├── data/quick_reply_data.xml   15 Turkish quick replies (noupdate); none names a branch, none has bank details
 ├── views/                  pos.config settings block, menus Kakao Hattı ✦ → Konuşmalar / Hızlı cevaplar / Sözlük / Kasadan gönderilenler
 ├── static/src/stub/        ALWAYS in point_of_sale._assets_pos, inert unless the flag is true
 │   ├── wa_store.js         PosStore patch (initServerData returns at once without the flag), bus, badge, chime, lazy load
@@ -103,7 +106,10 @@ cz_pos_whatsapp/
 │   ├── wa_panel.js/.xml/.scss   chat list → conversation → bottom sheets (the .scss is PLAIN, flat CSS on
 │   │                            purpose; icons are inline SVG symbols in the .xml)
 │   └── wa_order.js         new POS order from the draft (feature-detected POS API)
+├── tools/                  NOT loaded by Odoo: build_preview.py (the real panel on a bare page), kb_test.py,
+│                           dev_matrix.py (device matrix, see «Devices»)
 └── tests/
+    ├── test_quick_reply.py quick replies per POS (needs Odoo)
     ├── test_matcher.py     Turkish parser / matcher cases; runs with plain python3 too
     ├── test_waiting.py     closers, 24 h window, honest timer (every example of the owner's bug report)
     └── test_wa_util.mjs    the same timer rules on the client helpers; runs with plain node
@@ -139,9 +145,10 @@ company: it is the group «Kakao Hattı kullanıcısı» + the explicit choice o
   `--czwa-vv-top` / `--czwa-vv-h` on the panel root (`.cz-wa-vv`: `top` + `height` instead of `bottom: 0`).
   Header on top of what is visible, messages in between (still at the newest one; a cashier who scrolled up
   stays there and keeps «↓ n»), composer right above the keyboard. Without `visualViewport` the old box stays.
-* While one of our fields has the focus and whenever the viewport changes, the page scroll the browser did is
-  put back (window + our ancestors, to the positions remembered at mount; again after 50 / 300 / 650 ms
-  because iOS animates), and once more when the keyboard closes and on unmount.
+* The page scroll / pan the browser did to reveal the field is put back (window + our ancestors, to the
+  positions remembered at mount): once, in the same frame as the new box, at most once more when the viewport
+  has been quiet for 110 ms, and when the keyboard closes and on unmount. If the browser pans again after
+  that, the panel sits inside the panned area instead (see «What changed in 18.0.1.1.3»).
 * `.cz-wa-kb` (visible height < 75 % of the full height, or a virtualKeyboard height) compacts the panel:
   48 px chat header, guest strip / list sub-line / sheet grip hidden, tighter paddings, bottom sheets may use
   the whole visible height (their focused field is scrolled into the sheet body, the action buttons stay
@@ -152,8 +159,153 @@ company: it is the group «Kakao Hattı kullanıcısı» + the explicit choice o
   Shift+Enter is a new line (unchanged; ignored while an IME is composing). Tapping the round send button no
   longer blurs the box (`pointerdown`/`mousedown` prevented on the composer row), so the keyboard stays open
   between messages and the focus stays in the box after sending. ⚡ still releases the keyboard on purpose.
-* Test without a device: `python3 wa-desk/kb_test.py` mounts the real panel in headless Chrome with a fake
-  `visualViewport` (1280×800, 1180×820, 414×800; keyboard at 450 and 360 px) and writes `kb_*.png`.
+* Test without a device: `python3 tools/kb_test.py` mounts the real panel in headless Chrome with a fake
+  `visualViewport` (1280×800, 1180×820, 414×800; keyboard at 450 and 360 px) and writes `kb_*.png`;
+  `tools/dev_matrix.py` does the same on every device viewport and in three engines (see «Devices»).
+
+## What changed in 18.0.1.1.3
+### The iPad shake («يرج قليلا») — cause and fix
+* **Cause.** When the iPad keyboard slides in, iPadOS does not shrink the page: it shrinks
+  `visualViewport` and *pans* it (`offsetTop` grows frame by frame) to bring the focused field into view,
+  sending a burst of `visualViewport` `scroll` events and one or two `resize` events. 18.0.1.1.2 answered
+  **every** one of those events synchronously with three things:
+  1. a new box (`top` / `height`) stored in the component state — which Owl paints on the **next** animation
+     frame, so the box on screen was always one frame behind the viewport it was computed for, and it
+     followed the pan pixel by pixel (`top = max(bar, offsetTop)`);
+  2. `window.scrollTo()` to cancel the pan — **before** that new box had reached the DOM, so for the browser
+     the field was still under the keyboard and it panned again, which fired the next event: a tug of war
+     between our scroll and the browser's pan on alternating frames;
+  3. a fresh series of timers (next frame, 50, 300 and 650 ms) that each did 1 + 2 again, re-armed by every
+     event.
+  On top of that, the `.cz-wa-kb` compaction (header 60 → 48 px, guest strip hidden) flipped in the middle of
+  the movement. Result: several different boxes and several scroll resets inside one 300 ms keyboard
+  animation — the visible jitter. (The message box was also re-measured on every re-render.)
+* **Fix** (`wa_panel.js`, «on-screen keyboard / visible viewport»):
+  * events only *ask* for work (`scheduleViewport`); the work runs **at most once per animation frame**;
+  * in that frame only a **smaller** visible area (or another screen width) is applied — so the composer is
+    never under the keyboard — and it is written **straight to the element** (the two CSS variables and the
+    two classes) in the same frame as the measurement; the state gets the same values, so the later Owl
+    render changes nothing;
+  * **geometry first, then the page**: `window.scrollTo` runs once, after the box is in the DOM, when the
+    field is already above the keyboard and the browser has no reason left to pan;
+  * the pan is no longer followed pixel by pixel: the box is computed as if the pan were already undone. Only
+    if the browser pans again after two attempts does the panel accept it and sit inside the panned area
+    (`_panKept`) — it never fights;
+  * everything else (a **larger** visible area when the keyboard closes, the focused field of a sheet, the
+    last look at the page scroll) waits until the viewport has been quiet for 110 ms: one change, not ten;
+  * nothing moves the message list while a finger is on the panel (`touchstart` … `touchend`); the newest
+    message is pinned in the same frame as the box, and identical or sub-pixel values write nothing;
+  * no CSS transition on `top` / `height`: animating them would lay the whole conversation out again on every
+    frame. Under `.cz-wa-kb` the slide-in animation stays off.
+  * The message box is measured for auto-grow only when its text or width changed.
+  Every keyboard behaviour of 1.1.2 is kept (header pinned, newest messages visible, composer above the
+  keyboard, send keeps the focus, sheets inside the visible area): `tools/kb_test.py` (93 checks) passes
+  unchanged, and `tools/dev_matrix.py` replays an iOS-like burst (one viewport `scroll` event per frame for
+  320 ms while the pan grows to 120 px) at 1366×1024. Measured on the same page: 1.1.2 put **11 different
+  boxes** on screen and called `window.scrollTo` **46 times** during that one animation; 1.1.3 puts **2**
+  (the keyboard box, then — because the simulated viewport refuses to be scrolled back — the accepted pan)
+  and calls it **twice**. Without a pan: one box, no scroll. On a real iPad the first `scrollTo` should
+  succeed, which leaves one box; that last step can only be confirmed on the device.
+### Also in 1.1.3
+* **Arabic / Hebrew text**: message text, guest names, list previews and the message box carry `dir="auto"`.
+  A right-to-left message is right-aligned inside its bubble (the bubble itself stays on its side: guest
+  left, ours right) and its time gets a line of its own, because the spacer that reserved room for the time
+  is at the *end* of the text, which is on the left in RTL (before: the time sat on top of the first words).
+  Mixed messages get a direction per paragraph (`unicode-bidi: plaintext`).
+* **Quick replies per POS**: `cz.pos.wa.quick.reply.config_ids` («Şubeler», empty = every POS). `quick_replies`
+  returns the general replies plus the ones of the calling POS; a reply limited to a POS **replaces**, on
+  that POS, the general reply with the same `code`. So each branch can have its own «Havale» text with its
+  own company's bank details, or its own greeting. No bank detail is, or may be, written in this repository.
+  Upgrade (`migrations/18.0.1.1.3/post-migrate.py`, savepoints, never blocks): existing replies stay general,
+  except that a general reply whose text contains an IBAN is limited to the POS that have actually sent it
+  (or, if never sent, to the POS that have a Kakao Hattı account at that moment); «Selam» loses the branch
+  name if its text is still the shipped one.
+* **Touch targets**: − / + and Nakit / Kapıda kart / Havale in the draft were 42 px tall, «Sepete Dök» 38 px
+  while typing: all 44 px now. Badge above 99 shows «99+».
+* **Short screens**: while «Hızlı cevap ara» has the keyboard, the «Sepete Dök» row gives its height to the
+  sheet (a 601 px high tablet with a 330 px keyboard left a 116 px sheet).
+* **Safe areas**: composer, draft buttons and (full screen) the header add `env(safe-area-inset-*)` with a
+  plain fallback. Odoo's POS page does not ask for `viewport-fit=cover`, so today these are 0 everywhere.
+* Server guards, send modes, lazy bundle, error isolation, key-event isolation: untouched.
+
+## Devices
+`tools/dev_matrix.py` mounts the **real** panel (same .js / .xml / .scss, compiled alone like the lazy bundle)
+next to the **real** POS top bar (core 18.0 templates + every extension, with or without `cz_pos_navbar`), with
+a controllable `visualViewport`, and runs the same assertions in every engine: panel inside the visible area,
+header pinned, composer at the bottom and above the keyboard, nothing sticking out sideways, bubbles on their
+side and inside the list, time never over the text, Arabic right-aligned, sheets / menus / photo inside the
+panel, targets ≥ 44 px, fields ≥ 16 px, no page scroll, focus kept, no JS error.
+Scenes: list, conversation, long / Arabic / emoji / 30-line messages, quick replies, draft cart, closed
+24 h window, photo viewer; keyboard at 45 / 55 / 65 % of the height with and without a 90 px pan (message
+box, quick-reply search, draft note, list search); keyboard closing; rotation while a conversation is open;
+bar + drawer together; the drawer / full-screen switch at 1023 / 1024 / 1025 px.
+
+| device (owner's list) | CSS viewport used | source · confidence |
+|---|---|---|
+| Kayaşehir till: iPad Air 13" (M3) | 1366×1024 (landscape, home-screen app), 1366×950 (Safari with its bars), 1024×1366 (portrait) | Apple spec 2732×2048 at 264 ppi, ÷2 · high for 1366×1024; the 950 is an estimate of Safari's bars |
+| Kayaşehir customer display: iPad mini 8.3" | 1133×744 | Apple spec 2266×1488 at 326 ppi, ÷2 · high. Kakao Hattı is not on that page at all (see below) |
+| Metrokent till: iMin Swan 1 Pro | 1920×1080, 1707×960, 1280×720 | iMin product page: Android 13, 15.6" 1920×1080 · high for the panel; the CSS size depends on the Android display-size setting, unknown · low, hence three sizes |
+| waiter tablet (model unknown) | 1280×800, 800×1280, 1024×768, 962×601, 768×1024, 600×960 | assumption |
+| Windows touch tablet (PWA) | 1280×800, 1366×1024, 1440×900 | assumption |
+| phones, future screens, 200 % zoom | 414×896, 360×740, 2560×1440, 683×512, 640×400 | — |
+
+Engines (run on 1 Dec 2026, same harness and assertions in each):
+
+| engine | what it stands for | result |
+|---|---|---|
+| Chrome 153.0.8010 (headless) | Windows tablet PWA, current Android | all 20 viewports + 7 breakpoint widths: 854 checks, 0 failed |
+| Chromium 100.0.4896 (Electron 18) | the oldest WebView an Android 13 terminal can have (iMin Swan) | all 20 viewports + 7 breakpoint widths: 854 checks, 0 failed |
+| WebKitGTK 2.52 (`AppleWebKit/605.1.15`) | the engine family of iPad Safari / Chrome | 18 viewports + 7 breakpoint widths, 0 failed; 414 and 360 px wide not reachable (MiniBrowser's window is at least 447 px), rotation of 640×400 skipped for the same reason |
+
+Playwright's WebKit build could not be downloaded here (its CDN is blocked), so WebKit = Ubuntu's WebKitGTK
+MiniBrowser through WebKitWebDriver: the same layout and JS engine as Safari, **not** iPadOS — no real
+on-screen keyboard, no real touch, no iOS scrolling. Old-feature lint of the module's CSS / JS (grep for
+`:has()`, container queries, nesting, `inset`, `dvh`, flex `gap`, `color-mix`, `structuredClone`, `.at()`,
+`??=` …): nothing newer than Chromium 100 / Safari 16 is used; `ResizeObserver`, `visualViewport` and
+`navigator.virtualKeyboard` are feature-tested.
+
+**Known limit**: with less than about 240 px visible (a 400 – 512 px high window, i.e. 200 % zoom, plus a
+keyboard) the quick-reply sheet is 74 – 124 px high: usable for one or two rows, still inside the screen.
+
+**Customer display** (iPad mini, iMin second screen): Odoo 18 serves it at
+`/pos_customer_display/<config>/<token>` from the template `point_of_sale.customer_display_index`, which loads
+only the bundle `point_of_sale.customer_display_assets`. This module adds files to `point_of_sale._assets_pos`
+(stub) and to its own lazy `cz_pos_whatsapp.assets_panel`, nothing else, and its templates extend
+`point_of_sale.Navbar` only: no code, style or DOM of Kakao Hattı can reach that page. One data path does
+exist and is core behaviour: the customer display prints the order's general note, and an order made with
+«Sepete Dök» carries the note «WA ✦ Kurye · masked phone · address · payment», so a guest at the counter
+could read that address while that order is on screen.
+
+**Only a physical device can confirm**
+* iPad Air 13: that the shake is gone with the real keyboard, in Safari, in Chrome and as a home-screen app;
+  with the Netum scanner paired (iPadOS then hides the keyboard: nothing should move at all) and with the
+  keyboard forced on (scanner double-press / on-screen button); floating and split keyboards; rotation with
+  the keyboard open; Split View and Stage Manager widths.
+* iMin Swan 1 Pro: the real WebView version (`chrome://version`), the real CSS size (`window.innerWidth`),
+  whether its keyboard resizes the page or covers it, `audio/ogg` voice notes.
+* Windows tablet: whether the docked keyboard reports through `visualViewport` or only through
+  `navigator.virtualKeyboard` (both are read).
+* Everywhere: real touch scrolling of the list while a message arrives, and long-press on a bubble.
+
+## Second branch (Metrokent)
+POS config 13 «Choco Zuma Metrokent» (company Mayapan). Kakao Hattı stays invisible there until the account
+is bound in step 6 — everything before it can be prepared now.
+1. Upgrade the module to 18.0.1.1.3 (staging first). Check the log line of the migration: which quick
+   replies were limited to which POS.
+2. **Kakao Hattı ✦ → Hızlı cevaplar**: the reply that holds Kayaşehir's bank details (company Tonalli) must
+   show «Şubeler» = *Choco Zuma kayaşehir*. Create Metrokent's own reply with the **same code**, «Şubeler» =
+   *Choco Zuma Metrokent* and Mayapan's bank details — typed by the owner in Odoo, never in this repository.
+   Until it exists, Metrokent simply has no such reply. Read the other 15 once: none names a branch.
+3. **Users**: add the group «Kakao Hattı kullanıcısı» to the session users of the Metrokent tills.
+4. **POS 13, section «Kakao Hattı ✦»**: Gönderim = **Test**; Test numaraları = the owner's test phones; Menü
+   linki; açılış / kapanış saati of Metrokent; optional WhatsApp fiyat listesi and paket mali pozisyonu — both
+   must belong to Mayapan and be available on POS 13.
+5. The Kakao Hazinesi bot number can never be chosen (constraint). The WhatsApp account may belong to another
+   company than the POS: `_cz_wa_configured_accounts()` ignores the company filter on purpose.
+6. **When the Metrokent number is linked** (WhatsApp Business account created in Odoo): set «WhatsApp
+   hesapları» on POS 13 to that account, press «Konuşmaları yeniden tara» once, reload the POS: the ✦ button
+   appears for the group users. Test with the test phones, then Gönderim = **Canlı**.
+7. Rollback: empty «WhatsApp hesapları» on POS 13.
 
 ## What changed in 18.0.1.1.1 (phone-messenger panel)
 * **Why**: the cashiers use the messenger on the shop phone all day. The panel now has the same layout,
@@ -292,7 +444,7 @@ calls `loadBundle`. The panel still stays unmounted unless the flag is true and 
       DESIGN said «çekirdek».
     * Whether havale/EFT is accepted for WhatsApp orders.
     * The menu link (`cz_wa_menu_url`).
-    * The «Selam» text names «Kayaşehir»; edit it before Metrokent.
+    * The «Selam» text no longer names a branch (1.1.3; the migration rewrites it only if nobody edited it).
 15. Kakao Hazinesi data access: `cz.loyalty.member` / `reward` fields (`beans`, `reward_ids`, `token`,
     `expires_at`) as in cz_loyalty 0.6.2.
 

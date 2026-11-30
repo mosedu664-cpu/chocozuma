@@ -1,6 +1,6 @@
 {
     'name': 'WhatsApp Coexistence',
-    'version': '18.0.3.6.2',
+    'version': '18.0.3.6.3',
     'category': 'Marketing/WhatsApp',
     'summary': 'Connect WhatsApp to Odoo without losing your phone connection: '
                'official Embedded Signup, no bans, no second app.',

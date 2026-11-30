@@ -24,17 +24,25 @@ class PosOrder(models.Model):
     def create(self, vals_list):
         orders = super().create(vals_list)
         # Never block a POS sync: any failure here only means "no code on this receipt".
+        orders._cz_ensure_loyalty_code()
+        return orders
+
+    def _cz_ensure_loyalty_code(self):
+        """Give every order of a Kakao Hazinesi till its receipt code. Called at creation and again at
+        payment, so a receipt can never be paid without a code (30 Nov: one Metrokent order created
+        during a module upgrade had none). Never blocks a sale: a failure only means "no code"."""
         try:
             cfg = self.env["cz.loyalty.config"].get()
             if cfg.mode != "off" and cfg.pos_config_ids:
-                for order in orders.filtered(lambda o: not o.cz_loyalty_code and o.config_id in cfg.pos_config_ids):
+                for order in self.filtered(lambda o: not o.cz_loyalty_code and o.config_id in cfg.pos_config_ids):
                     with self.env.cr.savepoint():
                         order.sudo().cz_loyalty_code = new_order_code()
         except Exception:
             _logger.exception("cz_loyalty: code generation failed (sale is unaffected)")
-        return orders
 
     def action_pos_order_paid(self):
+        # Second chance before the receipt data goes back to the till.
+        self._cz_ensure_loyalty_code()
         res = super().action_pos_order_paid()
         try:
             for order in self:

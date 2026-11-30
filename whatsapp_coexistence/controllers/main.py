@@ -88,10 +88,11 @@ class WhatsAppCoexWebhook(Webhook):
                         "Coexistence echo from a number that is not configured: %s", phone_uid)
                     continue
                 try:
-                    if field == "history":
-                        account[:1]._process_history(value)
-                    else:
-                        account[:1]._process_message_echoes(value)
+                    with request.env.cr.savepoint():  # a failed change must not abort the others
+                        if field == "history":
+                            account[:1]._process_history(value)
+                        else:
+                            account[:1]._process_message_echoes(value)
                 except Exception:  # noqa: BLE001
                     _logger.exception("Error while processing coexistence %s", field)
         return res
@@ -161,14 +162,19 @@ class WhatsAppCoexDirectWebhook(http.Controller):
             return
         field = change.get("field")
         try:
-            if field == "messages":
-                target[:1]._process_messages(value)
-            elif field == "smb_message_echoes":
-                target[:1]._process_message_echoes(value)
-            elif field == "history":
-                target[:1]._process_history(value)
-            else:
-                _logger.info("Coexistence direct webhook: ignoring field %r", field)
+            # Savepoint (Choco Zuma, 30 Nov 2026): a database error in one change (a history chunk
+            # with a contact Odoo cannot store) used to abort the whole transaction, so the other
+            # changes of the same delivery, live guest messages included, were rolled back too and
+            # Meta got a 500 for the whole delivery.
+            with request.env.cr.savepoint():
+                if field == "messages":
+                    target[:1]._process_messages(value)
+                elif field == "smb_message_echoes":
+                    target[:1]._process_message_echoes(value)
+                elif field == "history":
+                    target[:1]._process_history(value)
+                else:
+                    _logger.info("Coexistence direct webhook: ignoring field %r", field)
         except Exception:  # noqa: BLE001 - one bad event must not lose the others
             _logger.exception("Coexistence direct webhook: %s failed on account %s",
                               field, target[:1].id)
