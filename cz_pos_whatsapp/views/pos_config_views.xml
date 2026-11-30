@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_config_view_form_cz_wa" model="ir.ui.view">
+        <field name="name">pos.config.form.cz.pos.whatsapp</field>
+        <field name="model">pos.config</field>
+        <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Kakao Hattı ✦ (WhatsApp kasada)" name="cz_pos_whatsapp" col="2"
+                       groups="point_of_sale.group_pos_manager">
+                    <group>
+                        <field name="cz_wa_account_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="cz_wa_send_mode" widget="radio"/>
+                        <field name="cz_wa_test_phones" invisible="cz_wa_send_mode != 'test'"
+                               placeholder="+905xxxxxxxxx (her satıra bir numara)"/>
+                        <field name="cz_wa_menu_url" widget="url"/>
+                    </group>
+                    <group>
+                        <field name="cz_wa_open_from" widget="float_time"/>
+                        <field name="cz_wa_open_to" widget="float_time"/>
+                        <field name="cz_wa_pricelist_id" options="{'no_create': True}"/>
+                        <field name="cz_wa_fiscal_position_id" options="{'no_create': True}"/>
+                        <button name="action_cz_wa_rebuild" type="object" string="Konuşmaları yeniden tara"
+                                class="btn-secondary" icon="fa-refresh" colspan="2"/>
+                    </group>
+                    <div colspan="2" class="text-muted small">
+                        Hesap boşsa Kakao Hattı bu kasada kapalıdır (geri alma = hesabı silmek).
+                        Butonu yalnız «Kakao Hattı kullanıcısı» grubundaki kullanıcılar görür.
+                        Kakao Hazinesi bot numarası seçilemez.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

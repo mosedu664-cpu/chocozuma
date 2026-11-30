@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Navbar: one button with the badge, only when the flag is on (computed per user on the server). -->
+    <t t-name="cz_pos_whatsapp.Navbar" t-inherit="point_of_sale.Navbar" t-inherit-mode="extension">
+        <xpath expr="//CashierName" position="before">
+            <t t-if="pos.config.cz_wa_desk and pos.czWa">
+                <button class="cz-wa-navbtn btn btn-light border btn-lg lh-lg fw-bold text-nowrap flex-shrink-0"
+                        t-att-class="{
+                            'cz-wa-navbtn-amber': pos.czWaLevel() === 'amber' and !pos.czWaCompact(),
+                            'cz-wa-navbtn-red': pos.czWaLevel() === 'red' and !pos.czWaCompact(),
+                            'cz-wa-navbtn-open': pos.czWa.open,
+                        }"
+                        t-att-title="pos.czWaTooltip()" aria-label="Kakao Hattı ✦"
+                        t-on-click="() => pos.czWaToggle()">
+                    <span class="cz-wa-star">✦</span>
+                    <span t-if="!ui.isSmall" class="cz-nav-label ms-1">Kakao Hattı</span>
+                    <span t-if="pos.czWaBadge() and !pos.czWaCompact()" class="cz-wa-badge" t-esc="pos.czWaBadge()"/>
+                </button>
+                <CzWaHost/>
+            </t>
+        </xpath>
+    </t>
+
+    <t t-name="cz_pos_whatsapp.Host">
+        <span class="cz-wa-host-anchor">
+            <div t-portal="'body'" class="cz-wa-layer">
+                <div t-if="edgeClass" t-att-class="edgeClass" t-att-title="pos.czWaTooltip()" t-on-click="onEdge"/>
+                <button t-if="ui.isSmall and !compact and !hidden and !wa.open" class="cz-wa-fab"
+                        t-att-class="{'cz-wa-fab-amber': pos.czWaLevel() === 'amber', 'cz-wa-fab-red': pos.czWaLevel() === 'red'}"
+                        aria-label="Kakao Hattı ✦" t-on-click="onFab">
+                    ✦<span t-if="badge" class="cz-wa-badge" t-esc="badge"/>
+                </button>
+                <div t-if="wa.open and !wa.panelReady" class="cz-wa-loading">Kakao Hattı ✦ yükleniyor…</div>
+                <t t-if="showPanel">
+                    <t t-component="Panel"/>
+                </t>
+            </div>
+        </span>
+    </t>
+
+</templates>
