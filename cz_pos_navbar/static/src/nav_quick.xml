@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="cz_pos_navbar.Quick">
+        <t t-set="v" t-value="view"/>
+        <div class="cz-nv-mid" t-ref="root" t-att-class="{'cz-nv-mid-empty': !v.total}">
+            <span t-if="v.label" class="cz-nv-lbl">HIZLI</span>
+            <span t-if="!v.total" class="cz-nv-empty">Açık hızlı sipariş yok</span>
+            <t t-foreach="v.chips" t-as="c" t-key="c.key">
+                <button type="button" class="cz-nv-chip"
+                        t-att-class="{'cz-nv-warn': c.level === 'warn', 'cz-nv-late': c.level === 'late', 'cz-nv-act': c.active}"
+                        t-att-title="c.tip" t-on-click="() => this.onChip(c.order)">
+                    <span class="cz-nv-edge"/>
+                    <span class="cz-nv-txt">
+                        <span class="cz-nv-nm" t-esc="c.title"/>
+                        <span class="cz-nv-sub" t-esc="c.sub"/>
+                    </span>
+                    <span class="cz-nv-min" t-esc="c.age"/>
+                </button>
+            </t>
+            <div t-if="v.rest.length" class="cz-nv-ddwrap" t-ref="more">
+                <button type="button" class="cz-nv-more"
+                        t-att-class="{'cz-nv-warn': v.restLevel === 'warn', 'cz-nv-late': v.restLevel === 'late', 'cz-nv-act': v.restActive, 'cz-nv-open': nav.open === 'more'}"
+                        aria-haspopup="true" t-att-aria-expanded="nav.open === 'more' ? 'true' : 'false'"
+                        title="Diğer hızlı siparişler" t-on-click="onMore">
+                    <span>+<t t-esc="v.rest.length"/></span><i class="fa fa-caret-down" aria-hidden="true"/>
+                </button>
+                <div t-if="nav.open === 'more'" class="cz-nv-pop cz-nv-pop-list" t-att-class="{'cz-nv-pop-right': state.popRight}" role="menu">
+                    <t t-foreach="v.rest" t-as="c" t-key="c.key">
+                        <button type="button" class="cz-nv-row" role="menuitem"
+                                t-att-class="{'cz-nv-warn': c.level === 'warn', 'cz-nv-late': c.level === 'late', 'cz-nv-act': c.active}"
+                                t-on-click="() => this.onChip(c.order)">
+                            <span class="cz-nv-edge"/>
+                            <span class="cz-nv-txt">
+                                <span class="cz-nv-nm" t-esc="c.title"/>
+                                <span class="cz-nv-sub" t-esc="c.sub"/>
+                            </span>
+                            <span class="cz-nv-min" t-esc="c.age"/>
+                        </button>
+                    </t>
+                </div>
+            </div>
+            <button type="button" class="cz-nv-plus" t-att-class="{'cz-nv-plus-sq': v.compactPlus}"
+                    title="Yeni hızlı sipariş" aria-label="Yeni hızlı sipariş" t-on-click="onPlus">
+                <span class="cz-nv-plus-sign">+</span><span t-if="!v.compactPlus">Hızlı</span>
+            </button>
+        </div>
+    </t>
+
+</templates>
