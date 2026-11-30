@@ -5,7 +5,7 @@ import { patch } from "@web/core/utils/patch";
 import { registry } from "@web/core/registry";
 import { loadBundle } from "@web/core/assets";
 import { reactive } from "@odoo/owl";
-import { displayName, level, waitMinutes } from "./wa_util";
+import { displayName, isWaiting, level, waitMinutes } from "./wa_util";
 
 /**
  * Kakao Hattı ✦ — POS store side (always in the main bundle, inert by default).
@@ -151,7 +151,7 @@ patch(PosStore.prototype, {
             const prev = this.czWa.threads[t.id];
             this.czWa.threads[t.id] = t;
             this.czWa.changed[t.id] = (this.czWa.changed[t.id] || 0) + 1;
-            if (p.new_wait && t.unanswered && !prev?.unanswered && !fresh.includes(t)) {
+            if (p.new_wait && isWaiting(t, Date.now()) && !(prev && isWaiting(prev, Date.now())) && !fresh.includes(t)) {
                 fresh.push(t);
             }
         }
@@ -166,7 +166,7 @@ patch(PosStore.prototype, {
         const now = Date.now();
         for (const [id, t] of Object.entries(this.czWa.threads)) {
             const last = Date.parse(String(t.last_activity_at || "").replace(" ", "T") + "Z") || 0;
-            if (!t.unanswered && now - last > KEEP_MS) {
+            if (!isWaiting(t, now) && now - last > KEEP_MS) {
                 delete this.czWa.threads[id];
             }
         }
@@ -277,7 +277,9 @@ patch(PosStore.prototype, {
         if (!this.czWa) {
             return [];
         }
-        return Object.values(this.czWa.threads).filter((t) => t.unanswered);
+        // only guests who are REALLY waiting now (recent, not a closer) — old threads never count
+        const now = this.czWa.now || Date.now();
+        return Object.values(this.czWa.threads).filter((t) => isWaiting(t, now));
     },
     czWaBadge() {
         return this.czWaWaiting().length;

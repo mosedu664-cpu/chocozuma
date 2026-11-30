@@ -1,21 +1,29 @@
 /** @odoo-module **/
 
-import { Component, onMounted, onPatched, onWillStart, onWillUnmount, useEffect, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onPatched, onWillUnmount, useEffect, useRef, useState } from "@odoo/owl";
 import { usePos } from "@point_of_sale/app/store/pos_hook";
 import { czWaRegistry } from "@cz_pos_whatsapp/stub/wa_store";
 import {
     TAGS,
+    avatarTone,
+    dayInfo,
     displayName,
     firstName,
     fmtClock,
     fmtPhone,
+    fmtWait,
     initials,
     isOffHours,
-    level,
+    isStale,
+    isToday,
+    isWaiting,
     maskPhone,
     parseUtc,
+    relTime,
     sortWaiting,
+    urgency,
     waitMinutes,
+    waitProgress,
     windowInfo,
 } from "@cz_pos_whatsapp/stub/wa_util";
 import { createWaOrder, fmtMoney, orderTotal } from "./wa_order";
@@ -33,6 +41,27 @@ const KALAN = [10, 15, 20, 30];
 const POLL_MS = 30000;
 const LIST_REFRESH_MS = 60000;
 const LONG_PRESS_MS = 600;
+const NARROW_PX = 1024; // below this the panel is full screen; from here up it is a right-side drawer
+const CLOSE_MS = 170;
+const OLD_ROWS = 6;
+const GROUP_GAP_MS = 5 * 60000;
+const MEDIA_ICONS = { "Fotoğraf": "photo", "Video": "video", "Sesli mesaj": "mic", "Dosya": "file", "Çıkartma": "photo" };
+const VIA = {
+    pos: { icon: "till", label: "Kasadan" },
+    phone: { icon: "phone", label: "Telefondan" },
+    auto: { icon: "bolt", label: "Otomatik" },
+    odoo: { icon: "till", label: "Odoo" },
+};
+const BAND_LABELS = { green: "Eşleşti", check: "Kontrol edin", grey: "Seçin" };
+
+/** A live thread payload carries no loyalty beans: keep the ones we already know. */
+function mergeThread(prev, next) {
+    const out = { ...(prev || {}), ...next };
+    if ((next.beans === null || next.beans === undefined) && prev && prev.beans !== undefined) {
+        out.beans = prev.beans;
+    }
+    return out;
+}
 
 function trFold(s) {
     return String(s || "")
@@ -52,6 +81,7 @@ export class CzWaPanel extends Component {
 
     setup() {
         this.pos = usePos();
+        this.waState = useState(this.pos.czWa);
         this.root = useRef("root");
         this.scroller = useRef("scroller");
         this.input = useRef("input");
@@ -61,7 +91,9 @@ export class CzWaPanel extends Component {
             hasMore: false,
             loadingList: false,
             search: "",
-            showAllAnswered: false,
+            showAllOld: false,
+            closing: false,
+            online: navigator.onLine !== false,
             active: null,
             messages: [],
             hasMoreMsgs: false,
@@ -84,8 +116,10 @@ export class CzWaPanel extends Component {
         this._stickBottom = true;
         this._timers = [];
 
-        onWillStart(async () => {
-            await this.guard(async () => {
+        // Never block the first render on the network: the host re-renders every few seconds (timers),
+        // and a pending onWillStart would be restarted each time, so the panel would never appear.
+        onMounted(() => {
+            this.guard(async () => {
                 const [quick] = await Promise.all([this.rpc("quick_replies"), this.refreshList()]);
                 this.state.quick = quick || [];
             });
@@ -94,7 +128,7 @@ export class CzWaPanel extends Component {
             this.guard(() => {
                 const bar = document.querySelector(".pos-topheader");
                 const bottom = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
-                this.state.top = window.innerWidth <= 768 ? 0 : Math.max(0, bottom);
+                this.state.top = window.innerWidth < NARROW_PX ? 0 : Math.max(0, bottom);
                 const want = this.wa.activeId;
                 if (want) {
                     const t = this.state.threads.find((x) => x.id === want) || this.wa.threads[want];
@@ -105,6 +139,11 @@ export class CzWaPanel extends Component {
             });
             this._onDocDown = (ev) => this.onDocumentPointer(ev);
             document.addEventListener("pointerdown", this._onDocDown, true);
+            this._onNet = () => {
+                this.state.online = navigator.onLine !== false;
+            };
+            window.addEventListener("online", this._onNet);
+            window.addEventListener("offline", this._onNet);
             this._timers.push(
                 setInterval(() => this.guard(() => this.poll()), POLL_MS),
                 setInterval(() => this.guard(() => this.refreshList(true)), LIST_REFRESH_MS)
@@ -112,6 +151,9 @@ export class CzWaPanel extends Component {
         });
         onWillUnmount(() => {
             document.removeEventListener("pointerdown", this._onDocDown, true);
+            window.removeEventListener("online", this._onNet);
+            window.removeEventListener("offline", this._onNet);
+            clearTimeout(this._closeTimer);
             this._timers.forEach((t) => clearInterval(t));
             clearTimeout(this._toastTimer);
             clearTimeout(this._pressTimer);
@@ -120,6 +162,12 @@ export class CzWaPanel extends Component {
             const el = this.scroller.el;
             if (el && this._stickBottom) {
                 el.scrollTop = el.scrollHeight;
+            }
+            const ta = this.input.el;
+            if (ta) {
+                // the composer grows with the text (1 → 4 lines)
+                ta.style.height = "auto";
+                ta.style.height = Math.min(ta.scrollHeight + 2, 118) + "px";
             }
         });
         // live updates pushed by the store (bus, coalesced every 2 s)
@@ -133,7 +181,7 @@ export class CzWaPanel extends Component {
 
     // ------------------------------------------------------------------ plumbing
     get wa() {
-        return this.pos.czWa;
+        return this.waState || this.pos.czWa;
     }
     get info() {
         return this.wa.info || {};
@@ -143,7 +191,42 @@ export class CzWaPanel extends Component {
     }
 
     async rpc(method, ...args) {
-        return await this.pos.czWaRpc(method, ...args);
+        try {
+            const res = await this.pos.czWaRpc(method, ...args);
+            if (!this.state.online && navigator.onLine !== false) {
+                this.state.online = true;
+            }
+            return res;
+        } catch (e) {
+            if (navigator.onLine === false || /ConnectionLost|NetworkError|Failed to fetch/i.test(`${e?.name} ${e?.message}`)) {
+                this.state.online = false;
+            }
+            throw e;
+        }
+    }
+
+    // ------------------------------------------------------------------ header
+    get online() {
+        return this.state.online && navigator.onLine !== false;
+    }
+    get branchName() {
+        return this.info.branch || this.pos.config?.name || "";
+    }
+    get offHours() {
+        return isOffHours(this.info, this.now);
+    }
+    get waitingCount() {
+        return this.pos.czWaBadge();
+    }
+    get headLevel() {
+        if (!this.waitingCount) {
+            return "calm";
+        }
+        const lvl = this.pos.czWaLevel();
+        return lvl === "none" ? "fresh" : lvl;
+    }
+    get sendModeShort() {
+        return { off: "Yalnız okuma", test: "Test modu" }[this.info.send_mode] || "";
     }
 
     async guard(fn) {
@@ -189,7 +272,7 @@ export class CzWaPanel extends Component {
     onDocumentPointer(ev) {
         try {
             const t = ev.target;
-            if (!this.root.el || this.root.el.contains(t) || window.innerWidth <= 768) {
+            if (!this.root.el || this.root.el.contains(t) || window.innerWidth < NARROW_PX) {
                 return;
             }
             if (t.closest?.(".cz-wa-navbtn, .cz-wa-fab, .cz-wa-edge, .modal, .o_dialog, .o_notification_manager, .o-dropdown--menu, .popover")) {
@@ -202,7 +285,22 @@ export class CzWaPanel extends Component {
     }
 
     close() {
-        this.pos.czWaClose();
+        if (this.state.closing) {
+            return;
+        }
+        let reduce = false;
+        try {
+            reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        } catch {
+            reduce = false;
+        }
+        if (reduce) {
+            this.pos.czWaClose();
+            return;
+        }
+        // let the drawer slide out, then unmount
+        this.state.closing = true;
+        this._closeTimer = setTimeout(() => this.pos.czWaClose(), CLOSE_MS);
     }
 
     // ------------------------------------------------------------------ list
@@ -211,15 +309,18 @@ export class CzWaPanel extends Component {
             this.state.loadingList = true;
         }
         try {
-            const res = await this.rpc("list_threads", this.state.search ? "all" : "active", this.state.search, 0, 60);
+            const res = await this.rpc("list_threads", this.state.search ? "all" : "active", this.state.search, 0, 80);
             this.state.threads = res?.threads || [];
             this.state.hasMore = Boolean(res?.has_more);
             if (res?.counts) {
                 this.wa.counts = res.counts;
             }
+            const now = Date.now();
             for (const t of this.state.threads) {
-                if (t.unanswered) {
+                if (isWaiting(t, now)) {
                     this.wa.threads[t.id] = t;
+                } else if (this.wa.threads[t.id]) {
+                    this.wa.threads[t.id] = t; // answered / window closed meanwhile: the badge follows
                 }
             }
         } finally {
@@ -240,12 +341,12 @@ export class CzWaPanel extends Component {
             }
             const i = this.state.threads.findIndex((x) => x.id === id);
             if (i >= 0) {
-                this.state.threads[i] = t;
+                this.state.threads[i] = mergeThread(this.state.threads[i], t);
             } else if (!this.state.search) {
                 this.state.threads.unshift(t);
             }
             if (this.state.active && this.state.active.id === id) {
-                this.state.active = { ...this.state.active, ...t };
+                this.state.active = mergeThread(this.state.active, t);
                 this.loadMessages(true);
             }
             delete changed[id];
@@ -270,21 +371,37 @@ export class CzWaPanel extends Component {
         this._searchTimer = setTimeout(() => this.guard(() => this.refreshList()), 350);
     }
 
+    /** «Bekleyen»: only guests who are really waiting now (recent, not a closer), most urgent first. */
     get waiting() {
+        const now = this.now;
         return sortWaiting(
-            this.state.threads.filter((t) => t.unanswered),
-            this.now,
+            this.state.threads.filter((t) => isWaiting(t, now)),
+            now,
             this.info
         );
     }
-    get answered() {
-        const rows = this.state.threads
-            .filter((t) => !t.unanswered)
+    get restRows() {
+        const now = this.now;
+        return this.state.threads
+            .filter((t) => !isWaiting(t, now))
             .sort((a, b) => parseUtc(b.last_activity_at) - parseUtc(a.last_activity_at));
-        return this.state.showAllAnswered ? rows : rows.slice(0, 10);
     }
-    get answeredTotal() {
-        return this.state.threads.filter((t) => !t.unanswered).length;
+    /** «Bugün»: answered or closed today. */
+    get todayRows() {
+        const now = this.now;
+        return this.restRows.filter((t) => !isStale(t, now) && isToday(t.last_activity_at, now));
+    }
+    /** «Eski»: before today, and old unanswered messages whose window has closed. Calm, never counted. */
+    get oldAll() {
+        const now = this.now;
+        return this.restRows.filter((t) => isStale(t, now) || !isToday(t.last_activity_at, now));
+    }
+    get oldRows() {
+        const rows = this.oldAll;
+        return this.state.showAllOld || this.state.search ? rows : rows.slice(0, OLD_ROWS);
+    }
+    get oldTotal() {
+        return this.oldAll.length;
     }
 
     // per-row view helpers
@@ -294,32 +411,89 @@ export class CzWaPanel extends Component {
     rowInitials(t) {
         return initials(t);
     }
-    rowLevel(t) {
-        return level(t, this.now, this.info);
+    rowTone(t) {
+        return avatarTone(t);
+    }
+    /** "" | off | hold | fresh | amber | red */
+    rowUrgency(t) {
+        return urgency(t, this.now, this.info);
+    }
+    rowProgress(t) {
+        return waitProgress(t, this.now, this.info);
+    }
+    rowIsStale(t) {
+        return isStale(t, this.now);
+    }
+    rowUnread(t) {
+        return Boolean(
+            t && t.last_dir === "in" && (t.last_in_msg_id || 0) > (t.seen_msg_id || 0) && !isStale(t, this.now) &&
+                isToday(t.last_in_at, this.now)
+        );
+    }
+    rowClass(t, urg) {
+        const cls = [];
+        if (urg) {
+            cls.push("cz-wa-row-wait", `cz-wa-lvl-${urg}`);
+        } else {
+            cls.push(this.rowIsStale(t) ? "cz-wa-row-stale" : "cz-wa-row-done");
+        }
+        if (this.rowUnread(t)) {
+            cls.push("cz-wa-row-unread");
+        }
+        return cls.join(" ");
     }
     rowTimer(t) {
-        if (!t.unanswered) {
+        if (!isWaiting(t, this.now)) {
             return "";
         }
         if (isOffHours(this.info, this.now)) {
             return "Açılışta";
         }
-        return `${waitMinutes(t, this.now, this.info)} dk`;
+        return fmtWait(waitMinutes(t, this.now, this.info));
     }
-    rowTag(t) {
-        const tag = (t.tags || [])[0];
-        return tag && TAGS[tag] ? { code: tag, ...TAGS[tag] } : null;
+    rowTime(t) {
+        return relTime(t.last_activity_at, this.now);
+    }
+    rowMediaIcon(t) {
+        return MEDIA_ICONS[t.preview] || "";
+    }
+    rowTags(t) {
+        return (t?.tags || [])
+            .filter((code) => TAGS[code])
+            .slice(0, 2)
+            .map((code) => ({ code, ...TAGS[code] }));
     }
     rowWindow(t) {
         return windowInfo(t.valid_until, this.now);
     }
-    rowAnsweredLine(t) {
-        const who = t.last_out_kind === "phone" ? "Telefondan" : t.last_out_label || "Cevaplandı";
-        return `✓ ${who} · ${fmtClock(t.last_out_at || t.last_activity_at)}`;
+    /** Our last answer on the row: who (Telefondan / Kasadan · Elif) and its ticks. Not for waiting rows. */
+    rowVia(t) {
+        if (!t.last_out_at || isWaiting(t, this.now) || isStale(t, this.now)) {
+            return null;
+        }
+        const base = VIA[t.last_out_kind] || VIA.odoo;
+        let label = base.label;
+        if (t.last_out_kind === "pos" && t.last_out_label) {
+            label = `Kasadan · ${t.last_out_label}`;
+        } else if (t.last_out_kind === "odoo" && t.last_out_label) {
+            label = t.last_out_label;
+        }
+        return { kind: t.last_out_kind || "odoo", icon: base.icon, label, tickCls: this.stateTick(t.last_out_state, true) };
     }
-    ring(t) {
-        const w = this.rowWindow(t);
-        return `--cz-wa-pct:${w.pct}`;
+    stateTick(state, lenient = false) {
+        if (state === "read") {
+            return "cz-wa-ico-tick2 cz-wa-tick-read";
+        }
+        if (state === "delivered" || state === "received") {
+            return "cz-wa-ico-tick2";
+        }
+        if (state === "sent") {
+            return "cz-wa-ico-tick1";
+        }
+        if (state === "error") {
+            return lenient ? "cz-wa-ico-alert cz-wa-tick-err" : "";
+        }
+        return "cz-wa-ico-tick1 cz-wa-tick-pending";
     }
 
     // ------------------------------------------------------------------ conversation
@@ -337,6 +511,7 @@ export class CzWaPanel extends Component {
         this.state.lastSummary = null;
         this.wa.activeId = t.id;
         this._stickBottom = true;
+        this._animAfter = Infinity; // history never animates; only messages that arrive while open do
         await Promise.all([this.loadMessages(), this.loadContext()]);
     }
 
@@ -369,13 +544,27 @@ export class CzWaPanel extends Component {
             if (!newOnly) {
                 this.state.hasMoreMsgs = Boolean(res.has_more);
             }
+            if (this._animAfter === Infinity) {
+                const lastMsg = this.state.messages[this.state.messages.length - 1];
+                this._animAfter = lastMsg ? lastMsg.id : 0;
+            }
             if (res.thread) {
-                this.state.active = { ...this.state.active, ...res.thread };
+                this.state.active = mergeThread(this.state.active, res.thread);
                 this.wa.threads[res.thread.id] = res.thread;
+                const i = this.state.threads.findIndex((x) => x.id === res.thread.id);
+                if (i >= 0) {
+                    this.state.threads[i] = mergeThread(this.state.threads[i], res.thread);
+                }
             }
             const last = this.state.messages[this.state.messages.length - 1];
             if (last) {
                 this.rpc("mark_seen", active.id, last.id).catch(() => {});
+                // the unread dot goes away at once, without waiting for the next list refresh
+                this.state.active.seen_msg_id = Math.max(this.state.active.seen_msg_id || 0, last.id);
+                const row = this.state.threads.find((x) => x.id === active.id);
+                if (row) {
+                    row.seen_msg_id = Math.max(row.seen_msg_id || 0, last.id);
+                }
             }
         } finally {
             this.state.loadingMsgs = false;
@@ -411,7 +600,7 @@ export class CzWaPanel extends Component {
     async setStage(stage) {
         const t = await this.rpc("set_stage", this.state.active.id, stage);
         if (t) {
-            this.state.active = { ...this.state.active, ...t };
+            this.state.active = mergeThread(this.state.active, t);
             this.wa.threads[t.id] = t;
             this.toast(stage === "tamam" ? "Tamamlandı ✦" : "Listeden çıkarıldı");
             this.backToList();
@@ -427,19 +616,24 @@ export class CzWaPanel extends Component {
     get activeWindow() {
         return windowInfo(this.state.active?.valid_until, this.now);
     }
-    get loyaltyLine() {
+    get activeWindowLabel() {
+        const w = this.activeWindow;
+        return w.cls === "open" ? `Pencere açık · ${w.label}` : w.label;
+    }
+    get activeTags() {
+        return this.rowTags(this.state.active);
+    }
+    /** {beans, text} for the Kakao Hazinesi strip, or null when the guest is not a member. */
+    get loyalty() {
         const m = this.state.context?.member;
-        if (!this.state.context) {
-            return "";
-        }
         if (!m) {
-            return "";
+            return null;
         }
         if (m.rewards?.length) {
             const r = m.rewards[0];
-            return `✦ ${m.rewards.length} açık hediye: ${r.dish || r.gift} (…${r.last4})`;
+            return { beans: m.beans, text: `${m.rewards.length} açık hediye: ${r.dish || r.gift} (…${r.last4})` };
         }
-        return `✦ Kakao Hazinesi · ${m.beans} tane · ${m.next_dish ? m.next_dish + " için " : ""}${m.left} kaldı`;
+        return { beans: m.beans, text: `${m.next_dish ? m.next_dish + " için " : "Sıradaki hediyeye "}${m.left} kaldı` };
     }
     get lastOrderLine() {
         const o = this.state.context?.orders?.[0];
@@ -460,8 +654,51 @@ export class CzWaPanel extends Component {
         return "";
     }
 
-    msgClass(m) {
+    /**
+     * Messages with day separators («Bugün», «Dün», «28 Kasım») and bubble grouping:
+     * first = first bubble of a run (shows «Telefondan» / «Kasadan · Elif»), tail = last one (gets the tail).
+     */
+    get chatItems() {
+        const out = [];
+        const msgs = this.state.messages;
+        const now = this.now;
+        let prev = null;
+        let prevDay = "";
+        for (let i = 0; i < msgs.length; i++) {
+            const m = msgs[i];
+            const day = dayInfo(m.date, now);
+            const newDay = day.key !== prevDay;
+            if (newDay && day.key) {
+                out.push({ key: `d-${day.key}`, day: day.label });
+                prevDay = day.key;
+            }
+            const same = (a, b) =>
+                a && b && a.dir === b.dir && a.kind === b.kind && (a.label || "") === (b.label || "") &&
+                Math.abs(parseUtc(b.date) - parseUtc(a.date)) < GROUP_GAP_MS;
+            const next = msgs[i + 1];
+            const nextSameDay = next && dayInfo(next.date, now).key === day.key;
+            out.push({ key: m.id, m, first: newDay || !same(prev, m), tail: !(nextSameDay && same(m, next)) });
+            prev = m;
+        }
+        return out;
+    }
+    msgClass(m, it) {
         const cls = [m.dir === "in" ? "cz-wa-in" : "cz-wa-out"];
+        if (it?.tail) {
+            cls.push("cz-wa-tail");
+        }
+        if (it?.first) {
+            cls.push("cz-wa-first");
+        }
+        if (m.id > (this._animAfter ?? Infinity)) {
+            cls.push("cz-wa-new");
+        }
+        if (m.wa_state === "error") {
+            cls.push("cz-wa-failed");
+        }
+        if (!m.text && (m.attachments || []).some((a) => a.kind === "image" || a.kind === "video" || a.kind === "sticker")) {
+            cls.push("cz-wa-mediaonly");
+        }
         if (m.id === this.state.selectedMsgId) {
             cls.push("cz-wa-selected");
         }
@@ -470,17 +707,25 @@ export class CzWaPanel extends Component {
     msgTime(m) {
         return fmtClock(m.date);
     }
-    msgLabel(m) {
+    /** Who wrote our bubble: {kind, icon, label} — «Kasadan · Elif», «Telefondan», «Otomatik». */
+    msgVia(m) {
         if (m.dir === "in") {
-            return "";
+            return null;
         }
-        return m.label || "";
+        const base = VIA[m.kind] || VIA.odoo;
+        let label = base.label;
+        if (m.kind === "pos" && m.label) {
+            label = `Kasadan · ${m.label}`;
+        } else if (m.kind === "odoo" && m.label) {
+            label = m.label;
+        }
+        return { kind: m.kind || "odoo", icon: base.icon, label };
     }
-    ticks(m) {
-        if (m.dir === "in") {
-            return "";
-        }
-        return { sent: "✓", delivered: "✓✓", read: "✓✓", received: "✓✓" }[m.wa_state] || (m.wa_state === "error" ? "" : "·");
+    tickCls(m) {
+        return m.dir === "in" ? "" : this.stateTick(m.wa_state);
+    }
+    bandLabel(band) {
+        return BAND_LABELS[band] || BAND_LABELS.grey;
     }
 
     selectMsg(m) {
@@ -502,6 +747,18 @@ export class CzWaPanel extends Component {
     retry(m) {
         this.state.text = m.text || "";
         this.focusInput();
+    }
+
+    onMediaLoad() {
+        // a photo gets its height only once it is loaded: stay at the newest message
+        try {
+            const el = this.scroller.el;
+            if (el && this._stickBottom) {
+                el.scrollTop = el.scrollHeight;
+            }
+        } catch {
+            // ignore
+        }
     }
 
     toggleImage(att) {
@@ -719,7 +976,7 @@ export class CzWaPanel extends Component {
             }
             this.state.collision = null;
             if (res?.thread) {
-                this.state.active = { ...this.state.active, ...res.thread };
+                this.state.active = mergeThread(this.state.active, res.thread);
                 this.wa.threads[res.thread.id] = res.thread;
             }
             if (!res?.ok) {
@@ -935,7 +1192,7 @@ export class CzWaPanel extends Component {
             }
             const ref = res.order?.pos_reference || res.order?.name || "";
             this.rpc("log_order", a.id, ref, (this.pos.get_cashier?.() || {}).name || "")
-                .then((t) => t && (this.state.active = { ...this.state.active, ...t }))
+                .then((t) => t && this.state.active && (this.state.active = mergeThread(this.state.active, t)))
                 .catch(() => {});
             const items = res.added.map((x) => `${x.qty}× ${x.name}`).join("\n");
             this.state.lastSummary = {

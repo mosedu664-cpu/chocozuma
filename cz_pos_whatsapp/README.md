@@ -1,6 +1,7 @@
 # Kakao Hattı ✦ — WhatsApp inside the POS (`cz_pos_whatsapp`)
 
-Phase 1 (Day 1 + Day 2 of `ARCHITECTURE.md`). Odoo 18 Enterprise, version `18.0.1.0.0`.
+Phase 1 (Day 1 + Day 2 of `ARCHITECTURE.md`). Odoo 18 Enterprise, version `18.0.1.1.0`
+(1.1.0 = honest «Bekleyen» rule + redesigned panel, see «What changed in 18.0.1.1.0» below).
 Depends on `point_of_sale`, `pos_restaurant`, `whatsapp`, `mail`, `cz_loyalty`.
 `pos_preparation_display` is not used.
 
@@ -10,12 +11,26 @@ Depends on `point_of_sale`, `pos_restaurant`, `whatsapp`, `mail`, `cz_loyalty`.
   The navbar shows an amber or crimson line at 5 or 10 minutes. A 3 px line glows on the right edge of the
   screen, and on Payment/Receipt it becomes a 6 px strip only (no badge, no sound). On a phone-width screen
   a floating ✦ button replaces the navbar button.
-* **Conversation list**: *Bekleyen* (last real message from the guest) and *Cevaplandı*. The direction is
-  decided by the **author**: guest, POS, phone echo («Telefondan»), automatic or Discuss. It never uses
-  `whatsapp.message.message_type`, because coexistence echoes are stored as `inbound`. Closers
-  («teşekkürler», «tamam», a lone emoji) never start a timer. The timer counts from the first unanswered
-  message and pauses outside opening hours («Açılışta»). Rows are sorted by urgency (minutes × tag weight).
-  Each row shows the 24 h window ring, Turkish keyword tags and the guest's Kakao Hazinesi beans.
+* **Conversation list**: three sections with counts, **Bekleyen · Bugün · Eski**. The direction is decided
+  by the **author**: guest, POS, phone echo («Telefondan»), automatic or Discuss. It never uses
+  `whatsapp.message.message_type`, because coexistence echoes are stored as `inbound`.
+  A conversation is in **Bekleyen** (and in the badge) only when all three are true:
+  1. the last real message is the guest's;
+  2. it is not a closer / acknowledgement — «Teşekkür ler», «Tamam dır», «tmm», «tşk», «eyvallah», «sağ ol(un)»,
+     «rica ederim», «peki», «olur», «anlaştık», «görüşürüz», «sorun yok», «kolay gelsin», «(5 dakikaya) geliyorum»,
+     a lone emoji or sticker, a lone «evet» / «hayır» (unless our last message was a question);
+  3. the guest wrote inside the 24 h window. Older unanswered messages show under **Eski** with a calm
+     «Pencere kapandı» chip: never red, never counted.
+
+  A photo, video or voice note alone is **not** a closer (it may be a payment receipt), but it too waits only
+  inside the window. Politeness sent within 2 minutes of an unanswered request («2 latte» + «teşekkürler»)
+  does not close it; an acknowledgement («tamam») always does.
+  The timer counts from the guest's **first** unanswered message. Only a message that arrived while the shop
+  was closed (after the last closing) starts counting at opening time; an older message is never moved
+  forward. Outside opening hours the timer pauses («Açılışta»). Rows are sorted by urgency (minutes × tag
+  weight). The avatar ring fills green → mustard (5 min) → crimson (10 min, soft pulse).
+  Each row shows intent chips with icons, the unread dot, «Telefondan» / «Kasadan · name» with delivery
+  ticks, the guest's Kakao Hazinesi pouch (✦ n tane) and a relative time that updates by itself.
 * **Conversation**: text, photos (tap to enlarge), voice notes and videos (streamed through a guarded
   controller), delivery ticks, «Gönderilemedi · Tekrar dene», the loyalty strip and the last order.
 * **Composer**: tag-aware quick replies (tap = insert, long press = send), ETA chips for {süre}/{kalan},
@@ -40,8 +55,10 @@ Depends on `point_of_sale`, `pos_restaurant`, `whatsapp`, `mail`, `cz_loyalty`.
 ```
 cz_pos_whatsapp/
 ├── __manifest__.py, __init__.py, hooks.py   post_init_hook = backfill from history
+├── migrations/18.0.1.1.0/post-migrate.py    recompute every conversation row once (new «Bekleyen» rule)
 ├── models/
-│   ├── wa_text.py          PURE Python: normaliser, tags, closers, parser, matcher, thread state machine
+│   ├── wa_text.py          PURE Python: normaliser, tags, closers, parser, matcher, thread state machine,
+│   │                       wait_status (waiting / stale / answered), opening hours + honest timer
 │   ├── pos_config.py       settings + computed cz_wa_desk / cz_wa_desk_info (per session user)
 │   ├── wa_thread.py        cz.pos.wa.thread (one row per conversation), classification, bus, rebuild
 │   ├── wa_desk.py          cz.pos.wa.desk (AbstractModel): every RPC, _cz_guard first, sudo after
@@ -54,13 +71,16 @@ cz_pos_whatsapp/
 ├── views/                  pos.config settings block, menus Kakao Hattı ✦ → Konuşmalar / Hızlı cevaplar / Sözlük / Kasadan gönderilenler
 ├── static/src/stub/        ALWAYS in point_of_sale._assets_pos, inert unless the flag is true
 │   ├── wa_store.js         PosStore patch (initServerData returns at once without the flag), bus, badge, chime, lazy load
-│   ├── wa_util.js          timers / levels / window ring helpers
+│   ├── wa_util.js          timers / levels / window ring / relative time / avatar colour helpers (pure)
 │   ├── host.js, host.xml   navbar button (t-if flag) + host (edge strip, fab, panel, onError)
 │   └── stub.scss
 ├── static/src/panel/       LAZY bundle cz_pos_whatsapp.assets_panel (loadBundle on first click)
-│   ├── wa_panel.js/.xml/.scss   list → conversation → draft cart
+│   ├── wa_panel.js/.xml/.scss   list → conversation → draft cart (the .scss is PLAIN CSS on purpose)
 │   └── wa_order.js         new POS order from the draft (feature-detected POS API)
-└── tests/test_matcher.py   Turkish cases; runs with plain python3 too
+└── tests/
+    ├── test_matcher.py     Turkish parser / matcher cases; runs with plain python3 too
+    ├── test_waiting.py     closers, 24 h window, honest timer (every example of the owner's bug report)
+    └── test_wa_util.mjs    the same timer rules on the client helpers; runs with plain node
 ```
 
 ## Zero effect for everyone else
@@ -74,12 +94,39 @@ cz_pos_whatsapp/
   never to the POS config channel.
 * **Rollback**: empty «Kakao Hattı: WhatsApp hesapları» on the POS.
 
+## Company context (multi-company)
+The POS can load with `allowed_company_ids=[branch company]` while the WhatsApp account is allowed for
+another company only. A normal read of the Many2many `cz_wa_account_ids` then comes back **empty**, and the
+button silently disappears (seen on staging: POS in company 2, account allowed for company 1; fixed there by
+data). `pos.config._cz_wa_configured_accounts()` therefore ignores company filtering: it reads the field
+under sudo with every company allowed **and** reads the relation table `cz_pos_wa_config_account_rel`
+directly, then merges both. The loyalty bot accounts are read the same way. Security does not rely on the
+company: it is the group «Kakao Hattı kullanıcısı» + the explicit choice of accounts on the POS + `_cz_guard`.
+
+## What changed in 18.0.1.1.0
+* **«Bekleyen» rule** (see above): wider Turkish closers, 24 h window, stale state, timer never restarted at
+  opening time for old threads. New field `cz.pos.wa.thread.last_out_question`. The thread payload gained
+  `stale`, `last_dir`, `last_in_msg_id`, `last_out_state`; `unanswered` now means "really waiting now".
+* **Upgrade**: `migrations/18.0.1.1.0/post-migrate.py` recomputes every row once (same code as the button
+  **Konuşmaları yeniden tara**: one SQL pass, last 30 messages per conversation, a savepoint per conversation,
+  never blocks the upgrade). The button can be pressed again at any time.
+* **Panel redesign**: right-side drawer 440–460 px from 1024 px up (the cart stays free), full screen below.
+  Warm layered surfaces, name-coloured avatars (✦ for unknown numbers), waiting ring, intent chips with icons,
+  sections with counts, skeleton shimmer, empty state, bubbles with tails and day separators, photo
+  thumbnails, voice-note pill, pill quick replies, the ✦ **Sepete Dök** bar, branch + live status dot
+  («bağlı» / «bağlantı yok») in the header. Icons are inline CSS masks (no font, no CDN, no image file).
+  All motion stops under `prefers-reduced-motion`.
+* Nothing changed in the server guards, the send modes, the lazy loading or the error isolation.
+* A static preview of the design (no Odoo needed) is built by `wa-desk/build_preview.py` → `preview.html`.
+
 ## Lazy bundle
 The panel is **lazy**: `loadBundle("cz_pos_whatsapp.assets_panel")` runs on the first click. The panel
 module registers itself in `registry.category("cz_pos_whatsapp")` under `"Panel"`, and the stub waits up
 to 3 s for it. All template *extensions* (navbar) are in the stub, because a lazy bundle cannot extend a
-template that is already compiled. The panel only defines new templates. The panel SCSS uses plain CSS
-variables, so the lazy bundle compiles without Bootstrap/Odoo SCSS includes.
+template that is already compiled. The panel only defines new templates. The panel stylesheet is plain,
+flat CSS with CSS variables (no nesting, no Sass function, no Bootstrap/Odoo include), so the lazy bundle
+compiles on its own; avoid `min()` / `max()` / `color-mix()` there (libsass). The panel loads its data
+**after mount** (never a blocking `onWillStart`) and subscribes to the store with `useState(this.pos.czWa)`.
 **Fallback (one line):** if lazy loading misbehaves on staging, add `"cz_pos_whatsapp/static/src/panel/**/*"`
 to `point_of_sale._assets_pos` in the manifest. The stub finds the registered panel immediately and never
 calls `loadBundle`. The panel still stays unmounted unless the flag is true and the cashier opens it.
@@ -161,7 +208,7 @@ calls `loadBundle`. The panel still stays unmounted unless the flag is true and 
    plays `audio/ogg` (WhatsApp voice notes). If it does not, the placeholder link still opens the file.
 10. **Screen names** `PaymentScreen`/`ReceiptScreen`/`TicketScreen` are read from `pos.mainScreen`. Check
     strip mode on payment.
-11. **Layout** at 1280×800 (panel 400 px over the product grid, cart visible) and at phone width (full
+11. **Layout** at 1280×800 (drawer 440 px over the product grid, cart visible) and below 1024 px (full
     screen, floating ✦). Check the panel's top offset under `.pos-topheader`.
 12. **Keyboard isolation**: typing in the composer and the search boxes never adds to the POS numpad or
     fires the barcode reader.
@@ -175,6 +222,19 @@ calls `loadBundle`. The panel still stays unmounted unless the flag is true and 
     * The «Selam» text names «Kayaşehir»; edit it before Metrokent.
 15. Kakao Hazinesi data access: `cz.loyalty.member` / `reward` fields (`beans`, `reward_ids`, `token`,
     `expires_at`) as in cz_loyalty 0.6.2.
+
+16. **After the upgrade to 18.0.1.1.0** (the migration recomputes the rows; if the log shows a failure, press
+    «Konuşmaları yeniden tara»):
+    * «Bekleyen» holds only today's real unanswered guests; the badge equals that number; threads ending in
+      «Evet», «Tamam dır», «Teşekkür ler», «Rica ederim», «5 dakikaya geliyorum» or a sticker are under
+      «Bugün» / «Eski»; photo-only threads older than 24 h are under «Eski · Pencere kapandı».
+    * No timer shows the minutes since opening on an old thread; a message sent at night starts at opening.
+    * Send «Tamam» from a test phone after a reply → the row leaves «Bekleyen». Send «Evet» after a reply that
+      ends with a question → it stays.
+    * The lazy bundle still compiles (open the panel once with `?debug=assets` and once without), the icons
+      (CSS masks) show on the iMin Swan's browser, and the drawer animates in and out.
+    * Multi-company: open the POS as a user whose allowed company differs from the WhatsApp account's
+      company → the button is there.
 
 ## Post-install setup
 1. Settings → Users: add **Kakao Hattı kullanıcısı** (category «Kakao Hattı») to ADMIN (id 2),
@@ -192,5 +252,7 @@ calls `loadBundle`. The panel still stays unmounted unless the flag is true and 
 ## Tests
 ```
 python3 cz_pos_whatsapp/tests/test_matcher.py                 # pure, no Odoo
+python3 cz_pos_whatsapp/tests/test_waiting.py                 # pure, no Odoo
+node cz_pos_whatsapp/tests/test_wa_util.mjs                   # client timer helpers, plain node
 odoo-bin -d <db> -u cz_pos_whatsapp --test-tags cz_pos_whatsapp  # inside Odoo
 ```
