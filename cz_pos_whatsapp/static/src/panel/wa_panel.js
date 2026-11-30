@@ -52,6 +52,7 @@ export class CzWaPanel extends Component {
 
     setup() {
         this.pos = usePos();
+        this.waState = useState(this.pos.czWa);
         this.root = useRef("root");
         this.scroller = useRef("scroller");
         this.input = useRef("input");
@@ -133,7 +134,7 @@ export class CzWaPanel extends Component {
 
     // ------------------------------------------------------------------ plumbing
     get wa() {
-        return this.pos.czWa;
+        return this.waState || this.pos.czWa;
     }
     get info() {
         return this.wa.info || {};
