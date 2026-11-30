@@ -162,6 +162,65 @@ class CzPosWaThread(models.Model):
             return {}
         return {t.id: by_msg.get(t.last_msg_id) or "" for t in self}
 
+    def _cz_out_previews(self):
+        """{thread id: text of OUR last message} for the rows whose last message is ours, so the list can show
+        it like a messenger («✓✓ Hemen hazırlıyoruz»). One read; a detail, never an error."""
+        ids = {t.last_msg_id: t.id for t in self
+               if t.last_msg_id and t.last_out_at and t.last_msg_id != t.last_in_msg_id}
+        if not ids:
+            return {}
+        out = {}
+        try:
+            for m in self.env["mail.message"].sudo().browse(list(ids)).exists():
+                text = self._cz_message_text(m)
+                if not text and m.attachment_ids:
+                    att = m.attachment_ids[:1]
+                    text = MEDIA_LABELS.get(media_kind(att.mimetype, att.name), "Dosya")
+                out[ids[m.id]] = (text or "")[:160]
+        except Exception:  # noqa: BLE001
+            _logger.exception("cz_pos_whatsapp: last message previews failed")
+            return {}
+        return out
+
+    def _cz_unread_counts(self):
+        """{thread id: guest messages the desk has not opened yet} — only the guest's last run (a reply from
+        the phone or the POS resets it), only inside the 24 h window, capped at 99. Display only: the
+        «Bekleyen» rule and the badge never read this."""
+        rows = self.filtered(lambda t: t.channel_id and t.last_in_msg_id and t.last_in_msg_id == t.last_msg_id
+                             and t.last_in_msg_id > (t.desk_seen_msg_id or 0))
+        if not rows:
+            return {}
+        try:
+            seen = {t.channel_id.id: (t.desk_seen_msg_id or 0) for t in rows}
+            by_channel = {t.channel_id.id: t for t in rows}
+            messages = self.env["mail.message"].sudo().search_read(
+                [("model", "=", "discuss.channel"), ("res_id", "in", list(seen)),
+                 ("message_type", "in", ("whatsapp_message", "comment")),
+                 ("id", ">", min(seen.values())), ("date", ">", self._cz_window_start())],
+                ["res_id", "author_id"], order="id", limit=5000)
+            sent_ids = set(self.env["cz.pos.wa.sent"].sudo().search(
+                [("mail_message_id", "in", [m["id"] for m in messages])]).mapped("mail_message_id").ids)
+            internal_ids = self._cz_internal_partner_ids()
+            root = self.env.ref("base.partner_root", raise_if_not_found=False)
+            root_id = root.id if root else 0
+            counts = {}
+            for m in messages:
+                channel_id = m["res_id"]
+                if m["id"] <= seen.get(channel_id, 0):
+                    continue
+                thread = by_channel[channel_id]
+                channel = thread.channel_id
+                guest_id = channel.whatsapp_partner_id.id if "whatsapp_partner_id" in channel._fields else False
+                author_id = m["author_id"][0] if m["author_id"] else False
+                # same author rule as _cz_classify (POS replies first: a test guest may be staff)
+                inbound = bool(m["id"] not in sent_ids and author_id and (
+                    author_id == guest_id or (author_id != root_id and author_id not in internal_ids)))
+                counts[thread.id] = counts.get(thread.id, 0) + 1 if inbound else 0
+            return {tid: min(n, 99) for tid, n in counts.items() if n > 0}
+        except Exception:  # noqa: BLE001
+            _logger.exception("cz_pos_whatsapp: unread counts failed")
+            return {}
+
     # ------------------------------------------------------------------ live upkeep
     @api.model
     def _cz_get_or_create(self, channel):
@@ -274,8 +333,12 @@ class CzPosWaThread(models.Model):
             return
         Bus = self.env["bus.bus"].sudo()
         states = self._cz_last_out_states()
+        previews = self._cz_out_previews()
+        unread = self._cz_unread_counts()
         for thread in self:
-            payload = {"thread": thread._cz_thread_dict(out_state=states.get(thread.id)),
+            payload = {"thread": thread._cz_thread_dict(out_state=states.get(thread.id),
+                                                        out_preview=previews.get(thread.id, ""),
+                                                        unread=unread.get(thread.id, 0)),
                        "new_wait": bool(new_wait), "dir": direction or ""}
             for partner in partners:
                 try:
@@ -291,12 +354,16 @@ class CzPosWaThread(models.Model):
     def _dt(value):
         return fields.Datetime.to_string(value) if value else False
 
-    def _cz_thread_dict(self, member=None, out_state=None):
+    def _cz_thread_dict(self, member=None, out_state=None, out_preview=None, unread=None):
         self.ensure_one()
         channel = self.channel_id
         status = self._cz_wait_status()
         if out_state is None:
             out_state = self._cz_last_out_states().get(self.id)
+        if out_preview is None:
+            out_preview = self._cz_out_previews().get(self.id, "")
+        if unread is None:
+            unread = self._cz_unread_counts().get(self.id, 0)
         last_dir = "in" if (self.last_in_msg_id and self.last_in_msg_id == self.last_msg_id) else (
             "out" if self.last_out_at else "")
         valid_until = channel.whatsapp_channel_valid_until if "whatsapp_channel_valid_until" in channel._fields else False
@@ -323,6 +390,10 @@ class CzPosWaThread(models.Model):
             "last_dir": last_dir,
             "last_in_msg_id": self.last_in_msg_id or 0,
             "preview": self.preview or "",
+            # messenger list: our own last message (shown with its tick when last_dir == "out") and how many
+            # guest messages the desk has not opened yet. Display only.
+            "out_preview": out_preview or "",
+            "unread": int(unread or 0),
             "tags": [t for t in (self.tags or "").split(",") if t],
             "intent": self.intent or "",
             "valid_until": self._dt(valid_until),
