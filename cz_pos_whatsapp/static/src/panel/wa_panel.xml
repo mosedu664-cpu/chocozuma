@@ -8,7 +8,7 @@
     -->
     <t t-name="cz_pos_whatsapp.Panel">
         <div class="cz-wa-panel" t-ref="root" role="dialog" aria-label="Kakao Hattı ✦" tabindex="-1"
-             t-att-class="{'cz-wa-closing': state.closing, 'cz-wa-vv': state.vv.on, 'cz-wa-kb': state.vv.kb}"
+             t-att-class="{'cz-wa-closing': state.closing, 'cz-wa-vv': state.vv.on, 'cz-wa-kb': state.vv.kb, 'cz-wa-quick-on': state.quickOpen}"
              t-att-style="rootStyle" t-att-data-rev="wa.rev"
              t-on-keydown="onKeydown" t-on-keyup="stopKeys" t-on-keypress="stopKeys"
              t-on-focusin="onFocusIn" t-on-focusout="onFocusOut">
@@ -101,7 +101,7 @@
             </span>
             <span class="cz-wa-row-main">
                 <span class="cz-wa-row-l1">
-                    <span class="cz-wa-row-name" t-esc="rowName(t)"/>
+                    <span class="cz-wa-row-name" dir="auto" t-esc="rowName(t)"/>
                     <span class="cz-wa-row-time" t-att-title="urg ? 'Misafir bekliyor' : ''">
                         <svg t-if="urg" class="cz-wa-i cz-wa-i-xs" aria-hidden="true"><use t-att-href="urg === 'hold' ? '#czwa-pause' : '#czwa-clock'"/></svg>
                         <t t-esc="rowTime(t, urg)"/>
@@ -111,7 +111,7 @@
                     <span class="cz-wa-row-prev">
                         <svg t-if="pv.tick" class="cz-wa-i cz-wa-tick" t-att-class="pv.tick.cls" aria-hidden="true"><use t-att-href="'#czwa-' + pv.tick.icon"/></svg>
                         <svg t-if="pv.icon" class="cz-wa-i cz-wa-i-xs cz-wa-row-media" aria-hidden="true"><use t-att-href="'#czwa-' + pv.icon"/></svg>
-                        <span class="cz-wa-row-text" t-esc="pv.text"/>
+                        <span class="cz-wa-row-text" dir="auto" t-esc="pv.text"/>
                     </span>
                     <span t-if="badge" class="cz-wa-unread" t-att-aria-label="badge + ' okunmamış mesaj'" t-esc="badge"/>
                 </span>
@@ -131,7 +131,7 @@
                 <t t-else="" t-esc="rowInitials(state.active)"/>
             </span>
             <div class="cz-wa-chathead-main">
-                <div class="cz-wa-chathead-name" t-esc="headerName"/>
+                <div class="cz-wa-chathead-name" dir="auto" t-esc="headerName"/>
                 <div class="cz-wa-chathead-sub">
                     <t t-if="hasName and headerPhone"><t t-esc="headerPhone"/> · </t><span t-att-class="'cz-wa-win-' + activeWindow.cls" t-esc="windowLine"/>
                 </div>
@@ -227,7 +227,7 @@
                                         <span class="cz-wa-file-name" t-esc="fileLabel(att)"/>
                                     </a>
                                 </t>
-                                <div t-if="m.text" class="cz-wa-text"><t t-esc="m.text"/><span class="cz-wa-sp" t-att-class="spClass(m)"/></div>
+                                <div t-if="m.text" class="cz-wa-text" dir="auto"><t t-esc="m.text"/><span class="cz-wa-sp" t-att-class="spClass(m)"/></div>
                                 <div class="cz-wa-meta">
                                     <svg t-if="m.kind === 'phone'" class="cz-wa-i cz-wa-meta-phone" role="img" aria-label="Telefondan gönderildi"><title>Telefondan</title><use href="#czwa-phone"/></svg>
                                     <span t-esc="msgTime(m)"/>
@@ -323,7 +323,7 @@
                             t-on-click="() => this.h(() => this.toggleQuick())">
                         <svg class="cz-wa-i" aria-hidden="true"><use href="#czwa-bolt"/></svg>
                     </button>
-                    <textarea t-ref="input" rows="1" placeholder="Mesaj yazın" aria-label="Mesaj" class="cz-wa-input"
+                    <textarea t-ref="input" rows="1" placeholder="Mesaj yazın" aria-label="Mesaj" class="cz-wa-input" dir="auto"
                               inputmode="text" enterkeyhint="send" autocapitalize="sentences" autocomplete="off"
                               t-att-value="state.text" t-on-input="onInput"/>
                     <button class="cz-wa-send" t-att-class="{'cz-wa-send-warn': state.collision, 'cz-wa-send-busy': state.sending}"

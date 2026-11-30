@@ -1470,7 +1470,7 @@
     flex: none;
     display: inline-flex;
     align-items: center;
-    height: 44px;
+    height: 46px;
     border: 1px solid var(--cz-wa-line-2);
     border-radius: 22px;
     background: #fff;
@@ -1480,10 +1480,10 @@
     align-items: center;
     justify-content: center;
     width: 44px;
-    height: 42px;
+    height: 44px;
     padding: 0;
     border: 0;
-    border-radius: 21px;
+    border-radius: 22px;
     background: transparent;
     color: var(--cz-wa-green-ink);
 }
@@ -1630,7 +1630,7 @@
 .cz-wa-panel .cz-wa-seg button {
     flex: 1;
     min-width: 0;
-    height: 42px;
+    height: 44px;
     padding: 0 4px;
     border: 0;
     border-left: 1px solid var(--cz-wa-line-2);
@@ -1821,6 +1821,48 @@
     pointer-events: none;
 }
 
+/* ------------------------------------------------------------------ right-to-left guest text (Arabic, Hebrew)
+   The text node carries dir="auto" (the browser picks the direction from the first strong character); the
+   component adds .cz-wa-rtl with the same rule. The bubble stays on its side (guest left, us right); only the
+   text inside runs right to left, and the time keeps the bottom right corner on a line of its own, because
+   the spacer that makes room for it sits at the END of the text, which is on the left in RTL. */
+.cz-wa-panel .cz-wa-text {
+    text-align: left;
+    text-align: start;
+    unicode-bidi: plaintext; /* each paragraph of a mixed message gets its own direction */
+}
+.cz-wa-panel .cz-wa-rtl .cz-wa-text {
+    padding-bottom: 16px;
+}
+.cz-wa-panel .cz-wa-rtl .cz-wa-sp {
+    display: none;
+}
+.cz-wa-panel textarea.cz-wa-input {
+    text-align: left;
+    text-align: start;
+}
+
+/* ------------------------------------------------------------------ safe areas (iPad / phone, home-screen app)
+   env() is 0 unless the page is laid out under the system bars (viewport-fit=cover / standalone). A browser
+   without env() drops the whole declaration and keeps the plain value declared before it. */
+.cz-wa-panel .cz-wa-foot {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+.cz-wa-panel .cz-wa-draft-actions {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.cz-wa-panel {
+    padding-right: env(safe-area-inset-right, 0px);
+}
+@media (max-width: 1023.98px) {
+    /* full screen: the panel starts at the very top of the screen, under the status bar of a home-screen app */
+    .cz-wa-panel {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+    }
+}
+
 /* ------------------------------------------------------------------ on-screen keyboard open (.cz-wa-kb)
    Little height is left: everything that is not the conversation gets out of the way. */
 .cz-wa-panel.cz-wa-kb {
@@ -1865,8 +1907,12 @@
     padding: 4px 8px 6px;
 }
 .cz-wa-panel.cz-wa-kb .cz-wa-pour {
-    min-height: 38px;
+    min-height: 44px;
     margin-bottom: 4px;
+}
+/* searching the quick replies on a short screen: the «Sepete Dök» row gives its height to the sheet */
+.cz-wa-panel.cz-wa-kb.cz-wa-quick-on .cz-wa-pour {
+    display: none;
 }
 .cz-wa-panel.cz-wa-kb .cz-wa-collision {
     margin-bottom: 4px;
