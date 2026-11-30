@@ -8,9 +8,10 @@
     -->
     <t t-name="cz_pos_whatsapp.Panel">
         <div class="cz-wa-panel" t-ref="root" role="dialog" aria-label="Kakao Hattı ✦" tabindex="-1"
-             t-att-class="{'cz-wa-closing': state.closing}"
-             t-att-style="'top:' + state.top + 'px'" t-att-data-rev="wa.rev"
-             t-on-keydown="onKeydown" t-on-keyup="stopKeys" t-on-keypress="stopKeys">
+             t-att-class="{'cz-wa-closing': state.closing, 'cz-wa-vv': state.vv.on, 'cz-wa-kb': state.vv.kb}"
+             t-att-style="rootStyle" t-att-data-rev="wa.rev"
+             t-on-keydown="onKeydown" t-on-keyup="stopKeys" t-on-keypress="stopKeys"
+             t-on-focusin="onFocusIn" t-on-focusout="onFocusOut">
             <t t-call="cz_pos_whatsapp.Icons"/>
             <t t-if="state.view === 'list'" t-call="cz_pos_whatsapp.PanelList"/>
             <t t-else="" t-call="cz_pos_whatsapp.PanelChat"/>
@@ -44,7 +45,7 @@
         </header>
         <div class="cz-wa-search">
             <svg class="cz-wa-i cz-wa-i-sm" aria-hidden="true"><use href="#czwa-search"/></svg>
-            <input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off"
+            <input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off"
                    spellcheck="false" placeholder="Ara: isim, numara, mesaj" aria-label="Konuşmalarda ara"
                    t-att-value="state.search" t-on-input="onSearch"/>
             <button t-if="state.search" class="cz-wa-search-x" aria-label="Aramayı temizle"
@@ -135,6 +136,9 @@
                     <t t-if="hasName and headerPhone"><t t-esc="headerPhone"/> · </t><span t-att-class="'cz-wa-win-' + activeWindow.cls" t-esc="windowLine"/>
                 </div>
             </div>
+            <button t-if="modePill" class="cz-wa-modepill" t-att-class="'cz-wa-modepill-' + info.send_mode"
+                    t-att-title="sendModeLine" t-att-aria-label="sendModeLine"
+                    t-on-click="() => this.h(() => this.showModeHint())" t-esc="modePill"/>
             <button class="cz-wa-ib cz-wa-ib-ok" title="Çözüldü (listeden düşer)" aria-label="Çözüldü"
                     t-on-click="() => this.h(() => this.setStage('tamam'))">
                 <svg class="cz-wa-i" aria-hidden="true"><use href="#czwa-check"/></svg>
@@ -299,7 +303,8 @@
                 <span class="cz-wa-pour-sub"><t t-esc="guestSince.length"/> mesajdan sipariş taslağı</span>
                 <svg class="cz-wa-i cz-wa-i-sm cz-wa-pour-go" aria-hidden="true"><use href="#czwa-chev"/></svg>
             </button>
-            <div t-if="sendModeLine" class="cz-wa-modeline" t-esc="sendModeLine"/>
+            <!-- test mode is a small pill in the header; only «read only» keeps its line (hidden while typing) -->
+            <div t-if="info.send_mode === 'off'" class="cz-wa-modeline" t-esc="sendModeLine"/>
             <div t-if="activeWindow.closed" class="cz-wa-closed">
                 <svg class="cz-wa-i" aria-hidden="true"><use href="#czwa-lock"/></svg>
                 <span class="cz-wa-closed-text">
@@ -312,14 +317,15 @@
                     <svg class="cz-wa-i cz-wa-i-sm" aria-hidden="true"><use href="#czwa-phone"/></svg>
                     <span><t t-esc="collisionLine"/><t t-if="state.collision"> — yine de göndermek için tekrar basın.</t></span>
                 </div>
-                <div class="cz-wa-compose">
+                <div class="cz-wa-compose" t-on-pointerdown="keepFocus" t-on-mousedown="keepFocus">
                     <button class="cz-wa-ib cz-wa-quickbtn" t-att-class="{'cz-wa-ib-on': state.quickOpen}" title="Hızlı cevaplar ( / )"
                             aria-label="Hızlı cevaplar" t-att-aria-expanded="state.quickOpen ? 'true' : 'false'"
                             t-on-click="() => this.h(() => this.toggleQuick())">
                         <svg class="cz-wa-i" aria-hidden="true"><use href="#czwa-bolt"/></svg>
                     </button>
                     <textarea t-ref="input" rows="1" placeholder="Mesaj yazın" aria-label="Mesaj" class="cz-wa-input"
-                              autocomplete="off" t-att-value="state.text" t-on-input="onInput"/>
+                              inputmode="text" enterkeyhint="send" autocapitalize="sentences" autocomplete="off"
+                              t-att-value="state.text" t-on-input="onInput"/>
                     <button class="cz-wa-send" t-att-class="{'cz-wa-send-warn': state.collision, 'cz-wa-send-busy': state.sending}"
                             t-att-disabled="!canSend"
                             t-att-aria-label="state.collision ? 'Yine de gönder' : 'Gönder'"
@@ -363,8 +369,8 @@
                 </div>
                 <div class="cz-wa-search cz-wa-search-sheet">
                     <svg class="cz-wa-i cz-wa-i-sm" aria-hidden="true"><use href="#czwa-search"/></svg>
-                    <input type="text" inputmode="search" autocomplete="off" autocapitalize="off" spellcheck="false"
-                           placeholder="Hızlı cevap ara" aria-label="Hızlı cevap ara"
+                    <input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off"
+                           autocapitalize="off" spellcheck="false" placeholder="Hızlı cevap ara" aria-label="Hızlı cevap ara"
                            t-att-value="state.quickSearch" t-on-input="onQuickSearch"/>
                 </div>
                 <div class="cz-wa-sheet-body">
@@ -445,7 +451,8 @@
                             </div>
                             <t t-if="open">
                                 <div class="cz-wa-line-search">
-                                    <input type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Ürün ara…"
+                                    <input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off"
+                                           autocapitalize="off" spellcheck="false" placeholder="Ürün ara…"
                                            aria-label="Ürün ara" t-att-value="l.search" t-on-input="(ev) => this.onLineSearch(l, ev)"/>
                                     <t t-set="found" t-value="searchResults(l)"/>
                                     <div t-if="found.length" class="cz-wa-results">
@@ -455,7 +462,8 @@
                                     </div>
                                 </div>
                                 <div class="cz-wa-line-foot">
-                                    <input type="text" class="cz-wa-line-note" placeholder="Not (şekersiz, ekstra sos…)" aria-label="Ürün notu"
+                                    <input type="text" class="cz-wa-line-note" inputmode="text" enterkeyhint="done" autocomplete="off"
+                                           autocapitalize="sentences" placeholder="Not (şekersiz, ekstra sos…)" aria-label="Ürün notu"
                                            t-att-value="l.note" t-on-input="(ev) => this.onLineNote(l, ev)"/>
                                     <button class="cz-wa-line-del" aria-label="Satırı sil" title="Satırı sil" t-on-click="() => this.removeLine(l)">
                                         <svg class="cz-wa-i cz-wa-i-sm" aria-hidden="true"><use href="#czwa-trash"/></svg>
@@ -471,7 +479,8 @@
                 <div t-if="!state.draft.loading" class="cz-wa-draft-form">
                     <label class="cz-wa-field">
                         <span>Adres</span>
-                        <input type="text" placeholder="Kurye için adres" t-att-value="state.draft.address" t-on-input="onAddress"/>
+                        <input type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="sentences"
+                               placeholder="Kurye için adres" t-att-value="state.draft.address" t-on-input="onAddress"/>
                     </label>
                     <div class="cz-wa-field">
                         <span>Ödeme</span>
@@ -485,7 +494,8 @@
                     </div>
                     <label class="cz-wa-field">
                         <span>Not</span>
-                        <input type="text" placeholder="Sipariş notu" t-att-value="state.draft.notes" t-on-input="onNotes"/>
+                        <input type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="sentences"
+                               placeholder="Sipariş notu" t-att-value="state.draft.notes" t-on-input="onNotes"/>
                     </label>
                 </div>
             </div>
