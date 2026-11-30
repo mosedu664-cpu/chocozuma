@@ -11,7 +11,7 @@
     position: relative;
     color: var(--cz-wa-brown) !important;
     .cz-wa-star {
-        color: var(--cz-wa-mustard);
+        color: var(--cz-wa-brown);
         font-size: 1.15em;
     }
     &.cz-wa-navbtn-open {
@@ -19,10 +19,6 @@
     }
     &.cz-wa-navbtn-amber {
         box-shadow: inset 0 -3px 0 var(--cz-wa-mustard);
-        .cz-wa-badge {
-            background: var(--cz-wa-mustard);
-            color: #2E1F0B;
-        }
     }
     &.cz-wa-navbtn-red {
         box-shadow: inset 0 -3px 0 var(--cz-wa-crimson);
@@ -40,7 +36,6 @@
     border-radius: 999px;
     background: var(--cz-wa-green);
     color: #fff;
-    font-weight: 700;
     font-size: 0.8em;
     line-height: 1.4em;
     text-align: center;
@@ -121,13 +116,11 @@
     right: 16px;
     top: 72px;
     z-index: 1045;
-    padding: 12px 18px;
-    border-radius: 999px;
+    padding: 10px 16px;
+    border-radius: 10px;
     background: var(--cz-wa-cream);
     color: var(--cz-wa-brown);
-    font-weight: 600;
-    border: 1px solid rgba(69, 49, 43, 0.12);
-    box-shadow: 0 8px 24px rgba(69, 49, 43, 0.2);
+    box-shadow: 0 4px 16px rgba(69, 49, 43, 0.2);
 }
 
 @keyframes cz-wa-pulse {

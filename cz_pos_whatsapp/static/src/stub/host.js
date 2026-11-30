@@ -19,8 +19,6 @@ export class CzWaHost extends Component {
     setup() {
         this.pos = usePos();
         this.ui = useState(useService("ui"));
-        // Subscribe this component to the Kakao Hattı state, so it re-renders when the panel finishes loading.
-        this.waState = useState(this.pos.czWa);
         onError((error) => {
             console.error("cz_pos_whatsapp: panel crashed (sales unaffected)", error);
             try {
@@ -36,7 +34,7 @@ export class CzWaHost extends Component {
     }
 
     get wa() {
-        return this.waState || this.pos.czWa;
+        return this.pos.czWa;
     }
     get Panel() {
         return czWaRegistry.get("Panel", null);

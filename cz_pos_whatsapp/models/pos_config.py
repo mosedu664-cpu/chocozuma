@@ -46,55 +46,17 @@ class PosConfig(models.Model):
     cz_wa_desk_info = fields.Json(compute="_compute_cz_wa_desk")
 
     @api.model
-    def _cz_wa_all_companies_ctx(self):
-        """Context that switches off company filtering. The POS may load with allowed_company_ids=[branch]
-        while the WhatsApp account is allowed for another company only: the Many2many then reads back
-        EMPTY and the button silently disappears (seen on staging)."""
-        try:
-            return {"allowed_company_ids": self.env["res.company"].sudo().search([]).ids}
-        except Exception:  # noqa: BLE001
-            return {}
-
-    @api.model
     def _cz_wa_bot_accounts(self):
         """Loyalty bot numbers (Kakao Hazinesi): their conversations never reach the cashier panel."""
         try:
-            Config = self.env["cz.loyalty.config"].sudo().with_context(**self._cz_wa_all_companies_ctx())
-            return Config.get().wa_account_ids.sudo()
+            return self.env["cz.loyalty.config"].sudo().get().wa_account_ids
         except Exception:  # noqa: BLE001
             _logger.exception("cz_pos_whatsapp: could not read the loyalty bot accounts")
-            return self.env["whatsapp.account"].sudo()
-
-    def _cz_wa_configured_accounts(self):
-        """The accounts chosen on this POS, whatever the company context of the caller.
-
-        Two independent reads, merged: the ORM with every company allowed, and the relation table itself
-        (immune to record rules, company filters and a cached, filtered value of the field)."""
-        self.ensure_one()
-        Account = self.env["whatsapp.account"].sudo().with_context(**self._cz_wa_all_companies_ctx())
-        accounts = Account
-        try:
-            accounts |= self.sudo().with_context(**self._cz_wa_all_companies_ctx()).cz_wa_account_ids
-        except Exception:  # noqa: BLE001
-            _logger.exception("cz_pos_whatsapp: ORM read of the POS accounts failed (config %s)", self.id)
-        if isinstance(self.id, int):
-            try:
-                self.flush_model(["cz_wa_account_ids"])
-                self.env.cr.execute(
-                    "SELECT account_id FROM cz_pos_wa_config_account_rel WHERE config_id = %s", (self.id,))
-                ids = [r[0] for r in self.env.cr.fetchall()]
-                if ids:
-                    accounts |= Account.browse(ids).exists()
-            except Exception:  # noqa: BLE001
-                _logger.exception("cz_pos_whatsapp: SQL read of the POS accounts failed (config %s)", self.id)
-        return accounts
+            return self.env["whatsapp.account"]
 
     def _cz_wa_allowed_accounts(self):
-        """Accounts this POS may read and answer: configured − loyalty bot. Company context is ignored on
-        purpose (see _cz_wa_all_companies_ctx); the security is the group + the explicit choice on the POS."""
         self.ensure_one()
-        accounts = self._cz_wa_configured_accounts()
-        return accounts - self._cz_wa_bot_accounts().with_env(accounts.env)
+        return self.sudo().cz_wa_account_ids - self._cz_wa_bot_accounts()
 
     def _compute_cz_wa_desk(self):
         in_group = False
@@ -132,8 +94,7 @@ class PosConfig(models.Model):
     def _check_cz_wa_accounts(self):
         bots = self._cz_wa_bot_accounts()
         for config in self:
-            chosen = config._cz_wa_configured_accounts()
-            clash = chosen & bots.with_env(chosen.env)
+            clash = config.sudo().cz_wa_account_ids & bots
             if clash:
                 raise ValidationError(
                     "Kakao Hazinesi bot numarası (%s) kasada gösterilemez. Bu konuşmaları bot cevaplıyor."

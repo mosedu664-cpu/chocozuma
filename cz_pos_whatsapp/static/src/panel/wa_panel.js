@@ -1,36 +1,28 @@
 /** @odoo-module **/
 
-import { Component, onMounted, onPatched, onWillUnmount, useEffect, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onPatched, onWillStart, onWillUnmount, useEffect, useRef, useState } from "@odoo/owl";
 import { usePos } from "@point_of_sale/app/store/pos_hook";
 import { czWaRegistry } from "@cz_pos_whatsapp/stub/wa_store";
 import {
     TAGS,
-    avatarTone,
-    dayInfo,
     displayName,
     firstName,
     fmtClock,
     fmtPhone,
-    fmtWait,
     initials,
     isOffHours,
-    isStale,
-    isToday,
-    isWaiting,
+    level,
     maskPhone,
     parseUtc,
-    relTime,
     sortWaiting,
-    urgency,
     waitMinutes,
     windowInfo,
 } from "@cz_pos_whatsapp/stub/wa_util";
 import { createWaOrder, fmtMoney, orderTotal } from "./wa_order";
 
 /**
- * Kakao Hattı ✦ panel (lazily loaded). One component that looks and behaves like the messenger the
- * cashiers already use on the shop phone: chat list → conversation → bottom sheets (quick replies,
- * draft cart "Sepete Dök").
+ * Kakao Hattı ✦ panel (lazily loaded). One component, three pages:
+ * conversation list → conversation → draft cart ("Sepete Dök").
  * Every handler goes through this.guard(): an exception shows a calm line in
  * the panel and never reaches the POS. Render errors are caught by the host.
  */
@@ -40,44 +32,7 @@ const ETAS = [15, 25, 35, 45];
 const KALAN = [10, 15, 20, 30];
 const POLL_MS = 30000;
 const LIST_REFRESH_MS = 60000;
-const NARROW_PX = 1024; // below this the panel is full screen; from here up it is a right-side drawer
-const CLOSE_MS = 170;
-const GROUP_GAP_MS = 5 * 60000;
-const BOTTOM_SLACK_PX = 80; // closer than this to the end of the conversation = "at the bottom"
-const WAVE_BARS = 30;
-// on-screen keyboard: the panel follows the VISIBLE viewport (window.visualViewport), like a phone messenger
-const KB_RATIO = 0.75; // visible height below 75 % of the full height = the keyboard is open
-const KB_MIN_UNDER_NAV_PX = 380; // less room than this under the POS top bar: the panel takes the whole visible height
-const KB_SETTLE_MS = [50, 300, 650]; // iOS animates the keyboard and reports the new viewport late
-/** Server preview label of a media-only message → icon + the word shown in the list. */
-const MEDIA = {
-    "Fotoğraf": { icon: "photo", label: "Fotoğraf" },
-    "Video": { icon: "video", label: "Video" },
-    "Sesli mesaj": { icon: "mic", label: "Sesli mesaj" },
-    "Dosya": { icon: "file", label: "Belge" },
-    "Çıkartma": { icon: "photo", label: "Çıkartma" },
-};
-const FILTERS = ["all", "waiting", "unread", "order"];
-const EMPTY = {
-    all: { title: "Henüz konuşma yok", sub: "Yeni mesaj geldiğinde burada, en üstte belirir." },
-    waiting: { title: "Her şey cevaplandı", sub: "Bekleyen misafir yok." },
-    unread: { title: "Okunmamış mesaj yok", sub: "Yeni mesajlar burada toplanır." },
-    order: { title: "Sipariş konuşması yok", sub: "Sipariş yazan misafirler burada görünür." },
-    search: { title: "Sonuç yok", sub: "İsim, numara ya da mesajdan bir kelime deneyin." },
-};
-const BAND_LABELS = { green: "", check: "Kontrol edin", grey: "Ürün seçin" };
-
-/** A live thread payload carries no loyalty beans: keep the ones we already know. */
-function mergeThread(prev, next) {
-    const out = { ...(prev || {}), ...next };
-    if ((next.beans === null || next.beans === undefined) && prev && prev.beans !== undefined) {
-        out.beans = prev.beans;
-    }
-    if (prev && (prev.seen_msg_id || 0) > (out.seen_msg_id || 0)) {
-        out.seen_msg_id = prev.seen_msg_id; // mark_seen is still on its way: never show our own chat as unread
-    }
-    return out;
-}
+const LONG_PRESS_MS = 600;
 
 function trFold(s) {
     return String(s || "")
@@ -97,10 +52,8 @@ export class CzWaPanel extends Component {
 
     setup() {
         this.pos = usePos();
-        this.waState = useState(this.pos.czWa);
         this.root = useRef("root");
         this.scroller = useRef("scroller");
-        this.listEl = useRef("list");
         this.input = useRef("input");
         this.state = useState({
             view: "list",
@@ -108,9 +61,7 @@ export class CzWaPanel extends Component {
             hasMore: false,
             loadingList: false,
             search: "",
-            filter: "all", // all | waiting | unread | order
-            closing: false,
-            online: navigator.onLine !== false,
+            showAllAnswered: false,
             active: null,
             messages: [],
             hasMoreMsgs: false,
@@ -124,44 +75,26 @@ export class CzWaPanel extends Component {
             quick: [],
             draft: null,
             toast: "",
-            ctxOpen: false, // guest strip under the chat header
-            menuOpen: false, // ⋮ menu of the chat header
-            quickOpen: false, // quick replies bottom sheet
-            quickSearch: "",
-            msgMenu: null, // {id, top, left}: popover of one guest bubble
-            atBottom: true,
-            newBelow: 0, // guest messages that arrived while the cashier was reading older ones
-            enlarged: null, // {url, label}: photo opened full size
-            audio: null, // {id, playing, pct, cur, dur}
+            selectedMsgId: null,
+            enlarged: null,
             lastSummary: null,
-            // box of the panel: top / height in px. on = we follow window.visualViewport, kb = keyboard is open
-            vv: { top: 56, h: 0, on: false, kb: false },
+            top: 56,
         });
         this.addressByChannel = {};
         this._stickBottom = true;
-        this._forceBottom = false;
-        this._slash = false;
-        this._waves = new Map();
-        this._audioEl = null;
         this._timers = [];
-        this._kbTimers = [];
-        this._fullH = 0;
-        this._vvW = 0;
-        this._scroll0 = null;
-        this._msgsH = 0;
 
-        // Never block the first render on the network: the host re-renders every few seconds (timers),
-        // and a pending onWillStart would be restarted each time, so the panel would never appear.
-        onMounted(() => {
-            this.guard(async () => {
+        onWillStart(async () => {
+            await this.guard(async () => {
                 const [quick] = await Promise.all([this.rpc("quick_replies"), this.refreshList()]);
                 this.state.quick = quick || [];
             });
         });
         onMounted(() => {
             this.guard(() => {
-                this.rememberScroll();
-                this.syncViewport();
+                const bar = document.querySelector(".pos-topheader");
+                const bottom = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
+                this.state.top = window.innerWidth <= 768 ? 0 : Math.max(0, bottom);
                 const want = this.wa.activeId;
                 if (want) {
                     const t = this.state.threads.find((x) => x.id === want) || this.wa.threads[want];
@@ -172,28 +105,6 @@ export class CzWaPanel extends Component {
             });
             this._onDocDown = (ev) => this.onDocumentPointer(ev);
             document.addEventListener("pointerdown", this._onDocDown, true);
-            this._onNet = () => {
-                this.state.online = navigator.onLine !== false;
-            };
-            window.addEventListener("online", this._onNet);
-            window.addEventListener("offline", this._onNet);
-            // the visible viewport (on-screen keyboard, rotation, window size); every listener is passive
-            this._onVv = () => this.onViewport();
-            try {
-                window.addEventListener("resize", this._onVv);
-                window.addEventListener("orientationchange", this._onVv);
-                const vv = window.visualViewport;
-                if (vv && vv.addEventListener) {
-                    vv.addEventListener("resize", this._onVv);
-                    vv.addEventListener("scroll", this._onVv);
-                }
-                const vk = navigator.virtualKeyboard;
-                if (vk && vk.addEventListener) {
-                    vk.addEventListener("geometrychange", this._onVv); // overlaysContent is never touched
-                }
-            } catch {
-                // the panel then keeps its plain full-height box
-            }
             this._timers.push(
                 setInterval(() => this.guard(() => this.poll()), POLL_MS),
                 setInterval(() => this.guard(() => this.refreshList(true)), LIST_REFRESH_MS)
@@ -201,41 +112,14 @@ export class CzWaPanel extends Component {
         });
         onWillUnmount(() => {
             document.removeEventListener("pointerdown", this._onDocDown, true);
-            window.removeEventListener("online", this._onNet);
-            window.removeEventListener("offline", this._onNet);
-            try {
-                window.removeEventListener("resize", this._onVv);
-                window.removeEventListener("orientationchange", this._onVv);
-                window.visualViewport?.removeEventListener?.("resize", this._onVv);
-                window.visualViewport?.removeEventListener?.("scroll", this._onVv);
-                navigator.virtualKeyboard?.removeEventListener?.("geometrychange", this._onVv);
-                this._kbTimers.forEach((t) => clearTimeout(t));
-                cancelAnimationFrame(this._kbRaf);
-                if (this._kbTouched) {
-                    this.restoreScroll(); // never leave the POS page scrolled behind us
-                }
-            } catch {
-                // ignore
-            }
-            clearTimeout(this._closeTimer);
             this._timers.forEach((t) => clearInterval(t));
             clearTimeout(this._toastTimer);
-            clearTimeout(this._searchTimer);
-            this.stopAudio();
+            clearTimeout(this._pressTimer);
         });
         onPatched(() => {
             const el = this.scroller.el;
             if (el && this._stickBottom) {
                 el.scrollTop = el.scrollHeight;
-            }
-            if (el) {
-                this._msgsH = el.clientHeight;
-            }
-            const ta = this.input.el;
-            if (ta) {
-                // the composer grows with the text (1 → 4 lines)
-                ta.style.height = "auto";
-                ta.style.height = Math.min(ta.scrollHeight, 116) + "px";
             }
         });
         // live updates pushed by the store (bus, coalesced every 2 s)
@@ -249,7 +133,7 @@ export class CzWaPanel extends Component {
 
     // ------------------------------------------------------------------ plumbing
     get wa() {
-        return this.waState || this.pos.czWa;
+        return this.pos.czWa;
     }
     get info() {
         return this.wa.info || {};
@@ -259,54 +143,7 @@ export class CzWaPanel extends Component {
     }
 
     async rpc(method, ...args) {
-        try {
-            const res = await this.pos.czWaRpc(method, ...args);
-            if (!this.state.online && navigator.onLine !== false) {
-                this.state.online = true;
-            }
-            return res;
-        } catch (e) {
-            if (navigator.onLine === false || /ConnectionLost|NetworkError|Failed to fetch/i.test(`${e?.name} ${e?.message}`)) {
-                this.state.online = false;
-            }
-            throw e;
-        }
-    }
-
-    // ------------------------------------------------------------------ header
-    get online() {
-        return this.state.online && navigator.onLine !== false;
-    }
-    get branchName() {
-        return this.info.branch || this.pos.config?.name || "";
-    }
-    get offHours() {
-        return isOffHours(this.info, this.now);
-    }
-    get waitingCount() {
-        return this.pos.czWaBadge();
-    }
-    get headLevel() {
-        if (!this.waitingCount) {
-            return "calm";
-        }
-        const lvl = this.pos.czWaLevel();
-        return lvl === "none" ? "fresh" : lvl;
-    }
-    get sendModeShort() {
-        return { off: "Yalnız okuma", test: "Test modu" }[this.info.send_mode] || "";
-    }
-    /** Second line of the list header: branch, then at most one calm status word. */
-    get headSub() {
-        const bits = [this.branchName];
-        if (!this.online) {
-            bits.push("bağlantı yok");
-        } else if (this.offHours) {
-            bits.push("Kapalı");
-        } else if (this.sendModeShort) {
-            bits.push(this.sendModeShort);
-        }
-        return bits.filter(Boolean).join(" · ");
+        return await this.pos.czWaRpc(method, ...args);
     }
 
     async guard(fn) {
@@ -333,217 +170,6 @@ export class CzWaPanel extends Component {
         this._toastTimer = setTimeout(() => (this.state.toast = ""), 1800);
     }
 
-    // ------------------------------------------------------------------ on-screen keyboard / visible viewport
-    /**
-     * Where the panel may sit: the part of the screen that is really visible. With an on-screen keyboard the
-     * browser shrinks and/or pans window.visualViewport and scrolls the page to show the focused field; a
-     * position: fixed box does not follow by itself (header and messages end up off-screen). So the panel is
-     * given top + height of the visible area, and the page scroll is put back.
-     * Returns {top, h, on, kb}. Without visualViewport: on = false and the old box (top … bottom: 0) is kept.
-     */
-    measureViewport() {
-        const inner = window.innerHeight || document.documentElement.clientHeight || 0;
-        const width = window.innerWidth || 0;
-        let base = 0;
-        if (width >= NARROW_PX) {
-            const bar = document.querySelector(".pos-topheader");
-            base = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 0;
-        }
-        const vv = window.visualViewport;
-        const scale = vv && typeof vv.scale === "number" ? vv.scale : 1;
-        const on = Boolean(vv && vv.height > 0 && Math.abs(scale - 1) < 0.02);
-        let vvTop = 0;
-        let vvH = inner;
-        if (on) {
-            vvTop = Math.max(0, vv.offsetTop || 0);
-            vvH = vv.height;
-        }
-        // Chromium VirtualKeyboard API: only when the keyboard overlays the page without shrinking the viewport
-        let inset = 0;
-        try {
-            const kbH = navigator.virtualKeyboard?.boundingRect?.height || 0;
-            if (kbH > 0 && vvTop + vvH > inner - kbH + 1) {
-                inset = Math.min(kbH, vvTop + vvH - (inner - kbH));
-            }
-        } catch {
-            inset = 0;
-        }
-        // full height to compare with: old Android shrinks the whole layout, so remember it while typing
-        if (width !== this._vvW) {
-            this._vvW = width; // rotation or another window size: start again
-            this._fullH = 0;
-        }
-        const editing = this.isEditable(document.activeElement);
-        this._fullH = editing ? Math.max(this._fullH, inner) : inner;
-        const visible = vvH - inset;
-        const kb = inset > 0 || (this._fullH > 0 && visible < this._fullH * KB_RATIO);
-        let top = Math.max(base, vvTop);
-        const bottom = vvTop + visible;
-        if (kb && bottom - top < KB_MIN_UNDER_NAV_PX) {
-            top = vvTop; // very little room: cover the POS top bar while typing
-        }
-        return { top: Math.round(top), h: Math.max(120, Math.floor(bottom - Math.round(top))), on, kb };
-    }
-    /** Measure and store (only real changes re-render). Returns true when the keyboard state changed. */
-    syncViewport() {
-        const next = this.measureViewport();
-        const cur = this.state.vv;
-        const kbChanged = next.kb !== cur.kb;
-        if (next.top !== cur.top || next.h !== cur.h || next.on !== cur.on || kbChanged) {
-            this.state.vv = next;
-        }
-        return kbChanged;
-    }
-    get rootStyle() {
-        const v = this.state.vv;
-        return `--czwa-vv-top:${v.top}px;` + (v.on && v.h ? `--czwa-vv-h:${v.h}px;` : "");
-    }
-    isEditable(el) {
-        if (!el || !el.tagName) {
-            return false;
-        }
-        return el.tagName === "TEXTAREA" || el.isContentEditable === true ||
-            (el.tagName === "INPUT" && !/^(button|checkbox|radio|range|file|submit|reset|color|image)$/i.test(el.type || ""));
-    }
-    /** true while the cashier types in one of OUR fields */
-    get typingHere() {
-        const el = document.activeElement;
-        return Boolean(this.root.el && el && this.root.el.contains(el) && this.isEditable(el));
-    }
-    /** Scroll positions of the page and of our ancestors before any keyboard came up. */
-    rememberScroll() {
-        const els = [];
-        try {
-            for (let el = this.root.el?.parentElement; el; el = el.parentElement) {
-                els.push([el, el.scrollTop, el.scrollLeft]);
-            }
-        } catch {
-            // ignore
-        }
-        this._scroll0 = { x: window.scrollX || 0, y: window.scrollY || 0, els };
-    }
-    /** Undo the scroll the browser did to reveal the focused field: the panel already sits in the visible area. */
-    restoreScroll() {
-        const s = this._scroll0;
-        if (!s) {
-            return;
-        }
-        try {
-            const panned = (window.visualViewport?.offsetTop || 0) > 0.5; // iOS pans without a page scroll
-            if (panned || (window.scrollX || 0) !== s.x || (window.scrollY || 0) !== s.y) {
-                window.scrollTo(s.x, s.y);
-            }
-            for (const [el, top, left] of s.els) {
-                if (el.scrollTop !== top) {
-                    el.scrollTop = top;
-                }
-                if (el.scrollLeft !== left) {
-                    el.scrollLeft = left;
-                }
-            }
-        } catch {
-            // ignore
-        }
-    }
-    /** The focused field of a bottom sheet / the list stays inside its own scrolling area. */
-    revealFocused() {
-        try {
-            const el = document.activeElement;
-            if (!this.typingHere || el === this.input.el) {
-                return;
-            }
-            const box = el.closest(".cz-wa-sheet-body");
-            if (!box) {
-                return;
-            }
-            const r = el.getBoundingClientRect();
-            const b = box.getBoundingClientRect();
-            if (r.bottom > b.bottom - 8) {
-                box.scrollTop += r.bottom - b.bottom + 8;
-            } else if (r.top < b.top + 8) {
-                box.scrollTop -= b.top + 8 - r.top;
-            }
-        } catch {
-            // ignore
-        }
-    }
-    pinBottom() {
-        const el = this.scroller.el;
-        if (el && this._stickBottom) {
-            el.scrollTop = el.scrollHeight;
-        }
-    }
-    /** One pass: follow the visible area, put the page back, keep the newest message / the field in view. */
-    settleViewport() {
-        try {
-            const kbChanged = this.syncViewport();
-            const typing = this.typingHere;
-            if (typing || kbChanged || this.state.vv.kb) {
-                this._kbTouched = true;
-                this.restoreScroll();
-            }
-            if (kbChanged && !this.state.vv.kb && !typing) {
-                this._kbTouched = false;
-            }
-            this.pinBottom();
-            this.revealFocused();
-            return kbChanged;
-        } catch (e) {
-            console.warn("cz_pos_whatsapp: viewport", e);
-            return false;
-        }
-    }
-    /** Now, on the next frame and a few times later (the keyboard slides in, iOS reports late). */
-    settleSoon() {
-        this._kbTimers.forEach((t) => clearTimeout(t));
-        cancelAnimationFrame(this._kbRaf);
-        this._kbRaf = requestAnimationFrame(() => this.settleViewport());
-        this._kbTimers = KB_SETTLE_MS.map((ms) => setTimeout(() => this.settleViewport(), ms));
-    }
-    onViewport() {
-        // visualViewport resize / scroll, window resize, rotation, virtualKeyboard geometry
-        if (this.settleViewport() || this.typingHere) {
-            this.settleSoon();
-        }
-    }
-    onFocusIn(ev) {
-        try {
-            if (this.isEditable(ev.target)) {
-                this.settleSoon();
-            }
-        } catch {
-            // ignore
-        }
-    }
-    onFocusOut(ev) {
-        try {
-            if (this.isEditable(ev.target)) {
-                this.settleSoon(); // the keyboard goes away: the page must not stay scrolled
-            }
-        } catch {
-            // ignore
-        }
-    }
-    /**
-     * Tapping the send button (or the rim of the message row) must not take the focus out of the message box:
-     * the keyboard stays open between messages, like on the phone. ⚡ is left alone (its sheet wants the room).
-     */
-    keepFocus(ev) {
-        try {
-            const t = ev.target;
-            if (document.activeElement === this.input.el && t !== this.input.el && !t.closest?.(".cz-wa-quickbtn")) {
-                ev.preventDefault();
-            }
-        } catch {
-            // ignore
-        }
-    }
-    showModeHint() {
-        if (this.sendModeLine) {
-            this.toast(this.sendModeLine);
-        }
-    }
-
     stopKeys(ev) {
         // keystrokes typed in the panel must never reach the POS numpad, barcode reader or hotkeys
         ev.stopPropagation();
@@ -551,49 +177,19 @@ export class CzWaPanel extends Component {
 
     onKeydown(ev) {
         ev.stopPropagation();
-        // Enter sends (Shift+Enter = new line); never while an IME / word suggestion is being composed
-        if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229 && ev.target === this.input.el) {
+        if (ev.key === "Enter" && !ev.shiftKey && ev.target === this.input.el) {
             ev.preventDefault();
-            this.h(() => {
-                if (this._slash && this.state.quickOpen) {
-                    const first = this.quickRows[0];
-                    return first ? this.pickQuick(first) : undefined;
-                }
-                return this.sendText();
-            });
+            this.h(() => this.sendText());
         }
         if (ev.key === "Escape") {
-            this.h(() => {
-                if (!this.closeOverlay() && !this.state.draft) {
-                    this.close();
-                }
-            });
+            this.h(() => this.close());
         }
-    }
-
-    /** Close the topmost small overlay (photo, menus, quick replies). true = something was closed. */
-    closeOverlay() {
-        const st = this.state;
-        if (st.enlarged) {
-            st.enlarged = null;
-            return true;
-        }
-        if (st.msgMenu || st.menuOpen) {
-            st.msgMenu = null;
-            st.menuOpen = false;
-            return true;
-        }
-        if (st.quickOpen) {
-            this.closeQuick();
-            return true;
-        }
-        return false;
     }
 
     onDocumentPointer(ev) {
         try {
             const t = ev.target;
-            if (!this.root.el || this.root.el.contains(t) || window.innerWidth < NARROW_PX) {
+            if (!this.root.el || this.root.el.contains(t) || window.innerWidth <= 768) {
                 return;
             }
             if (t.closest?.(".cz-wa-navbtn, .cz-wa-fab, .cz-wa-edge, .modal, .o_dialog, .o_notification_manager, .o-dropdown--menu, .popover")) {
@@ -606,22 +202,7 @@ export class CzWaPanel extends Component {
     }
 
     close() {
-        if (this.state.closing) {
-            return;
-        }
-        let reduce = false;
-        try {
-            reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        } catch {
-            reduce = false;
-        }
-        if (reduce) {
-            this.pos.czWaClose();
-            return;
-        }
-        // let the drawer slide out, then unmount
-        this.state.closing = true;
-        this._closeTimer = setTimeout(() => this.pos.czWaClose(), CLOSE_MS);
+        this.pos.czWaClose();
     }
 
     // ------------------------------------------------------------------ list
@@ -630,18 +211,15 @@ export class CzWaPanel extends Component {
             this.state.loadingList = true;
         }
         try {
-            const res = await this.rpc("list_threads", this.state.search ? "all" : "active", this.state.search, 0, 80);
+            const res = await this.rpc("list_threads", this.state.search ? "all" : "active", this.state.search, 0, 60);
             this.state.threads = res?.threads || [];
             this.state.hasMore = Boolean(res?.has_more);
             if (res?.counts) {
                 this.wa.counts = res.counts;
             }
-            const now = Date.now();
             for (const t of this.state.threads) {
-                if (isWaiting(t, now)) {
+                if (t.unanswered) {
                     this.wa.threads[t.id] = t;
-                } else if (this.wa.threads[t.id]) {
-                    this.wa.threads[t.id] = t; // answered / window closed meanwhile: the badge follows
                 }
             }
         } finally {
@@ -662,12 +240,12 @@ export class CzWaPanel extends Component {
             }
             const i = this.state.threads.findIndex((x) => x.id === id);
             if (i >= 0) {
-                this.state.threads[i] = mergeThread(this.state.threads[i], t);
+                this.state.threads[i] = t;
             } else if (!this.state.search) {
                 this.state.threads.unshift(t);
             }
             if (this.state.active && this.state.active.id === id) {
-                this.state.active = mergeThread(this.state.active, t);
+                this.state.active = { ...this.state.active, ...t };
                 this.loadMessages(true);
             }
             delete changed[id];
@@ -691,64 +269,22 @@ export class CzWaPanel extends Component {
         clearTimeout(this._searchTimer);
         this._searchTimer = setTimeout(() => this.guard(() => this.refreshList()), 350);
     }
-    clearSearch() {
-        this.state.search = "";
-        clearTimeout(this._searchTimer);
-        return this.refreshList();
-    }
-    setFilter(code) {
-        this.state.filter = FILTERS.includes(code) ? code : "all";
-        try {
-            if (this.listEl.el) {
-                this.listEl.el.scrollTop = 0;
-            }
-        } catch {
-            // ignore
-        }
-    }
 
-    /** «Bekleyen»: only guests who are really waiting now (recent, not a closer), most urgent first. */
     get waiting() {
-        const now = this.now;
         return sortWaiting(
-            this.state.threads.filter((t) => isWaiting(t, now)),
-            now,
+            this.state.threads.filter((t) => t.unanswered),
+            this.now,
             this.info
         );
     }
-    /** Everybody else, newest first — answered, closed and old threads look like ordinary read chats. */
-    get restRows() {
-        const now = this.now;
-        return this.state.threads
-            .filter((t) => !isWaiting(t, now))
+    get answered() {
+        const rows = this.state.threads
+            .filter((t) => !t.unanswered)
             .sort((a, b) => parseUtc(b.last_activity_at) - parseUtc(a.last_activity_at));
+        return this.state.showAllAnswered ? rows : rows.slice(0, 10);
     }
-    /** One list like a messenger: waiting guests pinned on top, then newest first; the pill only filters it. */
-    get rows() {
-        const f = this.state.filter;
-        if (f === "waiting") {
-            return this.waiting;
-        }
-        const all = [...this.waiting, ...this.restRows];
-        if (f === "unread") {
-            return all.filter((t) => this.rowUnread(t));
-        }
-        if (f === "order") {
-            return all.filter((t) => this.rowIsOrder(t));
-        }
-        return all;
-    }
-    get pills() {
-        const n = this.waiting.length;
-        return [
-            { code: "all", label: "Tümü", count: 0, level: "" },
-            { code: "waiting", label: "Bekleyen", count: n, level: n ? this.headLevel : "" },
-            { code: "unread", label: "Okunmamış", count: 0, level: "" },
-            { code: "order", label: "Sipariş", count: 0, level: "" },
-        ];
-    }
-    get emptyState() {
-        return this.state.search ? EMPTY.search : EMPTY[this.state.filter] || EMPTY.all;
+    get answeredTotal() {
+        return this.state.threads.filter((t) => !t.unanswered).length;
     }
 
     // per-row view helpers
@@ -758,90 +294,36 @@ export class CzWaPanel extends Component {
     rowInitials(t) {
         return initials(t);
     }
-    rowTone(t) {
-        return avatarTone(t);
-    }
-    /** "" | off | hold | fresh | amber | red */
-    rowUrgency(t) {
-        return urgency(t, this.now, this.info);
-    }
-    rowIsStale(t) {
-        return isStale(t, this.now);
-    }
-    rowIsOrder(t) {
-        return Boolean(t && ((t.tags || []).includes("siparis") || t.intent === "siparis" || t.stage === "sipariste"));
-    }
-    rowUnread(t) {
-        return Boolean(
-            t && t.last_dir === "in" && (t.last_in_msg_id || 0) > (t.seen_msg_id || 0) && !isStale(t, this.now) &&
-                isToday(t.last_in_at, this.now)
-        );
-    }
-    /** Number in the round badge: guest messages not opened at this desk yet (at least 1 when unread). */
-    rowBadge(t) {
-        if (!this.rowUnread(t)) {
-            return "";
-        }
-        return String(Math.max(1, Math.min(99, Number(t.unread) || 0)));
-    }
-    rowClass(t, urg) {
-        const cls = [];
-        if (urg) {
-            cls.push("cz-wa-row-wait", `cz-wa-lvl-${urg}`);
-        }
-        if (this.rowUnread(t)) {
-            cls.push("cz-wa-row-unread");
-        }
-        return cls.join(" ");
+    rowLevel(t) {
+        return level(t, this.now, this.info);
     }
     rowTimer(t) {
-        if (!isWaiting(t, this.now)) {
+        if (!t.unanswered) {
             return "";
         }
         if (isOffHours(this.info, this.now)) {
             return "Açılışta";
         }
-        return fmtWait(waitMinutes(t, this.now, this.info));
+        return `${waitMinutes(t, this.now, this.info)} dk`;
     }
-    /** The time slot of a row: how long the guest has been waiting, else the time of the last message. */
-    rowTime(t, urg) {
-        if (urg) {
-            return this.rowTimer(t);
-        }
-        // never «24 dk» here: minutes in this slot always mean "waiting"
-        return isToday(t.last_activity_at, this.now) ? fmtClock(t.last_activity_at) : relTime(t.last_activity_at, this.now);
+    rowTag(t) {
+        const tag = (t.tags || [])[0];
+        return tag && TAGS[tag] ? { code: tag, ...TAGS[tag] } : null;
     }
-    /** Second line: our last message with its tick, or the guest's (a media word gets its small icon). */
-    rowPreview(t) {
-        const ours = t.last_dir === "out" && Boolean(t.out_preview);
-        const text = ours ? t.out_preview : t.preview || "";
-        const media = MEDIA[text];
-        return {
-            tick: ours ? this.stateTick(t.last_out_state) : null,
-            icon: media ? media.icon : "",
-            text: media ? media.label : text,
-        };
+    rowWindow(t) {
+        return windowInfo(t.valid_until, this.now);
     }
-    /** {icon, cls} of a delivery state: one grey tick = sent, two grey = delivered, two blue = read. */
-    stateTick(state) {
-        if (state === "read" || state === "replied") {
-            return { icon: "tick2", cls: "cz-wa-tick-read", label: "Okundu" };
-        }
-        if (state === "delivered" || state === "received") {
-            return { icon: "tick2", cls: "", label: "İletildi" };
-        }
-        if (state === "error" || state === "bounced" || state === "cancel") {
-            return { icon: "alert", cls: "cz-wa-tick-err", label: "Gönderilemedi" };
-        }
-        if (state === "outgoing") {
-            return { icon: "clock", cls: "", label: "Gönderiliyor" };
-        }
-        return { icon: "tick1", cls: "", label: "Gönderildi" };
+    rowAnsweredLine(t) {
+        const who = t.last_out_kind === "phone" ? "Telefondan" : t.last_out_label || "Cevaplandı";
+        return `✓ ${who} · ${fmtClock(t.last_out_at || t.last_activity_at)}`;
+    }
+    ring(t) {
+        const w = this.rowWindow(t);
+        return `--cz-wa-pct:${w.pct}`;
     }
 
     // ------------------------------------------------------------------ conversation
     async openThread(t) {
-        this.stopAudio();
         this.state.view = "chat";
         this.state.active = { ...t };
         this.state.messages = [];
@@ -851,33 +333,17 @@ export class CzWaPanel extends Component {
         this.state.error = "";
         this.state.collision = null;
         this.state.pick = null;
-        this.state.ctxOpen = false;
-        this.state.menuOpen = false;
-        this.state.quickOpen = false;
-        this.state.quickSearch = "";
-        this.state.msgMenu = null;
-        this.state.atBottom = true;
-        this.state.newBelow = 0;
-        this.state.enlarged = null;
+        this.state.selectedMsgId = null;
         this.state.lastSummary = null;
         this.wa.activeId = t.id;
-        this._chipId = false;
-        this._slash = false;
         this._stickBottom = true;
-        this._animAfter = Infinity; // history never animates; only messages that arrive while open do
         await Promise.all([this.loadMessages(), this.loadContext()]);
     }
 
     backToList() {
-        this.stopAudio();
         this.state.view = "list";
         this.state.active = null;
         this.state.draft = null;
-        this.state.menuOpen = false;
-        this.state.quickOpen = false;
-        this.state.msgMenu = null;
-        this.state.enlarged = null;
-        this.state.pick = null;
         this.wa.activeId = null;
         this.refreshList(true).catch(() => {});
     }
@@ -894,47 +360,22 @@ export class CzWaPanel extends Component {
                 return;
             }
             const el = this.scroller.el;
-            this._stickBottom =
-                this._forceBottom || !el || el.scrollHeight - el.scrollTop - el.clientHeight < BOTTOM_SLACK_PX;
-            this._forceBottom = false;
+            this._stickBottom = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 80;
             const byId = new Map(this.state.messages.map((m) => [m.id, m]));
-            let fresh = 0;
             for (const m of res.messages || []) {
-                if (newOnly && m.dir === "in" && !byId.has(m.id)) {
-                    fresh++;
-                }
                 byId.set(m.id, m);
             }
             this.state.messages = [...byId.values()].sort((a, b) => a.id - b.id);
-            if (fresh && !this._stickBottom) {
-                this.state.newBelow += fresh; // the cashier is reading older messages: do not move, show «↓ n»
-            }
             if (!newOnly) {
                 this.state.hasMoreMsgs = Boolean(res.has_more);
             }
-            if (this._animAfter === Infinity) {
-                const lastMsg = this.state.messages[this.state.messages.length - 1];
-                this._animAfter = lastMsg ? lastMsg.id : 0;
-            }
             if (res.thread) {
-                this.state.active = mergeThread(this.state.active, res.thread);
+                this.state.active = { ...this.state.active, ...res.thread };
                 this.wa.threads[res.thread.id] = res.thread;
-                const i = this.state.threads.findIndex((x) => x.id === res.thread.id);
-                if (i >= 0) {
-                    this.state.threads[i] = mergeThread(this.state.threads[i], res.thread);
-                }
             }
             const last = this.state.messages[this.state.messages.length - 1];
             if (last) {
                 this.rpc("mark_seen", active.id, last.id).catch(() => {});
-                // the unread badge goes away at once, without waiting for the next list refresh
-                this.state.active.seen_msg_id = Math.max(this.state.active.seen_msg_id || 0, last.id);
-                this.state.active.unread = 0;
-                const row = this.state.threads.find((x) => x.id === active.id);
-                if (row) {
-                    row.seen_msg_id = Math.max(row.seen_msg_id || 0, last.id);
-                    row.unread = 0;
-                }
             }
         } finally {
             this.state.loadingMsgs = false;
@@ -968,30 +409,17 @@ export class CzWaPanel extends Component {
     }
 
     async setStage(stage) {
-        this.state.menuOpen = false;
         const t = await this.rpc("set_stage", this.state.active.id, stage);
         if (t) {
-            this.state.active = mergeThread(this.state.active, t);
+            this.state.active = { ...this.state.active, ...t };
             this.wa.threads[t.id] = t;
-            this.toast(stage === "tamam" ? "Çözüldü ✦" : "Listeden çıkarıldı");
+            this.toast(stage === "tamam" ? "Tamamlandı ✦" : "Listeden çıkarıldı");
             this.backToList();
         }
     }
 
-    toggleMenu() {
-        this.state.msgMenu = null;
-        this.state.menuOpen = !this.state.menuOpen;
-    }
-    toggleCtx() {
-        this.state.ctxOpen = !this.state.ctxOpen;
-    }
-
-    /** Chat header: the name, or the full number when we have no name (then the sub-line does not repeat it). */
-    get hasName() {
-        return Boolean(firstName(this.state.active));
-    }
     get headerName() {
-        return this.hasName ? displayName(this.state.active) : fmtPhone(this.state.active?.phone) || displayName(this.state.active);
+        return displayName(this.state.active);
     }
     get headerPhone() {
         return fmtPhone(this.state.active?.phone);
@@ -999,67 +427,27 @@ export class CzWaPanel extends Component {
     get activeWindow() {
         return windowInfo(this.state.active?.valid_until, this.now);
     }
-    /** Sub-line of the chat header, after the phone: «pencere açık 23 sa» / «pencere kapanıyor · 40 dk» / «pencere kapandı». */
-    get windowLine() {
-        const w = this.activeWindow;
-        if (w.closed) {
-            return "pencere kapandı";
-        }
-        if (w.cls === "closing") {
-            return `pencere kapanıyor · ${w.label.replace(/^Pencere\s+/, "")}`;
-        }
-        return `pencere açık ${w.label}`;
-    }
-    get activeTags() {
-        return (this.state.active?.tags || []).filter((code) => TAGS[code]).map((code) => ({ code, ...TAGS[code] }));
-    }
-    /** {beans, text} for the Kakao Hazinesi line, or null when the guest is not a member. */
-    get loyalty() {
+    get loyaltyLine() {
         const m = this.state.context?.member;
+        if (!this.state.context) {
+            return "";
+        }
         if (!m) {
-            return null;
+            return "";
         }
         if (m.rewards?.length) {
             const r = m.rewards[0];
-            return { beans: m.beans, text: `${m.rewards.length} açık hediye: ${r.dish || r.gift} (…${r.last4})` };
+            return `✦ ${m.rewards.length} açık hediye: ${r.dish || r.gift} (…${r.last4})`;
         }
-        return { beans: m.beans, text: `${m.next_dish ? m.next_dish + " için " : "Sıradaki hediyeye "}${m.left} kaldı` };
+        return `✦ Kakao Hazinesi · ${m.beans} tane · ${m.next_dish ? m.next_dish + " için " : ""}${m.left} kaldı`;
     }
-    get lastOrder() {
+    get lastOrderLine() {
         const o = this.state.context?.orders?.[0];
         if (!o) {
-            return null;
+            return "";
         }
         const when = o.days === 0 ? "bugün" : o.days === 1 ? "dün" : `${o.days} gün önce`;
-        return { when, items: o.items || "" };
-    }
-    /** The one slim strip under the chat header: «✦ 3 tane · Son sipariş 3 gün önce · Sipariş». "" = hidden. */
-    get ctxSummary() {
-        const bits = [];
-        const l = this.loyalty;
-        if (l) {
-            bits.push(`✦ ${l.beans} tane`);
-            if (this.gift) {
-                bits.push("hediyesi var");
-            }
-        }
-        const o = this.lastOrder;
-        if (o) {
-            bits.push(`Son sipariş ${o.when}`);
-        }
-        if (this.state.active?.stage === "sipariste") {
-            bits.push("Siparişte");
-        } else if (this.activeTags.length) {
-            bits.push(bits.length ? this.activeTags[0].label : `Konu: ${this.activeTags.map((t) => t.label).join(", ")}`);
-        }
-        return bits.join(" · ");
-    }
-    get canExplain() {
-        return Boolean(this.state.context && !this.state.context.member && this.systemReply("kakao"));
-    }
-    /** Small pill in the chat header instead of a whole row above the message box. */
-    get modePill() {
-        return { off: "SALT OKUNUR", test: "TEST" }[this.info.send_mode] || "";
+        return `Son sipariş: ${when} · ${o.items}`;
     }
     get sendModeLine() {
         const mode = this.info.send_mode;
@@ -1072,160 +460,42 @@ export class CzWaPanel extends Component {
         return "";
     }
 
-    /**
-     * The conversation as the phone shows it: day pills («Bugün», «Dün», «28 Kasım»), small centred notes
-     * when somebody else starts answering («Kasadan yanıtlandı · Ayşe») and grouped bubbles
-     * (first = first bubble of a run, it gets the tail; last = last one, more room under it).
-     */
-    get chatItems() {
-        const out = [];
-        const msgs = this.state.messages;
-        const now = this.now;
-        let prev = null;
-        let prevDay = "";
-        let prevOut = "";
-        for (let i = 0; i < msgs.length; i++) {
-            const m = msgs[i];
-            const day = dayInfo(m.date, now);
-            const newDay = day.key !== prevDay;
-            if (newDay && day.key) {
-                out.push({ key: `d-${day.key}`, day: day.label });
-                prevDay = day.key;
-                prevOut = "";
-            }
-            const same = (a, b) =>
-                a && b && a.dir === b.dir && a.kind === b.kind && (a.label || "") === (b.label || "") &&
-                Math.abs(parseUtc(b.date) - parseUtc(a.date)) < GROUP_GAP_MS;
-            const next = msgs[i + 1];
-            const nextSameDay = next && dayInfo(next.date, now).key === day.key;
-            const first = newDay || !same(prev, m);
-            if (m.dir !== "in") {
-                const who = `${m.kind}|${m.label || ""}`;
-                const note = who !== prevOut ? this.outNote(m) : "";
-                if (note) {
-                    out.push({ key: `n-${m.id}`, note });
-                }
-                prevOut = who;
-            }
-            out.push({ key: m.id, m, first, last: !(nextSameDay && same(m, next)) });
-            prev = m;
-        }
-        return out;
-    }
-    /** Centred note above our bubbles when the sender changes. The shop phone gets only a tiny glyph. */
-    outNote(m) {
-        if (m.kind === "pos") {
-            return `Kasadan yanıtlandı${m.label ? " · " + m.label : ""}`;
-        }
-        if (m.kind === "auto") {
-            return "Otomatik mesaj";
-        }
-        if (m.kind === "odoo") {
-            return `Odoo'dan yanıtlandı${m.label ? " · " + m.label : ""}`;
-        }
-        return "";
-    }
-    msgClass(m, it) {
+    msgClass(m) {
         const cls = [m.dir === "in" ? "cz-wa-in" : "cz-wa-out"];
-        if (it?.first) {
-            cls.push("cz-wa-first");
-        }
-        if (it?.last) {
-            cls.push("cz-wa-last");
-        }
-        if (m.id > (this._animAfter ?? Infinity)) {
-            cls.push("cz-wa-new");
-        }
-        if (m.wa_state === "error") {
-            cls.push("cz-wa-failed");
-        }
-        if (this.mediaOnly(m)) {
-            cls.push("cz-wa-mediaonly");
-        }
-        if (this.state.msgMenu && this.state.msgMenu.id === m.id) {
-            cls.push("cz-wa-picked");
+        if (m.id === this.state.selectedMsgId) {
+            cls.push("cz-wa-selected");
         }
         return cls.join(" ");
-    }
-    mediaOnly(m) {
-        const atts = m.attachments || [];
-        return !m.text && atts.length > 0 && atts.every((a) => a.kind === "image" || a.kind === "video" || a.kind === "sticker");
     }
     msgTime(m) {
         return fmtClock(m.date);
     }
-    /** Room kept at the end of the last text line for the time (+ phone glyph, + tick). */
-    spClass(m) {
+    msgLabel(m) {
         if (m.dir === "in") {
-            return "cz-wa-sp-in";
+            return "";
         }
-        return m.kind === "phone" ? "cz-wa-sp-phone" : "cz-wa-sp-out";
+        return m.label || "";
     }
-    msgTick(m) {
-        return m.dir === "in" ? null : this.stateTick(m.wa_state);
-    }
-    fileLabel(att) {
-        const label = att.label === "Dosya" ? "Belge" : att.label || "Belge";
-        return att.name ? `${label} · ${att.name}` : label;
-    }
-    bandLabel(band) {
-        return BAND_LABELS[band] ?? BAND_LABELS.grey;
+    ticks(m) {
+        if (m.dir === "in") {
+            return "";
+        }
+        return { sent: "✓", delivered: "✓✓", read: "✓✓", received: "✓✓" }[m.wa_state] || (m.wa_state === "error" ? "" : "·");
     }
 
-    // --- bubble menu («Sepete ekle», «Adres olarak kaydet»): tap, long press or the small arrow
-    canMsgMenu(m) {
-        return Boolean(m && m.dir === "in" && m.text);
-    }
-    onBubbleTap(m, ev) {
-        if (this.state.msgMenu) {
-            this.state.msgMenu = null;
-            return;
-        }
-        if (this.canMsgMenu(m)) {
-            this.openMsgMenu(m, ev);
-        }
-    }
-    onBubbleMenu(m, ev) {
-        // long press on a touch screen / right click with a mouse
-        if (this.canMsgMenu(m)) {
-            ev.preventDefault();
-            this.openMsgMenu(m, ev);
-        }
-    }
-    openMsgMenu(m, ev) {
-        const MENU_W = 236;
-        const MENU_H = 112;
-        let top = 120;
-        let left = 12;
-        try {
-            const bubble = ev.currentTarget.closest(".cz-wa-bubble") || ev.currentTarget;
-            const b = bubble.getBoundingClientRect();
-            const r = this.root.el.getBoundingClientRect();
-            top = b.bottom - r.top + 6;
-            if (top + MENU_H > r.height - 8) {
-                top = Math.max(8, b.top - r.top - MENU_H - 6);
-            }
-            left = Math.max(8, Math.min(b.left - r.left, r.width - MENU_W - 8));
-        } catch {
-            // keep the default position
-        }
-        this.state.menuOpen = false;
-        this.state.msgMenu = { id: m.id, top: Math.round(top), left: Math.round(left) };
-    }
-    get menuMsg() {
-        const id = this.state.msgMenu?.id;
-        return id ? this.state.messages.find((m) => m.id === id) : null;
+    selectMsg(m) {
+        this.state.selectedMsgId = this.state.selectedMsgId === m.id || m.dir !== "in" ? null : m.id;
     }
 
     saveAddress(m) {
-        this.state.msgMenu = null;
-        if (!this.state.active || !m) {
+        if (!this.state.active) {
             return;
         }
         this.addressByChannel[this.state.active.id] = m.text;
         if (this.state.draft) {
             this.state.draft.address = m.text;
         }
+        this.state.selectedMsgId = null;
         this.toast("Adres not alındı ✦");
     }
 
@@ -1234,155 +504,8 @@ export class CzWaPanel extends Component {
         this.focusInput();
     }
 
-    // --- scrolling: stay at the newest message; «↓ n» when the cashier reads older ones
-    onMsgsScroll() {
-        try {
-            const el = this.scroller.el;
-            if (!el) {
-                return;
-            }
-            let atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < BOTTOM_SLACK_PX;
-            const resized = this._msgsH && el.clientHeight !== this._msgsH;
-            this._msgsH = el.clientHeight;
-            if (resized && this._stickBottom && !atBottom) {
-                // the list got shorter (keyboard) — that is not the cashier scrolling up: stay at the newest message
-                el.scrollTop = el.scrollHeight;
-                atBottom = true;
-            }
-            this._stickBottom = atBottom;
-            if (atBottom !== this.state.atBottom) {
-                this.state.atBottom = atBottom;
-            }
-            if (atBottom && this.state.newBelow) {
-                this.state.newBelow = 0;
-            }
-            if (this.state.msgMenu) {
-                this.state.msgMenu = null;
-            }
-        } catch {
-            // ignore
-        }
-    }
-    scrollToBottom() {
-        this._stickBottom = true;
-        this.state.newBelow = 0;
-        this.state.atBottom = true;
-        const el = this.scroller.el;
-        if (el) {
-            el.scrollTop = el.scrollHeight;
-        }
-    }
-
-    onMediaLoad() {
-        // a photo gets its height only once it is loaded: stay at the newest message
-        try {
-            const el = this.scroller.el;
-            if (el && this._stickBottom) {
-                el.scrollTop = el.scrollHeight;
-            }
-        } catch {
-            // ignore
-        }
-    }
-
-    openImage(att) {
-        this.state.msgMenu = null;
-        this.state.enlarged = { url: att.url, label: att.label || "Fotoğraf" };
-    }
-
-    // --- voice notes: our own small player (play button + bars) on top of a hidden <audio>
-    waveBars(id) {
-        let bars = this._waves.get(id);
-        if (!bars) {
-            bars = [];
-            let seed = (Number(id) || 1) * 9301 + 49297;
-            for (let i = 0; i < WAVE_BARS; i++) {
-                seed = (seed * 9301 + 49297) % 233280;
-                bars.push(24 + Math.round((seed / 233280) * 76));
-            }
-            this._waves.set(id, bars);
-        }
-        return bars;
-    }
-    audioOn(att) {
-        return Boolean(this.state.audio && this.state.audio.id === att.id);
-    }
-    audioPlaying(att) {
-        return this.audioOn(att) && this.state.audio.playing;
-    }
-    barOn(att, index) {
-        return this.audioOn(att) && (index / WAVE_BARS) * 100 < this.state.audio.pct;
-    }
-    audioLabel(att) {
-        const a = this.audioOn(att) ? this.state.audio : null;
-        const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
-        if (a && a.failed) {
-            return "Dosyayı aç";
-        }
-        if (a && (a.playing || a.cur > 0)) {
-            return a.dur ? `${mmss(a.cur)} / ${mmss(a.dur)}` : mmss(a.cur);
-        }
-        return a && a.dur ? mmss(a.dur) : "Sesli mesaj";
-    }
-    stopAudio() {
-        try {
-            if (this._audioEl) {
-                this._audioEl.pause();
-            }
-        } catch {
-            // ignore
-        }
-        this._audioEl = null;
-        if (this.state?.audio) {
-            this.state.audio = null;
-        }
-    }
-    async toggleAudio(att, ev) {
-        const el = ev.currentTarget.closest(".cz-wa-voice")?.querySelector("audio");
-        if (!el) {
-            return;
-        }
-        if (this._audioEl === el && !el.paused) {
-            el.pause();
-            this.state.audio = { ...(this.state.audio || { id: att.id, pct: 0, cur: 0, dur: 0 }), playing: false };
-            return;
-        }
-        if (this._audioEl && this._audioEl !== el) {
-            this.stopAudio();
-        }
-        this._audioEl = el;
-        const keep = this.audioOn(att) ? this.state.audio : { id: att.id, pct: 0, cur: 0, dur: 0 };
-        this.state.audio = { ...keep, playing: true, failed: false };
-        try {
-            await el.play();
-        } catch {
-            this.audioFailed(att);
-        }
-    }
-    audioFailed(att) {
-        if (this.audioOn(att)) {
-            this.state.audio = { ...this.state.audio, playing: false, failed: true };
-            this.toast("Bu cihaz sesli mesajı çalamadı");
-        }
-    }
-    onAudio(att, ev) {
-        try {
-            if (!this.audioOn(att)) {
-                return;
-            }
-            const el = ev.target;
-            const dur = Number.isFinite(el.duration) ? el.duration : 0;
-            const cur = el.currentTime || 0;
-            if (ev.type === "error") {
-                this.audioFailed(att);
-            } else if (ev.type === "ended") {
-                this.state.audio = { id: att.id, playing: false, pct: 0, cur: 0, dur };
-            } else {
-                this.state.audio = { ...this.state.audio, playing: !el.paused, pct: dur ? (cur / dur) * 100 : 0, cur, dur };
-            }
-        } catch {
-            // ignore
-        }
+    toggleImage(att) {
+        this.state.enlarged = this.state.enlarged === att.id ? null : att.id;
     }
 
     /** guest messages since our last reply (by author, as on the server) */
@@ -1474,104 +597,30 @@ export class CzWaPanel extends Component {
     focusInput() {
         setTimeout(() => {
             try {
-                const el = this.input.el;
-                if (el && document.activeElement !== el) {
-                    el.focus({ preventScroll: true }); // the panel follows the visible area itself
-                }
+                this.input.el?.focus();
             } catch {
                 // ignore
             }
         }, 0);
     }
 
-    // --- quick replies: a bottom sheet (⚡ button or typing «/»), tap = put the text in the box
-    get quickRows() {
-        const q = trFold(this.state.quickSearch).trim();
-        const rows = this.chips;
-        if (!q) {
-            return rows;
-        }
-        return rows.filter((r) => trFold(r.name).includes(q) || trFold(r.body).includes(q));
+    onChipDown(q) {
+        clearTimeout(this._pressTimer);
+        this._pressed = false;
+        this._pressTimer = setTimeout(() => {
+            this._pressed = true;
+            this.guard(() => this.useChip(q, true));
+        }, LONG_PRESS_MS);
     }
-    /** Ready-made actions on top of the sheet. They SEND at once, so each one says so. */
-    get quickActions() {
-        if (this.state.quickSearch) {
-            return [];
+    onChipUp(q) {
+        clearTimeout(this._pressTimer);
+        if (!this._pressed) {
+            this.guard(() => this.useChip(q, false));
         }
-        const out = [];
-        if (this.canAlindi) {
-            out.push({ code: "alindi", title: "Alındı ✦", body: "Sipariş alındı mesajı — süreyi seçin, hemen gider." });
-        }
-        if (this.canBeklet) {
-            out.push({ code: "beklet", title: "Beklet", body: this.fill(this.systemReply("beklet").body) + " — hemen gider." });
-        }
-        return out;
+        this._pressed = false;
     }
-    quickPreview(q) {
-        return this.fill(q.body).replace(/\{[^{}\s]{1,20}\}/g, "…");
-    }
-    openQuick(search = "") {
-        this.state.msgMenu = null;
-        this.state.menuOpen = false;
-        this.state.pick = null;
-        this.state.quickSearch = search;
-        this.state.quickOpen = true;
-    }
-    closeQuick() {
-        this.state.quickOpen = false;
-        this.state.quickSearch = "";
-        this.state.pick = null;
-        if (this._slash) {
-            this._slash = false;
-            this.state.text = "";
-        }
-    }
-    toggleQuick() {
-        if (this.state.quickOpen) {
-            this.closeQuick();
-        } else {
-            this.openQuick();
-        }
-    }
-    onQuickSearch(ev) {
-        this.state.quickSearch = ev.target.value;
-    }
-    async pickQuick(q) {
-        this._slash = false;
-        await this.useChip(q, false);
-        if (!this.state.pick) {
-            this.state.quickOpen = false;
-            this.state.quickSearch = "";
-        }
-    }
-    async runQuickAction(code) {
-        if (code === "alindi") {
-            this.alindi();
-        } else if (code === "beklet") {
-            this.state.quickOpen = false;
-            await this.beklet();
-        }
-    }
-    cancelPick() {
-        this.state.pick = null;
-    }
-    /** Typing in the message box; a leading «/» opens the quick replies and filters them, like on the phone. */
-    onInput(ev) {
-        const value = ev.target.value;
-        this.state.text = value;
-        if (this._chipId && !value.trim()) {
-            this._chipId = false;
-        }
-        if (value.startsWith("/") && !value.includes("\n")) {
-            this._slash = true;
-            this.state.pick = null;
-            this.state.quickSearch = value.slice(1);
-            this.state.quickOpen = true;
-        } else if (this._slash) {
-            this._slash = false;
-            this.state.quickOpen = false;
-            this.state.quickSearch = "";
-        }
+    onChipCancel() {
+        clearTimeout(this._pressTimer);
     }
 
     async useChip(q, sendNow) {
@@ -1599,8 +648,6 @@ export class CzWaPanel extends Component {
     async pickValue(minutes) {
         const p = this.state.pick;
         this.state.pick = null;
-        this.state.quickOpen = false;
-        this.state.quickSearch = "";
         if (!p) {
             return;
         }
@@ -1624,14 +671,11 @@ export class CzWaPanel extends Component {
     alindi() {
         const q = this.systemReply("alindi");
         if (q) {
-            this.state.quickSearch = "";
-            this.state.quickOpen = true; // the minutes are chosen in the sheet
             this.state.pick = { qr: q, kind: "sure", send: true, options: ETAS };
         }
     }
 
     explainProgram() {
-        this.state.menuOpen = false;
         const q = this.systemReply("kakao");
         if (q) {
             this.state.text = this.fill(q.body);
@@ -1646,18 +690,8 @@ export class CzWaPanel extends Component {
         }
     }
 
-    get canSend() {
-        return Boolean(this.state.text.trim()) && !this.state.sending && !this._slash;
-    }
     async sendText() {
-        if (this._slash) {
-            return; // «/…» is a search in the quick replies, never a message
-        }
-        const typing = document.activeElement === this.input.el;
         await this.send(this.state.text, { quickReplyId: this._chipId || false, kind: this._chipId ? "chip" : "free" });
-        if (typing) {
-            this.focusInput(); // keep typing the next message; never pop a closed keyboard open
-        }
     }
 
     async send(text, { quickReplyId = false, kind = "free" } = {}) {
@@ -1685,7 +719,7 @@ export class CzWaPanel extends Component {
             }
             this.state.collision = null;
             if (res?.thread) {
-                this.state.active = mergeThread(this.state.active, res.thread);
+                this.state.active = { ...this.state.active, ...res.thread };
                 this.wa.threads[res.thread.id] = res.thread;
             }
             if (!res?.ok) {
@@ -1697,8 +731,7 @@ export class CzWaPanel extends Component {
                 this.state.text = "";
                 this._chipId = false;
             }
-            this._forceBottom = true; // our own message: always jump to it
-            this.state.newBelow = 0;
+            this._stickBottom = true;
             await this.loadMessages(true);
         } finally {
             this.state.sending = false;
@@ -1711,10 +744,8 @@ export class CzWaPanel extends Component {
         if (!a) {
             return;
         }
-        this.state.msgMenu = null;
-        this.state.quickOpen = false;
-        this.state.pick = null;
-        this.state.draft = { loading: true, lines: [], address: "", payment: null, notes: "", busy: false, error: "", openUid: null };
+        this.state.selectedMsgId = null;
+        this.state.draft = { loading: true, lines: [], address: "", payment: null, notes: "", busy: false, error: "" };
         const res = await this.rpc("parse_order", a.id, messageIds);
         if (!this.state.active || this.state.active.id !== a.id) {
             return;
@@ -1742,8 +773,7 @@ export class CzWaPanel extends Component {
             payment: res.payment || null,
             notes: (res.notes || []).join(" · "),
             busy: false,
-            openUid: null,
-            error: lines.length ? "" : "Mesajda ürün bulamadım. «Ürün ekle» ile seçebilirsiniz.",
+            error: lines.length ? "" : "Mesajda ürün bulamadım. «+ Ürün ekle» ile seçebilirsiniz.",
         };
     }
 
@@ -1783,16 +813,6 @@ export class CzWaPanel extends Component {
     altCandidates(line) {
         return (line.candidates || []).filter((c) => c.product_id !== line.productId).slice(0, 2);
     }
-    /** A row shows its details (search, note, delete) when tapped, and by itself while it has no product. */
-    lineOpen(line) {
-        return !line.productId || this.state.draft?.openUid === line.uid;
-    }
-    toggleLine(line) {
-        this.state.draft.openUid = this.state.draft.openUid === line.uid ? null : line.uid;
-    }
-    lineSub(line) {
-        return line.raw ? `«${line.raw}»` : "";
-    }
     choose(line, productId) {
         line.productId = productId;
         line.search = "";
@@ -1809,7 +829,6 @@ export class CzWaPanel extends Component {
             uid: uidSeq++, key: "", raw: "", qty: 1, note: "", candidates: [], band: "grey",
             productId: null, originalId: null, search: "",
         });
-        this.state.draft.openUid = null;
     }
     onLineSearch(line, ev) {
         line.search = ev.target.value;
@@ -1874,6 +893,7 @@ export class CzWaPanel extends Component {
     get payEntries() {
         return Object.entries(PAY);
     }
+    noop() {}
 
     async createOrder(type) {
         const d = this.state.draft;
@@ -1915,7 +935,7 @@ export class CzWaPanel extends Component {
             }
             const ref = res.order?.pos_reference || res.order?.name || "";
             this.rpc("log_order", a.id, ref, (this.pos.get_cashier?.() || {}).name || "")
-                .then((t) => t && this.state.active && (this.state.active = mergeThread(this.state.active, t)))
+                .then((t) => t && (this.state.active = { ...this.state.active, ...t }))
                 .catch(() => {});
             const items = res.added.map((x) => `${x.qty}× ${x.name}`).join("\n");
             this.state.lastSummary = {
