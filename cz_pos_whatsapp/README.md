@@ -1,8 +1,8 @@
 # Kakao Hattı ✦ — WhatsApp inside the POS (`cz_pos_whatsapp`)
 
-Phase 1 (Day 1 + Day 2 of `ARCHITECTURE.md`). Odoo 18 Enterprise, version `18.0.1.1.1`
+Phase 1 (Day 1 + Day 2 of `ARCHITECTURE.md`). Odoo 18 Enterprise, version `18.0.1.1.2`
 (1.1.0 = honest «Bekleyen» rule; 1.1.1 = the panel looks and behaves like the phone messenger the cashiers
-already use, see «What changed in 18.0.1.1.1» below).
+already use; 1.1.2 = the panel follows the on-screen keyboard, see «On-screen keyboard» below).
 Depends on `point_of_sale`, `pos_restaurant`, `whatsapp`, `mail`, `cz_loyalty`.
 `pos_preparation_display` is not used.
 
@@ -128,6 +128,32 @@ data). `pos.config._cz_wa_configured_accounts()` therefore ignores company filte
 under sudo with every company allowed **and** reads the relation table `cz_pos_wa_config_account_rel`
 directly, then merges both. The loyalty bot accounts are read the same way. Security does not rely on the
 company: it is the group «Kakao Hattı kullanıcısı» + the explicit choice of accounts on the POS + `_cz_guard`.
+
+## On-screen keyboard (18.0.1.1.2)
+* **Bug** (Windows touch tablet PWA, iPad): tapping the message box opened the keyboard, the browser scrolled
+  the page to show the field, and the fixed full-height drawer went with it — header and messages off-screen,
+  blank wallpaper, composer alone above the keyboard, POS behind left shifted.
+* **Now**, like a phone messenger: the panel sits in the *visible* area. The component reads
+  `window.visualViewport` (resize + scroll; also window resize / rotation, and `navigator.virtualKeyboard`
+  `geometrychange` when the browser has it — read only, `overlaysContent` is never set) and writes
+  `--czwa-vv-top` / `--czwa-vv-h` on the panel root (`.cz-wa-vv`: `top` + `height` instead of `bottom: 0`).
+  Header on top of what is visible, messages in between (still at the newest one; a cashier who scrolled up
+  stays there and keeps «↓ n»), composer right above the keyboard. Without `visualViewport` the old box stays.
+* While one of our fields has the focus and whenever the viewport changes, the page scroll the browser did is
+  put back (window + our ancestors, to the positions remembered at mount; again after 50 / 300 / 650 ms
+  because iOS animates), and once more when the keyboard closes and on unmount.
+* `.cz-wa-kb` (visible height < 75 % of the full height, or a virtualKeyboard height) compacts the panel:
+  48 px chat header, guest strip / list sub-line / sheet grip hidden, tighter paddings, bottom sheets may use
+  the whole visible height (their focused field is scrolled into the sheet body, the action buttons stay
+  visible). With less than 380 px left under the POS top bar the panel covers the top bar while typing.
+* Test mode is a small **TEST** pill in the chat header (tap = the full sentence) instead of a row above the
+  composer; «SALT OKUNUR» for read-only mode, which also keeps its line while the keyboard is closed.
+* Typing comfort: `enterkeyhint="send"`, sentence capitalisation, 16 px fields (no iOS zoom). Enter sends,
+  Shift+Enter is a new line (unchanged; ignored while an IME is composing). Tapping the round send button no
+  longer blurs the box (`pointerdown`/`mousedown` prevented on the composer row), so the keyboard stays open
+  between messages and the focus stays in the box after sending. ⚡ still releases the keyboard on purpose.
+* Test without a device: `python3 wa-desk/kb_test.py` mounts the real panel in headless Chrome with a fake
+  `visualViewport` (1280×800, 1180×820, 414×800; keyboard at 450 and 360 px) and writes `kb_*.png`.
 
 ## What changed in 18.0.1.1.1 (phone-messenger panel)
 * **Why**: the cashiers use the messenger on the shop phone all day. The panel now has the same layout,
@@ -296,6 +322,18 @@ calls `loadBundle`. The panel still stays unmounted unless the flag is true and 
     * Typing in the search box, the message box and the draft fields never reaches the numpad / barcode
       reader (the panel root is focusable and stops key events).
     * The POS CSS does not restyle the panel (buttons without borders, labels not bold, 16 px text).
+
+18. **After the upgrade to 18.0.1.1.2 — on-screen keyboard** (on the real devices: Windows touch tablet PWA,
+    iPad Safari/Chrome landscape, iMin Swan):
+    * Tap the message box: header (back, name, ✓, ⋮) stays on top, the last messages are visible, the box
+      sits right above the keyboard, nothing blank. Close the keyboard: the panel is full height again and
+      the POS behind is not shifted.
+    * Send three messages in a row with the round button: the keyboard never closes.
+    * Scroll up, then tap the box: the view does not jump down; «↓» is there.
+    * Same for the list search, «Hızlı cevap ara» and the draft's Adres / Not fields (Paket / Kurye visible).
+    * Test mode shows the «TEST» pill in the chat header; no page zoom when a field gets the focus (iPad).
+    * Windows only: note whether the docked keyboard shrinks the page or covers it (if the box ends up under
+      the keyboard, tell us — the fallback is the VirtualKeyboard overlay mode).
 
 ## Post-install setup
 1. Settings → Users: add **Kakao Hattı kullanıcısı** (category «Kakao Hattı») to ADMIN (id 2),

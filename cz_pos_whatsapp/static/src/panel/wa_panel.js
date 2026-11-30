@@ -45,6 +45,10 @@ const CLOSE_MS = 170;
 const GROUP_GAP_MS = 5 * 60000;
 const BOTTOM_SLACK_PX = 80; // closer than this to the end of the conversation = "at the bottom"
 const WAVE_BARS = 30;
+// on-screen keyboard: the panel follows the VISIBLE viewport (window.visualViewport), like a phone messenger
+const KB_RATIO = 0.75; // visible height below 75 % of the full height = the keyboard is open
+const KB_MIN_UNDER_NAV_PX = 380; // less room than this under the POS top bar: the panel takes the whole visible height
+const KB_SETTLE_MS = [50, 300, 650]; // iOS animates the keyboard and reports the new viewport late
 /** Server preview label of a media-only message → icon + the word shown in the list. */
 const MEDIA = {
     "Fotoğraf": { icon: "photo", label: "Fotoğraf" },
@@ -130,7 +134,8 @@ export class CzWaPanel extends Component {
             enlarged: null, // {url, label}: photo opened full size
             audio: null, // {id, playing, pct, cur, dur}
             lastSummary: null,
-            top: 56,
+            // box of the panel: top / height in px. on = we follow window.visualViewport, kb = keyboard is open
+            vv: { top: 56, h: 0, on: false, kb: false },
         });
         this.addressByChannel = {};
         this._stickBottom = true;
@@ -139,6 +144,11 @@ export class CzWaPanel extends Component {
         this._waves = new Map();
         this._audioEl = null;
         this._timers = [];
+        this._kbTimers = [];
+        this._fullH = 0;
+        this._vvW = 0;
+        this._scroll0 = null;
+        this._msgsH = 0;
 
         // Never block the first render on the network: the host re-renders every few seconds (timers),
         // and a pending onWillStart would be restarted each time, so the panel would never appear.
@@ -150,9 +160,8 @@ export class CzWaPanel extends Component {
         });
         onMounted(() => {
             this.guard(() => {
-                const bar = document.querySelector(".pos-topheader");
-                const bottom = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
-                this.state.top = window.innerWidth < NARROW_PX ? 0 : Math.max(0, bottom);
+                this.rememberScroll();
+                this.syncViewport();
                 const want = this.wa.activeId;
                 if (want) {
                     const t = this.state.threads.find((x) => x.id === want) || this.wa.threads[want];
@@ -168,6 +177,23 @@ export class CzWaPanel extends Component {
             };
             window.addEventListener("online", this._onNet);
             window.addEventListener("offline", this._onNet);
+            // the visible viewport (on-screen keyboard, rotation, window size); every listener is passive
+            this._onVv = () => this.onViewport();
+            try {
+                window.addEventListener("resize", this._onVv);
+                window.addEventListener("orientationchange", this._onVv);
+                const vv = window.visualViewport;
+                if (vv && vv.addEventListener) {
+                    vv.addEventListener("resize", this._onVv);
+                    vv.addEventListener("scroll", this._onVv);
+                }
+                const vk = navigator.virtualKeyboard;
+                if (vk && vk.addEventListener) {
+                    vk.addEventListener("geometrychange", this._onVv); // overlaysContent is never touched
+                }
+            } catch {
+                // the panel then keeps its plain full-height box
+            }
             this._timers.push(
                 setInterval(() => this.guard(() => this.poll()), POLL_MS),
                 setInterval(() => this.guard(() => this.refreshList(true)), LIST_REFRESH_MS)
@@ -177,6 +203,20 @@ export class CzWaPanel extends Component {
             document.removeEventListener("pointerdown", this._onDocDown, true);
             window.removeEventListener("online", this._onNet);
             window.removeEventListener("offline", this._onNet);
+            try {
+                window.removeEventListener("resize", this._onVv);
+                window.removeEventListener("orientationchange", this._onVv);
+                window.visualViewport?.removeEventListener?.("resize", this._onVv);
+                window.visualViewport?.removeEventListener?.("scroll", this._onVv);
+                navigator.virtualKeyboard?.removeEventListener?.("geometrychange", this._onVv);
+                this._kbTimers.forEach((t) => clearTimeout(t));
+                cancelAnimationFrame(this._kbRaf);
+                if (this._kbTouched) {
+                    this.restoreScroll(); // never leave the POS page scrolled behind us
+                }
+            } catch {
+                // ignore
+            }
             clearTimeout(this._closeTimer);
             this._timers.forEach((t) => clearInterval(t));
             clearTimeout(this._toastTimer);
@@ -187,6 +227,9 @@ export class CzWaPanel extends Component {
             const el = this.scroller.el;
             if (el && this._stickBottom) {
                 el.scrollTop = el.scrollHeight;
+            }
+            if (el) {
+                this._msgsH = el.clientHeight;
             }
             const ta = this.input.el;
             if (ta) {
@@ -290,6 +333,217 @@ export class CzWaPanel extends Component {
         this._toastTimer = setTimeout(() => (this.state.toast = ""), 1800);
     }
 
+    // ------------------------------------------------------------------ on-screen keyboard / visible viewport
+    /**
+     * Where the panel may sit: the part of the screen that is really visible. With an on-screen keyboard the
+     * browser shrinks and/or pans window.visualViewport and scrolls the page to show the focused field; a
+     * position: fixed box does not follow by itself (header and messages end up off-screen). So the panel is
+     * given top + height of the visible area, and the page scroll is put back.
+     * Returns {top, h, on, kb}. Without visualViewport: on = false and the old box (top … bottom: 0) is kept.
+     */
+    measureViewport() {
+        const inner = window.innerHeight || document.documentElement.clientHeight || 0;
+        const width = window.innerWidth || 0;
+        let base = 0;
+        if (width >= NARROW_PX) {
+            const bar = document.querySelector(".pos-topheader");
+            base = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 0;
+        }
+        const vv = window.visualViewport;
+        const scale = vv && typeof vv.scale === "number" ? vv.scale : 1;
+        const on = Boolean(vv && vv.height > 0 && Math.abs(scale - 1) < 0.02);
+        let vvTop = 0;
+        let vvH = inner;
+        if (on) {
+            vvTop = Math.max(0, vv.offsetTop || 0);
+            vvH = vv.height;
+        }
+        // Chromium VirtualKeyboard API: only when the keyboard overlays the page without shrinking the viewport
+        let inset = 0;
+        try {
+            const kbH = navigator.virtualKeyboard?.boundingRect?.height || 0;
+            if (kbH > 0 && vvTop + vvH > inner - kbH + 1) {
+                inset = Math.min(kbH, vvTop + vvH - (inner - kbH));
+            }
+        } catch {
+            inset = 0;
+        }
+        // full height to compare with: old Android shrinks the whole layout, so remember it while typing
+        if (width !== this._vvW) {
+            this._vvW = width; // rotation or another window size: start again
+            this._fullH = 0;
+        }
+        const editing = this.isEditable(document.activeElement);
+        this._fullH = editing ? Math.max(this._fullH, inner) : inner;
+        const visible = vvH - inset;
+        const kb = inset > 0 || (this._fullH > 0 && visible < this._fullH * KB_RATIO);
+        let top = Math.max(base, vvTop);
+        const bottom = vvTop + visible;
+        if (kb && bottom - top < KB_MIN_UNDER_NAV_PX) {
+            top = vvTop; // very little room: cover the POS top bar while typing
+        }
+        return { top: Math.round(top), h: Math.max(120, Math.floor(bottom - Math.round(top))), on, kb };
+    }
+    /** Measure and store (only real changes re-render). Returns true when the keyboard state changed. */
+    syncViewport() {
+        const next = this.measureViewport();
+        const cur = this.state.vv;
+        const kbChanged = next.kb !== cur.kb;
+        if (next.top !== cur.top || next.h !== cur.h || next.on !== cur.on || kbChanged) {
+            this.state.vv = next;
+        }
+        return kbChanged;
+    }
+    get rootStyle() {
+        const v = this.state.vv;
+        return `--czwa-vv-top:${v.top}px;` + (v.on && v.h ? `--czwa-vv-h:${v.h}px;` : "");
+    }
+    isEditable(el) {
+        if (!el || !el.tagName) {
+            return false;
+        }
+        return el.tagName === "TEXTAREA" || el.isContentEditable === true ||
+            (el.tagName === "INPUT" && !/^(button|checkbox|radio|range|file|submit|reset|color|image)$/i.test(el.type || ""));
+    }
+    /** true while the cashier types in one of OUR fields */
+    get typingHere() {
+        const el = document.activeElement;
+        return Boolean(this.root.el && el && this.root.el.contains(el) && this.isEditable(el));
+    }
+    /** Scroll positions of the page and of our ancestors before any keyboard came up. */
+    rememberScroll() {
+        const els = [];
+        try {
+            for (let el = this.root.el?.parentElement; el; el = el.parentElement) {
+                els.push([el, el.scrollTop, el.scrollLeft]);
+            }
+        } catch {
+            // ignore
+        }
+        this._scroll0 = { x: window.scrollX || 0, y: window.scrollY || 0, els };
+    }
+    /** Undo the scroll the browser did to reveal the focused field: the panel already sits in the visible area. */
+    restoreScroll() {
+        const s = this._scroll0;
+        if (!s) {
+            return;
+        }
+        try {
+            const panned = (window.visualViewport?.offsetTop || 0) > 0.5; // iOS pans without a page scroll
+            if (panned || (window.scrollX || 0) !== s.x || (window.scrollY || 0) !== s.y) {
+                window.scrollTo(s.x, s.y);
+            }
+            for (const [el, top, left] of s.els) {
+                if (el.scrollTop !== top) {
+                    el.scrollTop = top;
+                }
+                if (el.scrollLeft !== left) {
+                    el.scrollLeft = left;
+                }
+            }
+        } catch {
+            // ignore
+        }
+    }
+    /** The focused field of a bottom sheet / the list stays inside its own scrolling area. */
+    revealFocused() {
+        try {
+            const el = document.activeElement;
+            if (!this.typingHere || el === this.input.el) {
+                return;
+            }
+            const box = el.closest(".cz-wa-sheet-body");
+            if (!box) {
+                return;
+            }
+            const r = el.getBoundingClientRect();
+            const b = box.getBoundingClientRect();
+            if (r.bottom > b.bottom - 8) {
+                box.scrollTop += r.bottom - b.bottom + 8;
+            } else if (r.top < b.top + 8) {
+                box.scrollTop -= b.top + 8 - r.top;
+            }
+        } catch {
+            // ignore
+        }
+    }
+    pinBottom() {
+        const el = this.scroller.el;
+        if (el && this._stickBottom) {
+            el.scrollTop = el.scrollHeight;
+        }
+    }
+    /** One pass: follow the visible area, put the page back, keep the newest message / the field in view. */
+    settleViewport() {
+        try {
+            const kbChanged = this.syncViewport();
+            const typing = this.typingHere;
+            if (typing || kbChanged || this.state.vv.kb) {
+                this._kbTouched = true;
+                this.restoreScroll();
+            }
+            if (kbChanged && !this.state.vv.kb && !typing) {
+                this._kbTouched = false;
+            }
+            this.pinBottom();
+            this.revealFocused();
+            return kbChanged;
+        } catch (e) {
+            console.warn("cz_pos_whatsapp: viewport", e);
+            return false;
+        }
+    }
+    /** Now, on the next frame and a few times later (the keyboard slides in, iOS reports late). */
+    settleSoon() {
+        this._kbTimers.forEach((t) => clearTimeout(t));
+        cancelAnimationFrame(this._kbRaf);
+        this._kbRaf = requestAnimationFrame(() => this.settleViewport());
+        this._kbTimers = KB_SETTLE_MS.map((ms) => setTimeout(() => this.settleViewport(), ms));
+    }
+    onViewport() {
+        // visualViewport resize / scroll, window resize, rotation, virtualKeyboard geometry
+        if (this.settleViewport() || this.typingHere) {
+            this.settleSoon();
+        }
+    }
+    onFocusIn(ev) {
+        try {
+            if (this.isEditable(ev.target)) {
+                this.settleSoon();
+            }
+        } catch {
+            // ignore
+        }
+    }
+    onFocusOut(ev) {
+        try {
+            if (this.isEditable(ev.target)) {
+                this.settleSoon(); // the keyboard goes away: the page must not stay scrolled
+            }
+        } catch {
+            // ignore
+        }
+    }
+    /**
+     * Tapping the send button (or the rim of the message row) must not take the focus out of the message box:
+     * the keyboard stays open between messages, like on the phone. ⚡ is left alone (its sheet wants the room).
+     */
+    keepFocus(ev) {
+        try {
+            const t = ev.target;
+            if (document.activeElement === this.input.el && t !== this.input.el && !t.closest?.(".cz-wa-quickbtn")) {
+                ev.preventDefault();
+            }
+        } catch {
+            // ignore
+        }
+    }
+    showModeHint() {
+        if (this.sendModeLine) {
+            this.toast(this.sendModeLine);
+        }
+    }
+
     stopKeys(ev) {
         // keystrokes typed in the panel must never reach the POS numpad, barcode reader or hotkeys
         ev.stopPropagation();
@@ -297,7 +551,8 @@ export class CzWaPanel extends Component {
 
     onKeydown(ev) {
         ev.stopPropagation();
-        if (ev.key === "Enter" && !ev.shiftKey && ev.target === this.input.el) {
+        // Enter sends (Shift+Enter = new line); never while an IME / word suggestion is being composed
+        if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229 && ev.target === this.input.el) {
             ev.preventDefault();
             this.h(() => {
                 if (this._slash && this.state.quickOpen) {
@@ -802,6 +1057,10 @@ export class CzWaPanel extends Component {
     get canExplain() {
         return Boolean(this.state.context && !this.state.context.member && this.systemReply("kakao"));
     }
+    /** Small pill in the chat header instead of a whole row above the message box. */
+    get modePill() {
+        return { off: "SALT OKUNUR", test: "TEST" }[this.info.send_mode] || "";
+    }
     get sendModeLine() {
         const mode = this.info.send_mode;
         if (mode === "off") {
@@ -982,7 +1241,14 @@ export class CzWaPanel extends Component {
             if (!el) {
                 return;
             }
-            const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < BOTTOM_SLACK_PX;
+            let atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < BOTTOM_SLACK_PX;
+            const resized = this._msgsH && el.clientHeight !== this._msgsH;
+            this._msgsH = el.clientHeight;
+            if (resized && this._stickBottom && !atBottom) {
+                // the list got shorter (keyboard) — that is not the cashier scrolling up: stay at the newest message
+                el.scrollTop = el.scrollHeight;
+                atBottom = true;
+            }
             this._stickBottom = atBottom;
             if (atBottom !== this.state.atBottom) {
                 this.state.atBottom = atBottom;
@@ -1208,7 +1474,10 @@ export class CzWaPanel extends Component {
     focusInput() {
         setTimeout(() => {
             try {
-                this.input.el?.focus();
+                const el = this.input.el;
+                if (el && document.activeElement !== el) {
+                    el.focus({ preventScroll: true }); // the panel follows the visible area itself
+                }
             } catch {
                 // ignore
             }
@@ -1384,7 +1653,11 @@ export class CzWaPanel extends Component {
         if (this._slash) {
             return; // «/…» is a search in the quick replies, never a message
         }
+        const typing = document.activeElement === this.input.el;
         await this.send(this.state.text, { quickReplyId: this._chipId || false, kind: this._chipId ? "chip" : "free" });
+        if (typing) {
+            this.focusInput(); // keep typing the next message; never pop a closed keyboard open
+        }
     }
 
     async send(text, { quickReplyId = false, kind = "free" } = {}) {
