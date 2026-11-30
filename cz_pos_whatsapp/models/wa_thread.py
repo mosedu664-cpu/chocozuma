@@ -58,7 +58,12 @@ class CzPosWaThread(models.Model):
     last_out_label = fields.Char()
     last_activity_at = fields.Datetime(index=True)
     last_msg_id = fields.Integer(help="Last mail.message folded into this row (idempotency)")
-    unanswered = fields.Boolean(index=True, help="The last real message is the guest's and not a closer")
+    unanswered = fields.Boolean(
+        index=True,
+        help="The last real message is the guest's and not a closer. It ALARMS (list «Bekleyen», badge, timer) "
+             "only while that message is inside the 24 h window: see _cz_waiting_domain / wa_text.wait_status.")
+    last_out_question = fields.Boolean(
+        help="Our last message asked the guest something: a lone «evet» / «hayır» after it is an answer, not a closer")
     wait_since = fields.Datetime(help="First unanswered guest message (timers count from here)")
     hold_until = fields.Datetime(help="Beklet: timer colour stays neutral until then")
     hold_used = fields.Boolean(help="Beklet already used in this waiting round")
@@ -122,6 +127,41 @@ class CzPosWaThread(models.Model):
     def _cz_message_text(message):
         return (html2plaintext(message.body or "") or "").strip()
 
+    # ------------------------------------------------------------------ waiting / stale
+    @api.model
+    def _cz_window_start(self):
+        """Guest messages older than this are outside the 24 h window: «Eski · pencere kapandı», never an alarm."""
+        return fields.Datetime.now() - timedelta(hours=wa_text.WINDOW_HOURS)
+
+    @api.model
+    def _cz_waiting_domain(self):
+        """Really waiting for us NOW: unanswered, not ignored, and the guest wrote inside the 24 h window."""
+        return [("unanswered", "=", True), ("stage", "!=", "yoksay"), ("last_in_at", ">", self._cz_window_start())]
+
+    def _cz_wait_status(self):
+        """'waiting' | 'stale' | 'answered' (pure rule in wa_text.wait_status + the «Yok say» stage)."""
+        self.ensure_one()
+        if self.stage == "yoksay":
+            return "answered"
+        return wa_text.wait_status(
+            {"unanswered": self.unanswered, "last_in_at": self.last_in_at, "wait_since": self.wait_since},
+            fields.Datetime.now())
+
+    def _cz_last_out_states(self):
+        """{thread id: whatsapp state of our LAST message (sent / delivered / read / error)} — one query."""
+        ids = [t.last_msg_id for t in self if t.last_msg_id and t.last_msg_id != t.last_in_msg_id]
+        if not ids or "whatsapp.message" not in self.env:
+            return {}
+        try:
+            self.env.cr.execute(
+                "SELECT mail_message_id, state FROM whatsapp_message WHERE mail_message_id = ANY(%s) ORDER BY id",
+                (ids,))
+            by_msg = dict(self.env.cr.fetchall())
+        except Exception:  # noqa: BLE001 — ticks are a detail, never an error
+            _logger.exception("cz_pos_whatsapp: last message states failed")
+            return {}
+        return {t.id: by_msg.get(t.last_msg_id) or "" for t in self}
+
     # ------------------------------------------------------------------ live upkeep
     @api.model
     def _cz_get_or_create(self, channel):
@@ -156,7 +196,8 @@ class CzPosWaThread(models.Model):
             "tags": [t for t in (self.tags or "").split(",") if t], "preview": self.preview or "",
             "last_in_at": self.last_in_at or False, "last_in_msg_id": self.last_in_msg_id or 0,
             "last_out_at": self.last_out_at or False, "last_out_kind": self.last_out_kind or False,
-            "last_out_label": self.last_out_label or False, "last_activity_at": self.last_activity_at or False,
+            "last_out_label": self.last_out_label or False, "last_out_question": bool(self.last_out_question),
+            "last_activity_at": self.last_activity_at or False,
             "last_msg_id": self.last_msg_id or 0, "hold_until": self.hold_until or False,
             "hold_used": self.hold_used, "reply_delay_sec": self.reply_delay_sec or 0, "reopened": False,
         }
@@ -166,6 +207,7 @@ class CzPosWaThread(models.Model):
         vals = {k: st[k] for k in (
             "unanswered", "wait_since", "preview", "last_in_at", "last_in_msg_id", "last_out_at", "last_out_kind",
             "last_out_label", "last_activity_at", "last_msg_id", "hold_until", "hold_used", "reply_delay_sec")}
+        vals["last_out_question"] = bool(st.get("last_out_question"))
         vals["tags"] = ",".join(st.get("tags") or [])
         vals["intent"] = wa_text.primary_tag(st.get("tags")) or False
         return vals
@@ -201,7 +243,7 @@ class CzPosWaThread(models.Model):
             "text": self._cz_message_text(message), "kind": kind, "label": label,
             "media_kind": kind_media, "media_label": MEDIA_LABELS.get(kind_media, "") if kind_media else "",
         }
-        was_waiting = thread.unanswered
+        was_waiting = thread._cz_wait_status() == "waiting"
         st = wa_text.fold_thread_state(thread._cz_state(), msg)
         vals = self._cz_state_vals(st)
         if direction == "in":
@@ -212,7 +254,8 @@ class CzPosWaThread(models.Model):
         thread.write(vals)
         live = msg["date"] >= fields.Datetime.now() - timedelta(minutes=LIVE_MINUTES)
         if live:
-            thread._cz_notify(new_wait=bool(st["unanswered"] and not was_waiting), direction=direction)
+            now_waiting = wa_text.wait_status(st, fields.Datetime.now()) == "waiting"
+            thread._cz_notify(new_wait=bool(now_waiting and not was_waiting), direction=direction)
         return thread
 
     # ------------------------------------------------------------------ bus
@@ -230,8 +273,10 @@ class CzPosWaThread(models.Model):
         if not partners:
             return
         Bus = self.env["bus.bus"].sudo()
+        states = self._cz_last_out_states()
         for thread in self:
-            payload = {"thread": thread._cz_thread_dict(), "new_wait": bool(new_wait), "dir": direction or ""}
+            payload = {"thread": thread._cz_thread_dict(out_state=states.get(thread.id)),
+                       "new_wait": bool(new_wait), "dir": direction or ""}
             for partner in partners:
                 try:
                     if hasattr(Bus, "_sendone"):
@@ -246,9 +291,14 @@ class CzPosWaThread(models.Model):
     def _dt(value):
         return fields.Datetime.to_string(value) if value else False
 
-    def _cz_thread_dict(self, member=None):
+    def _cz_thread_dict(self, member=None, out_state=None):
         self.ensure_one()
         channel = self.channel_id
+        status = self._cz_wait_status()
+        if out_state is None:
+            out_state = self._cz_last_out_states().get(self.id)
+        last_dir = "in" if (self.last_in_msg_id and self.last_in_msg_id == self.last_msg_id) else (
+            "out" if self.last_out_at else "")
         valid_until = channel.whatsapp_channel_valid_until if "whatsapp_channel_valid_until" in channel._fields else False
         return {
             "id": channel.id,
@@ -257,7 +307,10 @@ class CzPosWaThread(models.Model):
             "name": self.guest_name or "",
             "phone": self.phone or "",
             "partner_id": self.partner_id.id or False,
-            "unanswered": bool(self.unanswered and self.stage != "yoksay"),
+            # "unanswered" = really waiting for us now (recent, not a closer); "stale" = an old unanswered
+            # message whose 24 h window has closed: shown calmly under «Eski», never counted, never red.
+            "unanswered": status == "waiting",
+            "stale": status == "stale" and self.stage != "tamam",
             "wait_since": self._dt(self.wait_since),
             "hold_until": self._dt(self.hold_until),
             "hold_used": bool(self.hold_used),
@@ -266,6 +319,9 @@ class CzPosWaThread(models.Model):
             "last_out_at": self._dt(self.last_out_at),
             "last_out_kind": self.last_out_kind or "",
             "last_out_label": self.last_out_label or "",
+            "last_out_state": out_state or "",
+            "last_dir": last_dir,
+            "last_in_msg_id": self.last_in_msg_id or 0,
             "preview": self.preview or "",
             "tags": [t for t in (self.tags or "").split(",") if t],
             "intent": self.intent or "",
@@ -280,8 +336,10 @@ class CzPosWaThread(models.Model):
     # ------------------------------------------------------------------ backfill
     @api.model
     def _cz_rebuild(self, per_channel=30):
-        """Rebuild every row from the last messages of each WhatsApp conversation (install, manual button).
-        One SQL pass over mail_message; bot conversations are skipped."""
+        """Rebuild every row from the last messages of each WhatsApp conversation (install, upgrade to
+        18.0.1.1.0, manual button «Konuşmaları yeniden tara»). One SQL pass over mail_message; bot
+        conversations are skipped; a savepoint per conversation, so one bad row never stops the rest.
+        Safe to run at any time: stage, metrics and «seen» marks are kept."""
         from odoo.addons.cz_loyalty.models.tools import normalize_phone  # noqa: F401 (import check)
         Channel = self.env["discuss.channel"].sudo()
         if "wa_account_id" not in Channel._fields:
