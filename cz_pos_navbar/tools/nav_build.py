@@ -38,6 +38,8 @@ POS = os.path.join(ODOO, "point_of_sale/static/src/app")
 REST = os.path.join(ODOO, "pos_restaurant/static/src/overrides/components/navbar")
 HR = os.path.join(ODOO, "pos_hr/static/src/overrides/components")
 NAV = os.path.join(REPO, "cz_pos_navbar/static/src")
+# cz_pos_whatsapp may be taken from another checkout (its own branch): only its navbar button + stub styles are used
+WA = os.environ.get("CZ_WA_MODULE", os.path.join(REPO, "cz_pos_whatsapp"))
 
 # (file, wrap in a block?) - in bundle order. Blocks keep module-private names private.
 CORE_JS = [
@@ -68,7 +70,7 @@ BASE_XML = [
     os.path.join(REPO, "pos_direct_print/static/src/overrides/navbar.xml"),
 ]
 NAV_XML = [os.path.join(NAV, f) for f in ("nav_quick.xml", "nav_tools.xml", "navbar.xml")]
-WA_XML = [os.path.join(REPO, "cz_pos_whatsapp/static/src/stub/host.xml")]
+WA_XML = [os.path.join(WA, "static/src/stub/host.xml")]
 
 
 def js_string(text):
@@ -87,7 +89,7 @@ def build_css():
         read(POS, "navbar/cashier_name/cashier_name.scss"),
         read(REST, "navbar.scss"),
         read(REPO, "cz_cash_control/static/src/app/navbar/navbar.scss"),
-        read(REPO, "cz_pos_whatsapp/static/src/stub/stub.scss"),
+        read(WA, "static/src/stub/stub.scss"),
     ])
     css = sass.compile(string=pos_scss, include_paths=[boot])
     nav = sass.compile(string=read(NAV, "navbar.scss"))
@@ -164,6 +166,14 @@ class Input extends Component {
 """
 
 PAGE_JS = r"""
+// ui.isSmall exactly as web/static/src/core/ui/ui_service.js computes it (MEDIAS_BREAKPOINTS is read from the
+// core file when the page is built): size = index of the matching media query, small = size <= SIZES.SM (2).
+function coreIsSmall() {
+  const size = CORE_MEDIAS.findIndex(({ minWidth, maxWidth }) => window.matchMedia(
+    !maxWidth ? `(min-width: ${minWidth}px)` : !minWidth ? `(max-width: ${maxWidth}px)` : `(min-width: ${minWidth}px) and (max-width: ${maxWidth}px)`).matches);
+  return size <= 2;
+}
+window.coreIsSmall = coreIsSmall;
 // ------------------------------------------------------------------------------------------ fake POS
 const utcString = (minAgo) => new Date(Date.now() - minAgo * 60000).toISOString().slice(0, 19).replace("T", " ");
 const SAMPLE = [
@@ -194,7 +204,7 @@ function makeOrder(o) {
 }
 function makePos(opts) {
   seq = 22;
-  const orders = SAMPLE.slice(0, opts.orders || 0).map(makeOrder);
+  const orders = (opts.sample || SAMPLE.slice(0, opts.orders || 0)).map(makeOrder);
   const tableOrder = makeOrder({ table: { id: 7, table_number: 7 }, total: 300, min: 40 });
   orders.push(tableOrder);
   const pos = {
@@ -283,7 +293,7 @@ async function mountBar(opts) {
   const pos = reactive(makePos(opts));
   window.__pos = pos;
   window.__services = {
-    ui: reactive({ isSmall: Boolean(opts.small) }),
+    ui: reactive({ isSmall: opts.small === "auto" ? coreIsSmall() : Boolean(opts.small) }),
     debug: { toggleWidget() {} }, dialog: { add() {}, closeAll() { pos.calls.push(["dialog.closeAll"]); } },
     notification: { add() {} }, hardware_proxy: { printer: false },
   };
@@ -324,17 +334,22 @@ window.unmountBar = () => { if (window.__app) { window.__app.destroy(); window._
 """
 
 
-def build(with_nav=True, out=OUT):
+def build(with_nav=True, out=OUT, as_parts=False):
     css, nav_css = build_css()
     core = "\n".join("// ---- %s\n%s" % (os.path.relpath(p, "/"), strip_module(read(p))) for p in CORE_JS)
     # cz_pos_whatsapp: only its navbar button template is exercised; its host component is a stub
     wa = "Navbar.components = { ...Navbar.components, CzWaHost: CzWaHostStub };"
     nav = "\n".join("// ---- cz_pos_navbar/%s\n%s" % (f, strip_module(read(NAV, f))) for f in NAV_JS)
-    lists = "const BASE_XML = [%s];\nconst NAV_XML = [%s];\nconst WA_XML = [%s];\n" % (
+    medias = re.search(r"export const MEDIAS_BREAKPOINTS = (\[[\s\S]*?\]);", read(ODOO, "web/static/src/core/ui/ui_service.js")).group(1)
+    lists = "const CORE_MEDIAS = %s;\n" % medias + "const BASE_XML = [%s];\nconst NAV_XML = [%s];\nconst WA_XML = [%s];\n" % (
         ",".join(js_string(read(p)) for p in BASE_XML),
         ",".join(js_string(read(p)) for p in NAV_XML) if with_nav else "",
         ",".join(js_string(re.sub(r'<t t-name="cz_pos_whatsapp.Host">[\s\S]*?</t>\s*</templates>', "</templates>", read(p))) for p in WA_XML),
     )
+    if as_parts:
+        return {"css": css, "nav_css": nav_css if with_nav else "", "scripts": [
+            read(HERE, "vendor", "owl.iife.min.js"), "%s\n%s\n%s" % (STUBS, core, wa),
+            nav if with_nav else "/* cz_pos_navbar not installed */", "%s\n%s" % (lists, PAGE_JS)]}
     parts = [
         '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>cz_pos_navbar harness</title>',
         "<style>%s</style>" % css,

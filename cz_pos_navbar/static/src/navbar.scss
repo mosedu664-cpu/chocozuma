@@ -152,6 +152,7 @@ $cz-nv-radius: 12px;
     .cz-nv-nm {
         font-size: 15px;
         font-weight: 700;
+        text-align: left; // dir="auto" on the element (Arabic guest names) must not move the name to the right
     }
     .cz-nv-sub {
         font-size: 12px;
@@ -251,9 +252,6 @@ $cz-nv-radius: 12px;
         &:active {
             background: #f9e3b0;
         }
-    }
-    .cz-nv-mid-empty .cz-nv-plus {
-        margin-left: auto;
     }
 
     // ------------------------------------------------------------------ dropdowns (inside the bar, no portal)
@@ -489,18 +487,54 @@ $cz-nv-radius: 12px;
     }
 }
 
-// small tills (1024 px): the printer pill keeps icon + number
+// small tills (1024 – 1200 px): the printer pill is its icon (+ the number), its words stay in title / aria-label;
+// the product search gets slimmer so that the order on screen keeps its chip
 @media (max-width: 1200px) {
     .pos-topheader.cz-nav {
-        .cz-nv-pill .cz-nv-pill-n + .cz-nv-pill-lbl {
+        .cz-nv-pill .cz-nv-pill-lbl {
             display: none;
         }
-        .cz-nv-pill .cz-nv-pill-n {
+        .cz-nv-pill .fa {
             margin-right: 0;
+        }
+        .cz-nv-pill .cz-nv-pill-n {
+            margin: 0 0 0 5px;
+        }
+        .status-buttons > .p-0.d-flex {
+            flex-basis: 116px;
+            min-width: 84px;
         }
         .status-buttons > .btn,
         .cz-nv-btn {
             padding: 0 11px;
+        }
+    }
+}
+
+// tablets from 768 px (the first width Odoo does not call "small": web/core/ui/ui_service.js, SIZES.SM = up to
+// 767 px) to 1023 px: a waiter's 8" tablet in either orientation, an iPad in Split View, a zoomed till.
+// Every control stays, each one in its smallest form; the quick orders live under "+N".
+@media (max-width: 1023.98px) {
+    .pos-topheader.cz-nav {
+        .navbar-menu {
+            grid-auto-columns: minmax(52px, auto);
+            button {
+                min-width: 52px;
+                padding: 0 8px;
+            }
+        }
+        .cz-nv-mid {
+            min-width: 140px;
+            margin: 0 4px;
+            padding: 0 6px;
+        }
+        .status-buttons > .btn,
+        .cz-nv-btn,
+        .status-buttons .cz-nv-pill {
+            padding: 0 9px;
+        }
+        .status-buttons > .cz-wa-navbtn {
+            padding: 0 8px;
         }
     }
 }

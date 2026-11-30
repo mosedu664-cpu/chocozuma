@@ -28,7 +28,7 @@
                 </div>
             </div>
             <button t-if="pr.show" type="button" class="cz-nv-pill" t-att-class="{'cz-nv-busy': state.refreshing}"
-                    t-att-title="pr.title" t-on-click="onPrinter">
+                    t-att-title="pr.title" t-att-aria-label="pr.title" t-on-click="onPrinter">
                 <i class="fa fa-fw fa-print" aria-hidden="true"/>
                 <span t-if="pr.pending" class="cz-nv-pill-n" t-esc="pr.pending"/>
                 <span class="cz-nv-pill-lbl" t-esc="pr.pending ? 'bekliyor' : 'Yazıcı kapalı'"/>

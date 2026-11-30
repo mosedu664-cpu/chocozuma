@@ -211,43 +211,29 @@ export function czOrderTitle(order) {
 }
 
 /**
- * How much fits in `width` px of the middle zone. Returns { label, compactPlus, visible }.
- * Chips keep at least CHIP px each; the richest layout that shows the most chips wins.
+ * What fits in `width` px of the middle zone. Returns { label, compactPlus, visible }.
+ * Order on screen: HIZLI · "+ Hızlı" · chips (oldest first) · "+N".
+ * The label and the shape of the "+ Hızlı" button depend on the WIDTH ONLY, never on the number of orders,
+ * so the button stays exactly where it is when chips appear or disappear:
+ *   - full "+ Hızlı" while two chips and "+N" still fit next to it, a square "+" below that;
+ *   - the word HIZLI only when it costs no chip (four chips, "+N" and the full button fit with it).
+ * Chips keep at least CHIP px each.
  */
 export const CZ_NAV_SIZES = { CHIP: 150, GAP: 8, LABEL: 46, PLUS: 104, PLUS_SQ: 48, MORE: 70, PAD: 20, MAX_CHIPS: 4 };
 // PAD is the widest horizontal padding of .cz-nv-mid (navbar.scss); a narrower one only leaves spare room.
 
 export function czQuickLayout(width, count, sizes = CZ_NAV_SIZES) {
     const { CHIP, GAP, LABEL, PLUS, PLUS_SQ, MORE, PAD, MAX_CHIPS } = sizes;
-    // how many chips fit with this label / plus variant; -1 = not even the bare buttons
-    const fit = (label, compactPlus) => {
-        const free = width - PAD - (compactPlus ? PLUS_SQ : PLUS) - (label ? LABEL + GAP : 0);
-        let visible = Math.min(count, MAX_CHIPS);
-        for (; visible >= 0; visible--) {
-            const more = count > visible ? MORE + GAP : 0;
-            if (visible * (CHIP + GAP) + more <= free) {
-                break;
-            }
+    const need = (chips, plus, label) => PAD + (label ? LABEL + GAP : 0) + plus + chips * (CHIP + GAP) + MORE + GAP;
+    const compactPlus = width < need(2, PLUS, false);
+    const label = !compactPlus && width >= need(MAX_CHIPS, PLUS, true);
+    const free = width - PAD - (compactPlus ? PLUS_SQ : PLUS) - (label ? LABEL + GAP : 0);
+    let visible = Math.min(count, MAX_CHIPS);
+    for (; visible > 0; visible--) {
+        const more = count > visible ? MORE + GAP : 0;
+        if (visible * (CHIP + GAP) + more <= free) {
+            break;
         }
-        return { label, compactPlus, visible };
-    };
-    const pick = (options) => {
-        let best = options[0];
-        for (const option of options) {
-            if (option.visible > best.visible) {
-                best = option;
-            }
-        }
-        return best;
-    };
-    const compact = [fit(true, true), fit(false, true)];
-    let best = pick([fit(true, false), fit(false, false), ...compact]);
-    if (best.visible < count) {
-        // some orders live under "+N": the plus is a square, as in the approved mock-up
-        best = pick(compact);
     }
-    if (best.visible < 0) {
-        return { label: false, compactPlus: true, visible: 0 };
-    }
-    return best;
+    return { label, compactPlus, visible };
 }

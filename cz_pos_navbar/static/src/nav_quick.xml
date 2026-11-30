@@ -5,6 +5,10 @@
         <t t-set="v" t-value="view"/>
         <div class="cz-nv-mid" t-ref="root" t-att-class="{'cz-nv-mid-empty': !v.total}">
             <span t-if="v.label" class="cz-nv-lbl">HIZLI</span>
+            <button type="button" class="cz-nv-plus" t-att-class="{'cz-nv-plus-sq': v.compactPlus}"
+                    title="Yeni hızlı sipariş" aria-label="Yeni hızlı sipariş" t-on-click="onPlus">
+                <span class="cz-nv-plus-sign">+</span><span t-if="!v.compactPlus">Hızlı</span>
+            </button>
             <span t-if="!v.total" class="cz-nv-empty">Açık hızlı sipariş yok</span>
             <t t-foreach="v.chips" t-as="c" t-key="c.key">
                 <button type="button" class="cz-nv-chip"
@@ -12,7 +16,7 @@
                         t-att-title="c.tip" t-on-click="() => this.onChip(c.order)">
                     <span class="cz-nv-edge"/>
                     <span class="cz-nv-txt">
-                        <span class="cz-nv-nm" t-esc="c.title"/>
+                        <span class="cz-nv-nm" dir="auto" t-esc="c.title"/>
                         <span class="cz-nv-sub" t-esc="c.sub"/>
                     </span>
                     <span class="cz-nv-min" t-esc="c.age"/>
@@ -32,7 +36,7 @@
                                 t-on-click="() => this.onChip(c.order)">
                             <span class="cz-nv-edge"/>
                             <span class="cz-nv-txt">
-                                <span class="cz-nv-nm" t-esc="c.title"/>
+                                <span class="cz-nv-nm" dir="auto" t-esc="c.title"/>
                                 <span class="cz-nv-sub" t-esc="c.sub"/>
                             </span>
                             <span class="cz-nv-min" t-esc="c.age"/>
@@ -40,10 +44,6 @@
                     </t>
                 </div>
             </div>
-            <button type="button" class="cz-nv-plus" t-att-class="{'cz-nv-plus-sq': v.compactPlus}"
-                    title="Yeni hızlı sipariş" aria-label="Yeni hızlı sipariş" t-on-click="onPlus">
-                <span class="cz-nv-plus-sign">+</span><span t-if="!v.compactPlus">Hızlı</span>
-            </button>
         </div>
     </t>
 
