@@ -899,7 +899,16 @@ class WhatsAppAccount(models.Model):
                 messages = [m for m in (thread.get("messages") or []) if m.get("id")]
                 if not customer or not messages:
                     continue
-                channel = self._find_active_channel(customer, create_if_not_found=True)
+                # One savepoint per conversation (Choco Zuma, 30 Nov 2026): a contact whose number
+                # Odoo cannot format (e.g. 15558151701) made the channel creation fail outside any
+                # savepoint, which aborted the transaction and lost the whole chunk, every hour.
+                try:
+                    with self.env.cr.savepoint():
+                        channel = self._find_active_channel(customer, create_if_not_found=True)
+                except Exception:  # noqa: BLE001 - skip this contact, keep the others
+                    _logger.warning("Coexistence history on account %s: conversation with %s skipped "
+                                    "(no channel could be created).", self.id, customer)
+                    continue
                 if not channel:
                     continue
                 last_before = self._wacoex_channel_last_message_id(channel)
@@ -912,7 +921,11 @@ class WhatsAppAccount(models.Model):
                     except Exception:  # noqa: BLE001 - one bad message must not lose the rest
                         _logger.exception("Coexistence history: message %s could not be imported",
                                           raw.get("id"))
-                self._wacoex_history_mark_read(channel, last_before)
+                try:
+                    with self.env.cr.savepoint():
+                        self._wacoex_history_mark_read(channel, last_before)
+                except Exception:  # noqa: BLE001
+                    _logger.exception("Coexistence history: could not mark channel %s as read", channel.id)
         # The media of the history comes back on this same field as
         # ``messages`` (inbound, per Meta's docs) or, for what the business sent,
         # as ``message_echoes`` with ``to`` = the customer (seen in production).
