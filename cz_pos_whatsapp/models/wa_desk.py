@@ -230,8 +230,8 @@ class CzPosWaDesk(models.AbstractModel):
 
     @api.model
     def quick_replies(self, config_id):
-        self._cz_guard(config_id)
-        return self.env["cz.pos.wa.quick.reply"].sudo().search([])._cz_dict()
+        config = self._cz_guard(config_id)[0]
+        return self.env["cz.pos.wa.quick.reply"]._cz_for_config(config)._cz_dict()
 
     # ------------------------------------------------------------------ send
     @api.model

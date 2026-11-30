@@ -15,7 +15,7 @@
                         t-on-click="() => pos.czWaToggle()">
                     <span class="cz-wa-star">✦</span>
                     <span t-if="!ui.isSmall" class="cz-nav-label ms-1">Kakao Hattı</span>
-                    <span t-if="pos.czWaBadge() and !pos.czWaCompact()" class="cz-wa-badge" t-esc="pos.czWaBadge()"/>
+                    <span t-if="pos.czWaBadge() and !pos.czWaCompact()" class="cz-wa-badge" t-esc="pos.czWaBadge() > 99 ? '99+' : pos.czWaBadge()"/>
                 </button>
                 <CzWaHost/>
             </t>
@@ -29,7 +29,7 @@
                 <button t-if="ui.isSmall and !compact and !hidden and !wa.open" class="cz-wa-fab"
                         t-att-class="{'cz-wa-fab-amber': pos.czWaLevel() === 'amber', 'cz-wa-fab-red': pos.czWaLevel() === 'red'}"
                         aria-label="Kakao Hattı ✦" t-on-click="onFab">
-                    ✦<span t-if="badge" class="cz-wa-badge" t-esc="badge"/>
+                    ✦<span t-if="badge" class="cz-wa-badge" t-esc="badge > 99 ? '99+' : badge"/>
                 </button>
                 <div t-if="wa.open and !wa.panelReady" class="cz-wa-loading">Kakao Hattı ✦ yükleniyor…</div>
                 <t t-if="showPanel">

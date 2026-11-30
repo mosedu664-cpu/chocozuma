@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Choco Zuma — Kakao Hattı ✦ (WhatsApp in the POS)",
-    "version": "18.0.1.1.2",
+    "version": "18.0.1.1.3",
     "summary": "The branch WhatsApp inside the POS: waiting list with honest timers, replies, Sepete Dök (message → new order)",
     "description": """
 Kakao Hattı ✦
