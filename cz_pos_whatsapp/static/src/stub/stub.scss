@@ -1,0 +1,143 @@
+// Kakao Hattı ✦ — always-loaded styles (button, badge, edge strip). The panel styles load with the panel.
+:root {
+    --cz-wa-cream: #FFFAEE;
+    --cz-wa-brown: #45312B;
+    --cz-wa-green: #318D85;
+    --cz-wa-mustard: #C78A1A;
+    --cz-wa-crimson: #C11A36;
+}
+
+.cz-wa-navbtn {
+    position: relative;
+    color: var(--cz-wa-brown) !important;
+    .cz-wa-star {
+        color: var(--cz-wa-mustard);
+        font-size: 1.15em;
+    }
+    &.cz-wa-navbtn-open {
+        background: var(--cz-wa-cream) !important;
+    }
+    &.cz-wa-navbtn-amber {
+        box-shadow: inset 0 -3px 0 var(--cz-wa-mustard);
+        .cz-wa-badge {
+            background: var(--cz-wa-mustard);
+            color: #2E1F0B;
+        }
+    }
+    &.cz-wa-navbtn-red {
+        box-shadow: inset 0 -3px 0 var(--cz-wa-crimson);
+        .cz-wa-badge {
+            background: var(--cz-wa-crimson);
+        }
+    }
+}
+
+.cz-wa-badge {
+    display: inline-block;
+    min-width: 1.4em;
+    padding: 0 0.35em;
+    margin-left: 0.35em;
+    border-radius: 999px;
+    background: var(--cz-wa-green);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.8em;
+    line-height: 1.4em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.cz-wa-host-anchor {
+    display: contents;
+}
+
+.cz-wa-edge {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 10px; // hit area; the visible line is the inner 3 px
+    z-index: 1040;
+    cursor: pointer;
+    background: transparent;
+    &::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        width: 3px;
+    }
+    &.cz-wa-edge-amber::after {
+        background: var(--cz-wa-mustard);
+        box-shadow: 0 0 8px var(--cz-wa-mustard);
+    }
+    &.cz-wa-edge-red::after {
+        background: var(--cz-wa-crimson);
+        box-shadow: 0 0 8px var(--cz-wa-crimson);
+        animation: cz-wa-pulse 2s ease-in-out infinite;
+    }
+    &.cz-wa-edge-compact {
+        width: 6px;
+        &::after {
+            width: 6px;
+        }
+        &.cz-wa-edge-calm::after {
+            background: var(--cz-wa-green);
+        }
+    }
+}
+
+.cz-wa-fab {
+    position: fixed;
+    right: 12px;
+    bottom: 84px;
+    z-index: 1040;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: var(--cz-wa-brown);
+    color: var(--cz-wa-cream);
+    font-size: 24px;
+    box-shadow: 0 4px 14px rgba(69, 49, 43, 0.35);
+    .cz-wa-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        margin: 0;
+    }
+    &.cz-wa-fab-amber {
+        box-shadow: 0 0 0 3px var(--cz-wa-mustard), 0 4px 14px rgba(69, 49, 43, 0.35);
+    }
+    &.cz-wa-fab-red {
+        box-shadow: 0 0 0 3px var(--cz-wa-crimson), 0 4px 14px rgba(69, 49, 43, 0.35);
+        animation: cz-wa-pulse 2s ease-in-out infinite;
+    }
+}
+
+.cz-wa-loading {
+    position: fixed;
+    right: 16px;
+    top: 72px;
+    z-index: 1045;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: var(--cz-wa-cream);
+    color: var(--cz-wa-brown);
+    font-weight: 600;
+    border: 1px solid rgba(69, 49, 43, 0.12);
+    box-shadow: 0 8px 24px rgba(69, 49, 43, 0.2);
+}
+
+@keyframes cz-wa-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cz-wa-edge.cz-wa-edge-red::after,
+    .cz-wa-fab.cz-wa-fab-red {
+        animation: none;
+    }
+}

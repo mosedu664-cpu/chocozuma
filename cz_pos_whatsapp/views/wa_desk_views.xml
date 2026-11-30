@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Quick replies -->
+    <record id="cz_pos_wa_quick_reply_view_list" model="ir.ui.view">
+        <field name="name">cz.pos.wa.quick.reply.list</field>
+        <field name="model">cz.pos.wa.quick.reply</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="body"/>
+                <field name="tags"/>
+                <field name="kind"/>
+                <field name="code" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="cz_pos_wa_quick_reply_view_form" model="ir.ui.view">
+        <field name="name">cz.pos.wa.quick.reply.form</field>
+        <field name="model">cz.pos.wa.quick.reply</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="body" widget="text"/>
+                        <field name="tags"/>
+                        <field name="kind"/>
+                        <field name="code"/>
+                        <field name="sequence"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_cz_pos_wa_quick_reply" model="ir.actions.act_window">
+        <field name="name">Hızlı cevaplar</field>
+        <field name="res_model">cz.pos.wa.quick.reply</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <!-- Dictionary (aliases) -->
+    <record id="cz_pos_wa_alias_view_list" model="ir.ui.view">
+        <field name="name">cz.pos.wa.alias.list</field>
+        <field name="model">cz.pos.wa.alias</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="key" readonly="1" optional="show"/>
+                <field name="product_id" options="{'no_create': True}"/>
+                <field name="config_id" options="{'no_create': True}"/>
+                <field name="hits"/>
+                <field name="seeded"/>
+                <field name="confirmed"/>
+            </list>
+        </field>
+    </record>
+    <record id="cz_pos_wa_alias_view_search" model="ir.ui.view">
+        <field name="name">cz.pos.wa.alias.search</field>
+        <field name="model">cz.pos.wa.alias</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="config_id"/>
+                <filter name="unconfirmed" string="Henüz onaysız" domain="[('confirmed', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_cz_pos_wa_alias" model="ir.actions.act_window">
+        <field name="name">Sözlük</field>
+        <field name="res_model">cz.pos.wa.alias</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Misafirlerin yazdığı kelimeler → ürün</p>
+            <p>Kasiyer «Sepete Dök» taslağında bir ürünü düzelttiğinde buraya yazılır. Aynı seçim iki kez yapılınca
+               eşleşme yeşil olur. Elle ekleyip «Seeded» işaretlerseniz ilk günden yeşildir.</p>
+        </field>
+    </record>
+
+    <!-- Conversations (read-only overview, metrics) -->
+    <record id="cz_pos_wa_thread_view_list" model="ir.ui.view">
+        <field name="name">cz.pos.wa.thread.list</field>
+        <field name="model">cz.pos.wa.thread</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="unanswered">
+                <field name="last_activity_at"/>
+                <field name="guest_name"/>
+                <field name="phone"/>
+                <field name="account_id"/>
+                <field name="unanswered"/>
+                <field name="wait_since"/>
+                <field name="intent"/>
+                <field name="preview"/>
+                <field name="stage"/>
+                <field name="last_out_label" optional="show"/>
+                <field name="reply_delay_sec" optional="show"/>
+                <field name="order_delay_sec" optional="show"/>
+                <field name="order_ref" optional="hide"/>
+                <field name="handled_by" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="cz_pos_wa_thread_view_search" model="ir.ui.view">
+        <field name="name">cz.pos.wa.thread.search</field>
+        <field name="model">cz.pos.wa.thread</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="guest_name"/>
+                <field name="phone"/>
+                <field name="preview"/>
+                <filter name="waiting" string="Bekleyen" domain="[('unanswered', '=', True)]"/>
+                <filter name="ordered" string="Siparişe dönen" domain="[('order_created_at', '!=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="by_account" string="Hesap" context="{'group_by': 'account_id'}"/>
+                    <filter name="by_intent" string="Etiket" context="{'group_by': 'intent'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_cz_pos_wa_thread" model="ir.actions.act_window">
+        <field name="name">Konuşmalar</field>
+        <field name="res_model">cz.pos.wa.thread</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="action_cz_pos_wa_sent" model="ir.actions.act_window">
+        <field name="name">Kasadan gönderilenler</field>
+        <field name="res_model">cz.pos.wa.sent</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="cz_pos_wa_sent_view_list" model="ir.ui.view">
+        <field name="name">cz.pos.wa.sent.list</field>
+        <field name="model">cz.pos.wa.sent</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="not ok">
+                <field name="create_date"/>
+                <field name="channel_id"/>
+                <field name="config_id"/>
+                <field name="user_id"/>
+                <field name="employee_label"/>
+                <field name="kind"/>
+                <field name="quick_reply_id"/>
+                <field name="ok"/>
+                <field name="error"/>
+            </list>
+        </field>
+    </record>
+
+    <menuitem id="menu_cz_pos_wa_root" name="Kakao Hattı ✦" parent="point_of_sale.menu_point_root"
+              sequence="91" groups="point_of_sale.group_pos_manager"/>
+    <menuitem id="menu_cz_pos_wa_thread" name="Konuşmalar" parent="menu_cz_pos_wa_root"
+              action="action_cz_pos_wa_thread" sequence="10"/>
+    <menuitem id="menu_cz_pos_wa_quick_reply" name="Hızlı cevaplar" parent="menu_cz_pos_wa_root"
+              action="action_cz_pos_wa_quick_reply" sequence="20"/>
+    <menuitem id="menu_cz_pos_wa_alias" name="Sözlük" parent="menu_cz_pos_wa_root"
+              action="action_cz_pos_wa_alias" sequence="30"/>
+    <menuitem id="menu_cz_pos_wa_sent" name="Kasadan gönderilenler" parent="menu_cz_pos_wa_root"
+              action="action_cz_pos_wa_sent" sequence="40"/>
+</odoo>
