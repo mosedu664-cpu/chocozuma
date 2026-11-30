@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Guest-facing quick replies (DESIGN §4.2). noupdate: edits made by Mo or the manager are kept on upgrade. -->
+    <record id="qr_selam" model="cz.pos.wa.quick.reply">
+        <field name="name">Selam</field><field name="code">selam</field><field name="sequence">10</field>
+        <field name="body">Merhaba, Choco Zuma Kayaşehir'e hoş geldiniz ✦ Size nasıl yardımcı olabiliriz?</field>
+    </record>
+    <record id="qr_menu" model="cz.pos.wa.quick.reply">
+        <field name="name">Menü</field><field name="code">menu</field><field name="sequence">20</field><field name="tags">soru</field>
+        <field name="body">Güncel menümüz ve fiyatlarımız burada: {menü_linki} ✦ Beğendiğiniz ürünleri buraya yazmanız yeterli, siparişinizi hemen hazırlayalım.</field>
+    </record>
+    <record id="qr_odeme" model="cz.pos.wa.quick.reply">
+        <field name="name">Ödeme</field><field name="code">odeme</field><field name="sequence">30</field><field name="tags">odeme</field>
+        <field name="body">Kapıda nakit ya da kredi kartıyla ödeyebilirsiniz; dilerseniz havale/EFT de yapabilirsiniz. Size hangisi uygunsa not alalım ✦</field>
+    </record>
+    <record id="qr_adres" model="cz.pos.wa.quick.reply">
+        <field name="name">Adres iste</field><field name="code">adres</field><field name="sequence">40</field><field name="tags">siparis,adres</field>
+        <field name="body">Siparişinizi nereye gönderelim? Mahalle, sokak, bina/blok ve daire numarasını, varsa kısa bir tarifle yazarsanız kuryemiz sizi kolayca bulur ✦</field>
+    </record>
+    <record id="qr_hazirlaniyor" model="cz.pos.wa.quick.reply">
+        <field name="name">Hazırlanıyor</field><field name="code">hazirlaniyor</field><field name="sequence">50</field><field name="tags">siparis,durum</field>
+        <field name="body">Siparişiniz hazırlanıyor ✦ Taze taze, özenle.</field>
+    </record>
+    <record id="qr_sure" model="cz.pos.wa.quick.reply">
+        <field name="name">Süre</field><field name="code">sure</field><field name="sequence">60</field><field name="tags">siparis,durum</field>
+        <field name="body">Siparişiniz yaklaşık {süre} dakika içinde yanınızda olacak ✦</field>
+    </record>
+    <record id="qr_durum" model="cz.pos.wa.quick.reply">
+        <field name="name">Durum bildir</field><field name="code">durum</field><field name="sequence">70</field><field name="tags">durum,sikayet</field>
+        <field name="body">Hemen kontrol ettim: siparişiniz {durum}. Yaklaşık {kalan} dakika içinde yanınızda ✦</field>
+    </record>
+    <record id="qr_gecikme" model="cz.pos.wa.quick.reply">
+        <field name="name">Gecikme özrü</field><field name="code">gecikme</field><field name="sequence">80</field><field name="tags">sikayet</field>
+        <field name="body">Beklettiğimiz için çok özür dileriz. Siparişiniz {durum}; en geç {kalan} dakika içinde yanınızda olacak ✦</field>
+    </record>
+    <record id="qr_rezervasyon" model="cz.pos.wa.quick.reply">
+        <field name="name">Rezervasyon</field><field name="code">rezervasyon</field><field name="sequence">90</field><field name="tags">rezervasyon</field>
+        <field name="body">Memnuniyetle ✦ Kaç kişi, hangi gün ve saat için düşünüyorsunuz?</field>
+    </record>
+    <record id="qr_tesekkur" model="cz.pos.wa.quick.reply">
+        <field name="name">Teşekkür</field><field name="code">tesekkur</field><field name="sequence">100</field>
+        <field name="body">Bizi tercih ettiğiniz için teşekkür ederiz ✦ Afiyet olsun.</field>
+    </record>
+
+    <!-- Used by panel buttons (not shown as chips) -->
+    <record id="qr_beklet" model="cz.pos.wa.quick.reply">
+        <field name="name">Beklet</field><field name="code">beklet</field><field name="kind">system</field><field name="sequence">200</field>
+        <field name="body">Mesajınızı aldık ✦ Birkaç dakika içinde dönüyoruz.</field>
+    </record>
+    <record id="qr_alindi" model="cz.pos.wa.quick.reply">
+        <field name="name">Alındı</field><field name="code">alindi</field><field name="kind">system</field><field name="sequence">210</field>
+        <field name="body">✦ Siparişiniz mutfağımıza ulaştı ve hazırlanmaya başladı. Tahmini süre: {süre} dakika.</field>
+    </record>
+    <record id="qr_ozet" model="cz.pos.wa.quick.reply">
+        <field name="name">Sipariş özeti</field><field name="code">ozet</field><field name="kind">system</field><field name="sequence">220</field>
+        <field name="body">Siparişinizi aldık ✦
+{ürünler}
+Toplam: {toplam} ₺
+Ödeme: {ödeme}
+{teslim}
+Bir değişiklik olursa bu mesaja yazmanız yeterli.</field>
+    </record>
+    <record id="qr_kakao" model="cz.pos.wa.quick.reply">
+        <field name="name">Programı anlat</field><field name="code">kakao</field><field name="kind">system</field><field name="sequence">230</field>
+        <field name="body">Choco Zuma'da her ziyaretinizle Kakao Hazinesi'nde kakao tanesi biriktirirsiniz ✦ 4 tanede Şefin İkramı (Mini Zuma Roll), 8 tanede Hazine Tabağı (Chocolate Volcano) bizden hediye.</field>
+    </record>
+    <record id="qr_hediye" model="cz.pos.wa.quick.reply">
+        <field name="name">Hediye hatırlat</field><field name="code">hediye</field><field name="kind">system</field><field name="sequence">240</field>
+        <field name="body">{ad}, Kakao Hazinesi'nde sizi bekleyen bir hediyeniz var: {hediye} ✦ Dilerseniz bu siparişe ekleyelim.</field>
+    </record>
+</odoo>

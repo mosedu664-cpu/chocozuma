@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cz_pos_wa_thread_desk,cz.pos.wa.thread desk,model_cz_pos_wa_thread,group_wa_desk,1,0,0,0
+access_cz_pos_wa_thread_mgr,cz.pos.wa.thread manager,model_cz_pos_wa_thread,point_of_sale.group_pos_manager,1,1,0,0
+access_cz_pos_wa_thread_admin,cz.pos.wa.thread admin,model_cz_pos_wa_thread,base.group_system,1,1,1,1
+access_cz_pos_wa_quick_reply_desk,cz.pos.wa.quick.reply desk,model_cz_pos_wa_quick_reply,group_wa_desk,1,0,0,0
+access_cz_pos_wa_quick_reply_mgr,cz.pos.wa.quick.reply manager,model_cz_pos_wa_quick_reply,point_of_sale.group_pos_manager,1,1,1,1
+access_cz_pos_wa_alias_desk,cz.pos.wa.alias desk,model_cz_pos_wa_alias,group_wa_desk,1,0,0,0
+access_cz_pos_wa_alias_mgr,cz.pos.wa.alias manager,model_cz_pos_wa_alias,point_of_sale.group_pos_manager,1,1,1,1
+access_cz_pos_wa_sent_mgr,cz.pos.wa.sent manager,model_cz_pos_wa_sent,point_of_sale.group_pos_manager,1,0,0,0
+access_cz_pos_wa_sent_admin,cz.pos.wa.sent admin,model_cz_pos_wa_sent,base.group_system,1,1,1,1
