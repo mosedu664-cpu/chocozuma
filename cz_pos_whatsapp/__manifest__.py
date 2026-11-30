@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Choco Zuma — Kakao Hattı ✦ (WhatsApp in the POS)",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.3",
     "summary": "The branch WhatsApp inside the POS: waiting list with honest timers, replies, Sepete Dök (message → new order)",
     "description": """
 Kakao Hattı ✦
@@ -10,8 +10,10 @@ Phase 1 (Day 1 + Day 2) of the cashier WhatsApp desk:
 
 * Only users in the group «Kakao Hattı kullanıcısı» on a POS with a Kakao Hattı WhatsApp account see the
   button; everyone else loads nothing extra (no RPC, no bus subscription, no panel bundle).
-* Conversation list: waiting vs answered decided by author (guest / staff / phone echo / bot), closers never
-  start a timer, amber at 5 min, crimson at 10 min, 24 h window ring, Turkish keyword tags, urgency sort.
+* Conversation list laid out like a phone messenger (waiting guests pinned on top, unread badges, ticks,
+  filters Tümü · Bekleyen · Okunmamış · Sipariş): waiting vs answered decided by author (guest / staff / phone
+  echo / bot); a guest waits only if the last message is theirs, is not a closer and is inside the 24 h
+  window; waiting minutes green → mustard at 5 min → crimson at 10 min.
 * Conversation view with photos and voice notes, «Telefondan» echo labels, delivery ticks, quick replies,
   Beklet, collision guard with the shop phone, send mode Off / Test / Live enforced on the server.
 * Sepete Dök: Turkish order parser + fuzzy matcher + learning dictionary → draft cart → a NEW POS order

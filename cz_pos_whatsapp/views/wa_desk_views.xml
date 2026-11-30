@@ -11,6 +11,7 @@
                 <field name="body"/>
                 <field name="tags"/>
                 <field name="kind"/>
+                <field name="config_ids" widget="many2many_tags" options="{'no_create': True}" optional="show"/>
                 <field name="code" optional="hide"/>
                 <field name="active" widget="boolean_toggle"/>
             </list>
@@ -28,6 +29,8 @@
                         <field name="tags"/>
                         <field name="kind"/>
                         <field name="code"/>
+                        <field name="config_ids" widget="many2many_tags" options="{'no_create': True}"
+                               placeholder="Boş = tüm şubeler"/>
                         <field name="sequence"/>
                         <field name="active"/>
                     </group>

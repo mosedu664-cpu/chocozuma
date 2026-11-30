@@ -24,6 +24,7 @@ TZ = pytz.timezone("Europe/Istanbul")
 GROUP_XMLID = "cz_pos_whatsapp.group_wa_desk"
 COLLISION_SECONDS = 60
 HOLD_MINUTES = 5
+ACTIVE_HOURS = 48  # the list shows what is waiting now + what moved in the last two days
 MAX_TEXT = 4096
 _PRODUCT_CACHE = {}  # (db, config_id) -> (timestamp, [{"id", "names", "name", "price"}])
 PRODUCT_CACHE_TTL = 300
@@ -116,20 +117,39 @@ class CzPosWaDesk(models.AbstractModel):
                 terms.append(("phone", "ilike", digits[-10:]))
             domain += ["|"] * (len(terms) - 1) + terms
         elif flt == "waiting":
-            domain += [("unanswered", "=", True), ("stage", "!=", "yoksay")]
-        elif flt != "all":
-            since = fields.Datetime.now() - timedelta(hours=12)
-            domain += ["|", "&", ("unanswered", "=", True), ("stage", "!=", "yoksay"), ("last_activity_at", ">=", since)]
+            domain += Thread._cz_waiting_domain()
         limit = max(1, min(int(limit or 30), 100))
         offset = max(0, int(offset or 0))
-        threads = Thread.search(domain, offset=offset, limit=limit + 1, order="last_activity_at desc, id desc")
-        has_more = len(threads) > limit
-        threads = threads[:limit]
+        order = "last_activity_at desc, id desc"
+        if not search and flt not in ("waiting", "all"):
+            # «active»: every guest who is really waiting now comes first (never cut off by the limit), then
+            # what moved in the last 48 h (answered today, old unanswered = «Eski»).
+            waiting_rows = Thread.search(base + Thread._cz_waiting_domain(), limit=limit, order=order) if not offset else Thread
+            since = fields.Datetime.now() - timedelta(hours=ACTIVE_HOURS)
+            rest_domain = base + [("last_activity_at", ">=", since)]
+            if not offset:
+                rest_domain.append(("id", "not in", waiting_rows.ids))
+            else:
+                rest_domain += ["!", "&", "&"] + Thread._cz_waiting_domain()
+            room = max(1, limit - len(waiting_rows))
+            rest = Thread.search(rest_domain, offset=offset, limit=room + 1, order=order)
+            has_more = len(rest) > room
+            threads = waiting_rows + rest[:room]
+        else:
+            threads = Thread.search(domain, offset=offset, limit=limit + 1, order=order)
+            has_more = len(threads) > limit
+            threads = threads[:limit]
         members = self._cz_members(threads.mapped("phone"))
-        waiting = Thread.search_count(base + [("unanswered", "=", True), ("stage", "!=", "yoksay")])
+        states = threads._cz_last_out_states()
+        previews = threads._cz_out_previews()
+        unread = threads._cz_unread_counts()
+        # the badge counts only guests who are really waiting now (see wa_text.wait_status)
+        waiting = Thread.search_count(base + Thread._cz_waiting_domain())
         today = Thread.search_count(base + [("last_in_at", ">=", self._today_start_utc())])
         return {
-            "threads": [t._cz_thread_dict(member=members.get(t.phone)) for t in threads],
+            "threads": [t._cz_thread_dict(member=members.get(t.phone), out_state=states.get(t.id, ""),
+                                          out_preview=previews.get(t.id, ""), unread=unread.get(t.id, 0))
+                        for t in threads],
             "has_more": has_more,
             "counts": {"waiting": waiting, "today": today},
             "server_now": self._now_str(),
@@ -210,8 +230,8 @@ class CzPosWaDesk(models.AbstractModel):
 
     @api.model
     def quick_replies(self, config_id):
-        self._cz_guard(config_id)
-        return self.env["cz.pos.wa.quick.reply"].sudo().search([])._cz_dict()
+        config = self._cz_guard(config_id)[0]
+        return self.env["cz.pos.wa.quick.reply"]._cz_for_config(config)._cz_dict()
 
     # ------------------------------------------------------------------ send
     @api.model

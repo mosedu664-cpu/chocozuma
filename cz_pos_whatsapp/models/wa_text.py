@@ -6,15 +6,16 @@ tested without a database:
 
 * normalisation (Turkish-locale lowercase, accent folding);
 * conversation tags (Sipariş, Adres, Ödeme, Durum, Şikayet, Soru, Rezervasyon);
-* closers ("teşekkürler", "tamam", a lone emoji) that never start a timer;
+* closers ("teşekkürler", "tamam", "geliyorum", a lone emoji) that never start a timer;
 * the order parser behind "Sepete Dök" (segments, quantities, pack sizes,
   modifiers, address and payment lines) and the fuzzy product matcher;
-* the thread state machine ("waiting for us" or answered), shared by the live
-  hook and the install backfill.
+* the thread state machine ("waiting for us", stale or answered) and the honest
+  waiting timer, shared by the live hook and the backfill.
 """
 import difflib
 import re
 import unicodedata
+from datetime import datetime, timedelta
 
 # --------------------------------------------------------------------------- normalisation
 _TR_UPPER = {"I": "ı", "İ": "i"}
@@ -105,39 +106,160 @@ def primary_tag(tags):
 
 
 # --------------------------------------------------------------------------- closers & greetings
-_CLOSER_CORE = {
-    "tesekkurler", "tesekkurlerr", "tesekkur", "tesekkurle", "tsk", "tskler", "tesekuler",
-    "sagolun", "sagol", "saolun", "saol", "sag", "tamam", "tamamdir", "tmm", "tm", "ok", "okey",
-    "okay", "peki", "eyvallah", "anladim", "olur", "super", "harika", "mukemmel", "eline", "elinize",
-}
-_CLOSER_EXTRA = {
+# A "closer" is a guest message that needs no answer. Two kinds:
+#   * "ack"    — the guest acknowledges something ("tamam", "peki", "olur", "sorun yok", "5 dakikaya geliyorum");
+#   * "thanks" — politeness ("teşekkürler", "rica ederim", "kolay gelsin", "görüşürüz", a lone emoji).
+# Words are compared after norm() and after collapsing repeated letters ("tamammm" → "tamam"), and
+# split words are glued back ("teşekkür ler", "tamam dır", "sağ ol").
+def _squash(tok):
+    return re.sub(r"(.)\1+", r"\1", tok)
+
+
+_ACK_WORDS = {_squash(w) for w in (
+    "tamam", "tamamdir", "tamamdr", "tmm", "tm", "tmmdr", "tmdr", "ok", "okey", "okay", "oki", "okeyy",
+    "peki", "pekala", "olur", "oldu", "anladim", "anlasildi", "anlastik", "oldu", "tabi", "tabii",
+)}
+_THANKS_WORDS = {_squash(w) for w in (
+    "tesekkurler", "tesekkur", "tesekkurle", "tesekuler", "tesekkurlar", "tsk", "tskler", "tskr", "tsekkur",
+    "tesekkurederim", "tesekkurederiz", "sagol", "sagolun", "saol", "saolun", "sagolasin", "sagolasiniz",
+    "eyvallah", "eyv", "eyw", "super", "harika", "mukemmel", "eline", "elinize", "ellerinize",
+    "gorusuruz", "hoscakal", "hoscakalin", "bye", "rica",
+)}
+# "evet" / "hayır" close a conversation only when the shop did not just ask a question.
+_WEAK_WORDS = {"evet", "hayir", "aynen", "yok"}
+_COMING_WORDS = {_squash(w) for w in (
+    "geliyorum", "geliyoruz", "geliyom", "gelicem", "gelicez", "gelecegim", "gelecegiz", "gelirim", "geliriz",
+    "cikiyorum", "cikiyoruz", "ciktim", "yoldayim", "yoldayiz", "oradayim", "ordayim", "variyorum",
+)}
+_COMING_EXTRA = {_squash(w) for w in (
+    "dk", "dkya", "dakika", "dakikaya", "dakkaya", "dakikada", "dakkada", "saat", "saate",
+    "icinde", "sonra", "birazdan", "simdi", "hemen", "kadar", "ya", "ye", "a", "e", "yarim", "bir", "iki",
+    "uc", "bes", "on", "yirmi", "almaya", "ben", "biz",
+)}
+_CLOSER_EXTRA = {_squash(w) for w in (
     "ederim", "ederiz", "olun", "cok", "iyi", "aksamlar", "gunler", "calismalar", "kolay", "gelsin",
-    "guzel", "abi", "abla", "hocam", "rica", "afiyet", "olsun", "size", "de", "da", "sizlere", "saglik",
-    "hayirli", "isler", "aksam", "gun", "geceler",
-}
+    "guzel", "abi", "abla", "hocam", "afiyet", "olsun", "size", "de", "da", "sizlere", "saglik",
+    "hayirli", "isler", "aksam", "gun", "geceler", "o", "zaman", "canim", "kardesim", "efendim", "hanim",
+    "bey", "simdiden", "tekrar", "tekrardan", "valla", "vallahi", "ya",
+)}
+# Whole phrases that count as one closer word.
+_CLOSER_PHRASES = sorted((
+    (("sorun", "yok"), "ack"), (("problem", "yok"), "ack"), (("onemli", "degil"), "ack"),
+    (("sikinti", "yok"), "ack"), (("farketmez",), "ack"), (("fark", "etmez"), "ack"),
+    (("kolay", "gelsin"), "thanks"), (("rica", "ederim"), "thanks"), (("rica", "ederiz"), "thanks"),
+    (("bir", "sey", "degil"), "thanks"), (("bisey", "degil"), "thanks"), (("ne", "demek"), "thanks"),
+    (("gorusmek", "uzere"), "thanks"), (("iyi", "gunler"), "thanks"), (("iyi", "aksamlar"), "thanks"),
+    (("iyi", "geceler"), "thanks"), (("iyi", "calismalar"), "thanks"), (("hayirli", "isler"), "thanks"),
+    (("hayirli", "aksamlar"), "thanks"), (("hayirli", "geceler"), "thanks"), (("afiyet", "olsun"), "thanks"),
+    (("alah", "razi", "olsun"), "thanks"), (("eline", "saglik"), "thanks"), (("elinize", "saglik"), "thanks"),
+    (("elerinize", "saglik"), "thanks"), (("kendine", "iyi", "bak"), "thanks"),
+), key=lambda p: -len(p[0]))
+_CLOSER_PHRASES = [(tuple(_squash(w) for w in words), kind) for words, kind in _CLOSER_PHRASES]
+_CLOSER_KNOWN = _ACK_WORDS | _THANKS_WORDS | _WEAK_WORDS | _COMING_WORDS | _CLOSER_EXTRA
+_FUZZY_THANKS = ("tesekurler", "tesekur", "sagolun", "eyvalah")  # already squashed
 GREETING_WORDS = {
     "merhaba", "merhabalar", "mrb", "mrhb", "selam", "selamlar", "slm", "selamun", "aleykum",
     "kolay", "gelsin", "iyi", "aksamlar", "gunler", "gunaydin", "hayirli", "isler", "calismalar",
     "hosgeldiniz", "abi", "abla", "hocam", "sayin", "efendim", "hanim", "bey",
 }
+_QUESTION_RX = re.compile(
+    r"\b(mi|mu|misin|musun|misiniz|musunuz|miyiz|muyuz|midir|mudur|miydi|muydu|miyim|muyum|"
+    r"nasil|hangi|hangisi|kac|kacta|nereye|nerede|nerde|ne zaman|neresi|kim)\b")
 
 
-def is_closer(text):
-    """A message that needs no answer: thanks, ok, a lone emoji or sticker."""
-    if text is None:
+def is_question(text):
+    """Does this (shop) message ask the guest something? ("?" or a Turkish question particle/word)."""
+    if not text:
         return False
+    if "?" in str(text):
+        return True
+    return bool(_QUESTION_RX.search(norm(text)))
+
+
+def _closer_units(text):
+    """Squashed tokens with split words glued back ("tesekkur ler" → "tesekkurler")."""
+    toks = [_squash(t) for t in tokens(text)]
+    out = []
+    i = 0
+    while i < len(toks):
+        tok = toks[i]
+        if i + 1 < len(toks) and toks[i + 1] not in _CLOSER_KNOWN and not toks[i + 1].isdigit():
+            glued = _squash(tok + toks[i + 1])
+            if glued in _CLOSER_KNOWN and len(toks[i + 1]) <= 4:
+                out.append(glued)
+                i += 2
+                continue
+        if (tok not in _CLOSER_KNOWN and i + 1 < len(toks) and not tok.isdigit()
+                and _squash(tok + toks[i + 1]) in (_ACK_WORDS | _THANKS_WORDS) and len(tok) <= 4):
+            out.append(_squash(tok + toks[i + 1]))  # "sağ ol", "sağ olun"
+            i += 2
+            continue
+        if tok not in _CLOSER_KNOWN and len(tok) >= 6 and not tok.isdigit():
+            if difflib.get_close_matches(tok, _FUZZY_THANKS, n=1, cutoff=0.84):
+                tok = "tesekurler"
+            elif tok.startswith(("tesekur", "tsekur", "tesekkur")) and len(tok) <= 16:
+                tok = "tesekurler"  # teşekkürlerrr, teşekkürederim, teşekkürlerimi…
+        out.append(tok)
+        i += 1
+    return out
+
+
+def closer_kind(text, after_question=False):
+    """'ack' | 'thanks' | None — see the comment above. Media-only messages are NOT closers
+    (a photo may be a payment receipt); a sticker is handled by the caller.
+
+    after_question: the previous shop message asked something, so a lone "evet"/"hayır" is an
+    answer the cashier must read, not a closer.
+    """
+    if text is None:
+        return None
     raw = str(text).strip()
     if not raw:
-        return False
+        return None
     if not re.search(r"[0-9A-Za-zÀ-ɏ]", raw):
         # emoji / punctuation only — but a lone "?" is a question
-        return "?" not in raw
+        return None if "?" in raw else "thanks"
     if "?" in raw:
-        return False
-    toks = tokens(raw)
-    if not toks:
-        return True
-    return all(t in _CLOSER_CORE or t in _CLOSER_EXTRA for t in toks) and any(t in _CLOSER_CORE for t in toks)
+        return None
+    units = _closer_units(raw)
+    if not units:
+        return "thanks"
+    kinds = set()
+    rest = []
+    i = 0
+    while i < len(units):
+        for words, kind in _CLOSER_PHRASES:
+            if tuple(units[i:i + len(words)]) == words:
+                kinds.add(kind)
+                i += len(words)
+                break
+        else:
+            rest.append(units[i])
+            i += 1
+    coming = any(t in _COMING_WORDS for t in rest)
+    for tok in rest:
+        if tok in _ACK_WORDS or tok in _COMING_WORDS:
+            kinds.add("ack")
+        elif tok in _THANKS_WORDS:
+            kinds.add("thanks")
+        elif tok in _WEAK_WORDS:
+            kinds.add("weak")
+        elif tok in _CLOSER_EXTRA:
+            continue
+        elif coming and (tok.isdigit() or tok in _COMING_EXTRA):
+            continue
+        else:
+            return None
+    if not kinds:
+        return None
+    if kinds == {"weak"}:
+        return None if after_question else "ack"
+    return "ack" if ("ack" in kinds or "weak" in kinds) else "thanks"
+
+
+def is_closer(text, after_question=False):
+    """A message that needs no answer: thanks, ok, "geliyorum", a lone emoji."""
+    return bool(closer_kind(text, after_question=after_question))
 
 
 def is_greeting_only(text):
@@ -530,22 +652,29 @@ def parse_order(text, index):
 
 
 # --------------------------------------------------------------------------- thread state
+WINDOW_HOURS = 24  # WhatsApp free-reply window; an unanswered guest message older than this never alarms
+CLOSER_BURST_SECONDS = 120  # "2 latte" + "teşekkürler" right after it: politeness, the order still waits
+
+
 def new_state():
     return {
         "unanswered": False, "wait_since": False, "tags": [], "preview": "", "last_in_at": False,
         "last_in_msg_id": 0, "last_out_at": False, "last_out_kind": False, "last_out_label": False,
-        "last_activity_at": False, "last_msg_id": 0, "hold_until": False, "hold_used": False,
-        "reply_delay_sec": 0, "reopened": False,
+        "last_out_question": False, "last_activity_at": False, "last_msg_id": 0, "hold_until": False,
+        "hold_used": False, "reply_delay_sec": 0, "reopened": False,
     }
 
 
 def fold_thread_state(state, msg):
     """Apply one message to the thread state ("waiting for us" rule of DESIGN 2.2).
 
-    msg: {"id", "date" (naive UTC datetime), "dir": "in"|"out", "text", "has_media",
+    msg: {"id", "date" (naive UTC datetime), "dir": "in"|"out", "text", "media_kind", "media_label",
           "kind": guest|pos|phone|auto|odoo, "label"}
     Returns the new state (the input is not modified). Messages at or below
     state["last_msg_id"] are ignored, so the function is idempotent.
+
+    state["unanswered"] only says "the last real guest message is not answered and is not a closer".
+    Whether that still ALARMS depends on the clock: see wait_status().
     """
     st = dict(state)
     if msg["id"] <= (st.get("last_msg_id") or 0):
@@ -555,11 +684,26 @@ def fold_thread_state(state, msg):
     text = (msg.get("text") or "").strip()
     st["reopened"] = False
     if msg["dir"] == "in":
+        prev_in = st.get("last_in_at")
+        prev_preview = st.get("preview") or ""
         st["last_in_at"] = msg["date"]
         st["last_in_msg_id"] = msg["id"]
         st["preview"] = (text or msg.get("media_label") or "")[:160]
-        closer = is_closer(text) if text else (msg.get("media_kind") == "sticker")
-        if closer:
+        if text:
+            kind = closer_kind(text, after_question=bool(st.get("last_out_question")))
+        else:
+            # media only: a sticker is a closer; a photo / video / voice note is not (payment receipt…)
+            kind = "thanks" if msg.get("media_kind") == "sticker" else None
+        if kind:
+            if st.get("unanswered") and kind == "thanks" and prev_in:
+                try:
+                    gap = (msg["date"] - prev_in).total_seconds()
+                except Exception:  # noqa: BLE001
+                    gap = None
+                if gap is not None and 0 <= gap <= CLOSER_BURST_SECONDS:
+                    # politeness sent together with an unanswered request: the request still waits
+                    st["preview"] = prev_preview or st["preview"]
+                    return st
             st["unanswered"] = False
             st["wait_since"] = False
             st["hold_until"] = False
@@ -587,9 +731,75 @@ def fold_thread_state(state, msg):
     st["last_out_at"] = msg["date"]
     st["last_out_kind"] = msg.get("kind") or "odoo"
     st["last_out_label"] = msg.get("label") or False
+    st["last_out_question"] = is_question(text)
     if not st.get("preview"):
         st["preview"] = text[:160]
     return st
+
+
+def wait_status(state, now, window_hours=WINDOW_HOURS):
+    """'waiting' | 'stale' | 'answered' at the moment `now` (naive UTC datetime).
+
+    waiting — the guest's last real message is unanswered AND recent (inside the 24 h window): it alarms
+              and is counted in the badge;
+    stale   — unanswered but older than the window ("Eski · pencere kapandı"): calm, never counted;
+    answered — everything else (our reply, a closer, a sticker).
+    """
+    if not state.get("unanswered"):
+        return "answered"
+    last_in = state.get("last_in_at") or state.get("wait_since")
+    if not last_in:
+        return "stale"
+    try:
+        age = (now - last_in).total_seconds()
+    except Exception:  # noqa: BLE001
+        return "stale"
+    return "waiting" if age < window_hours * 3600 else "stale"
+
+
+def opening_bounds(now, open_from, open_to):
+    """(is_open, last_open_at, previous_close_at) in the branch's LOCAL naive time.
+
+    open_from / open_to are float hours (8.0, 23.5). Equal values = always open → (True, None, None).
+    A closing hour below the opening hour means "after midnight" (10:00–02:00).
+    """
+    open_from = float(open_from or 0.0)
+    open_to = float(open_to or 0.0)
+    if open_from == open_to:
+        return True, None, None
+    span = (open_to - open_from) % 24.0
+    open_at = datetime(now.year, now.month, now.day) + timedelta(hours=open_from)
+    if open_at > now:
+        open_at -= timedelta(days=1)
+    close_at = open_at + timedelta(hours=span)
+    prev_close = open_at - timedelta(hours=24.0 - span)
+    return now < close_at, open_at, prev_close
+
+
+def effective_wait_start(wait_since, now, open_from, open_to):
+    """Where the waiting timer starts (local naive datetimes).
+
+    Always the guest's first unanswered message — except a message that arrived while the shop was
+    closed (after the last closing, before the last opening): that one starts counting at opening
+    time. A message from before the last closing is never moved forward: it really has been waiting.
+    """
+    _open, open_at, prev_close = opening_bounds(now, open_from, open_to)
+    if open_at is None or not wait_since:
+        return wait_since
+    if prev_close <= wait_since < open_at:
+        return open_at
+    return wait_since
+
+
+def wait_minutes(wait_since, now, open_from, open_to):
+    """Minutes shown on the timer; 0 while the shop is closed ("Açılışta")."""
+    if not wait_since:
+        return 0
+    is_open, _open_at, _prev_close = opening_bounds(now, open_from, open_to)
+    if not is_open:
+        return 0
+    start = effective_wait_start(wait_since, now, open_from, open_to)
+    return max(0, int((now - start).total_seconds() // 60))
 
 
 def unresolved_placeholders(text):

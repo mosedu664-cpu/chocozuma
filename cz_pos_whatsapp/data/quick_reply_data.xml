@@ -3,7 +3,7 @@
     <!-- Guest-facing quick replies (DESIGN §4.2). noupdate: edits made by Mo or the manager are kept on upgrade. -->
     <record id="qr_selam" model="cz.pos.wa.quick.reply">
         <field name="name">Selam</field><field name="code">selam</field><field name="sequence">10</field>
-        <field name="body">Merhaba, Choco Zuma Kayaşehir'e hoş geldiniz ✦ Size nasıl yardımcı olabiliriz?</field>
+        <field name="body">Merhaba, Choco Zuma'ya hoş geldiniz ✦ Size nasıl yardımcı olabiliriz?</field>
     </record>
     <record id="qr_menu" model="cz.pos.wa.quick.reply">
         <field name="name">Menü</field><field name="code">menu</field><field name="sequence">20</field><field name="tags">soru</field>

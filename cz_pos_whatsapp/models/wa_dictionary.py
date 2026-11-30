@@ -20,6 +20,19 @@ class CzPosWaQuickReply(models.Model):
     kind = fields.Selection([("chip", "Chip"), ("system", "Used by a button")], default="chip", required=True)
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
+    config_ids = fields.Many2many(
+        "pos.config", "cz_pos_wa_quick_reply_config_rel", "quick_reply_id", "config_id", string="Şubeler",
+        help="Empty = every POS. Filled = only these POS see this reply. A reply limited to a POS replaces, on "
+             "that POS, the general reply that has the same code (so each branch can have its own «Havale» "
+             "text with its own company's bank details, or its own greeting).")
+
+    @api.model
+    def _cz_for_config(self, config):
+        """The replies one POS may use: the general ones (no branch) + the ones of this POS; a branch reply
+        hides the general reply with the same code. Order: sequence, id (the model order)."""
+        replies = self.sudo().search(["|", ("config_ids", "=", False), ("config_ids", "in", config.ids)])
+        own_codes = {r.code for r in replies if r.config_ids and r.code}
+        return replies.filtered(lambda r: r.config_ids or not r.code or r.code not in own_codes)
 
     def _cz_dict(self):
         return [{"id": r.id, "name": r.name, "code": r.code or "", "body": r.body or "",
