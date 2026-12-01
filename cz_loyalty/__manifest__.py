@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Choco Zuma — Kakao Hazinesi (Loyalty)",
-    "version": "18.0.0.6.3",
+    "version": "18.0.0.6.4",
     "summary": "One loyalty wallet for all Choco Zuma branches: receipt code → WhatsApp → bean; gifts at 4 and 8 visits",
     "description": """
 Kakao Hazinesi
@@ -22,7 +22,7 @@ Increment 2 adds the receipt QR and the cashier scan in the POS.
     "author": "Choco Zuma Yönetim",
     "license": "LGPL-3",
     "category": "Sales/Point of Sale",
-    "depends": ["point_of_sale", "pos_restaurant", "whatsapp", "mail"],
+    "depends": ["point_of_sale", "pos_restaurant", "whatsapp", "whatsapp_identifiers", "mail"],
     "data": [
         "security/ir.model.access.csv",
         "data/config_data.xml",

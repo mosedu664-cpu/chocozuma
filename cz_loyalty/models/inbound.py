@@ -30,6 +30,8 @@ class CzLoyaltyInbound(models.Model):
     mobile_raw = fields.Char()
     code = fields.Char(index=True, help="Receipt code found in the message (scanned or typed)")
     phone = fields.Char(index=True)
+    bsuid = fields.Char(string="WhatsApp user id (BSUID)", index=True,
+                        help="Meta's business-scoped user id. A guest who uses a WhatsApp username has no phone here.")
     body = fields.Text()
     received_at = fields.Datetime(default=fields.Datetime.now, required=True)
     simulated = fields.Boolean(help="Created by the Simulate wizard: nothing is sent to WhatsApp")
@@ -81,9 +83,55 @@ class CzLoyaltyInbound(models.Model):
                 "msg_uid": msg.msg_uid or False,
                 "mobile_raw": msg.mobile_number,
                 "phone": normalize_phone(msg.mobile_number),
+                "bsuid": self._message_bsuid(msg) or False,
                 "body": html2plaintext(msg.body or "").strip(),
             })
         return created
+
+    # ------------------------------------------------------------------ guest identity
+    @api.model
+    def _message_bsuid(self, msg):
+        """The guest's WhatsApp user id (BSUID) for a whatsapp.message, if Odoo knows it
+        (official module whatsapp_identifiers). Never raises."""
+        try:
+            if "recipient_wa_bsuid" in msg._fields and msg.recipient_wa_bsuid:
+                return msg.recipient_wa_bsuid
+            mm = msg.mail_message_id
+            if mm and mm.model == "discuss.channel":
+                channel = self.env["discuss.channel"].sudo().browse(mm.res_id).exists()
+                partner = channel.whatsapp_partner_id if channel and "whatsapp_partner_id" in channel._fields else False
+                if partner and "wa_bsuid" in partner._fields:
+                    return partner.sudo().with_context(whatsapp_account_id=channel.wa_account_id.id).wa_bsuid or False
+        except Exception:  # noqa: BLE001
+            _logger.warning("cz_loyalty: could not read the BSUID of WhatsApp message %s", msg.id, exc_info=True)
+        return False
+
+    def _guest_domain(self):
+        """Inbound records of the same guest (by phone, else by WhatsApp user id)."""
+        self.ensure_one()
+        if self.phone and self.bsuid:
+            return ["|", ("phone", "=", self.phone), ("bsuid", "=", self.bsuid)]
+        if self.phone:
+            return [("phone", "=", self.phone)]
+        if self.bsuid:
+            return [("bsuid", "=", self.bsuid)]
+        return [("id", "=", self.id)]
+
+    def _guest_label(self):
+        return self.phone or (self.bsuid and "@" + self.bsuid) or "?"
+
+    def _guest_member(self):
+        return self.env["cz.loyalty.member"]._find_guest(self.phone, self.bsuid)
+
+    def _guest_allowed(self, cfg):
+        """May this guest earn and receive replies? A guest known only by BSUID has no phone
+        to check against the staff/test lists: allowed in live mode, never in test mode."""
+        if self.phone:
+            return cfg.is_allowed(self.phone)
+        return bool(self.bsuid) and cfg.mode == "live"
+
+    def _guest_is_staff(self, cfg):
+        return bool(self.phone) and cfg.is_staff(self.phone)
 
     # ------------------------------------------------------------------ cron
     @api.model
@@ -143,7 +191,7 @@ class CzLoyaltyInbound(models.Model):
             if missing:
                 created = self._enqueue(missing)
                 if created:
-                    problems.append("%s mesaj sıraya geri alındı: %s" % (len(created), ", ".join(created.mapped("phone") or [])))
+                    problems.append("%s mesaj sıraya geri alındı: %s" % (len(created), ", ".join(r._guest_label() for r in created)))
                     cron = self.env.ref("cz_loyalty.ir_cron_cz_loyalty_inbound", raise_if_not_found=False)
                     if cron:
                         cron._trigger()
@@ -164,7 +212,7 @@ class CzLoyaltyInbound(models.Model):
         dead = dead.filtered(lambda r: r.id > last_dead)
         if dead:
             ICP.set_param("cz_loyalty.last_dead_id", max(dead.ids))
-            problems.append("%s mesaj cevaplanamadı: %s" % (len(dead), ", ".join(dead.mapped("phone") or [])))
+            problems.append("%s mesaj cevaplanamadı: %s" % (len(dead), ", ".join(r._guest_label() for r in dead)))
         if problems:
             _logger.warning("cz_loyalty safety net: %s", " | ".join(problems))
             if cfg.alert_partner_ids:
@@ -186,8 +234,8 @@ class CzLoyaltyInbound(models.Model):
     def _process(self):
         self.ensure_one()
         cfg = self.env["cz.loyalty.config"].get()
-        if not cfg.is_allowed(self.phone):
-            self.write({"state": "ignored", "result": "staff" if cfg.is_staff(self.phone) else "not_allowed"})
+        if not self._guest_allowed(cfg):
+            self.write({"state": "ignored", "result": "staff" if self._guest_is_staff(cfg) else "not_allowed"})
             return
         code, bare = extract_code_ex(self.body)
         if code and bare and not self.env["pos.order"].sudo().search_count([("cz_loyalty_code", "=", code)]):
@@ -196,7 +244,7 @@ class CzLoyaltyInbound(models.Model):
             if self.code != code:
                 self.code = code
             return self._handle_code(cfg, code)
-        member = self.env["cz.loyalty.member"].sudo().search([("phone", "=", self.phone)], limit=1)
+        member = self._guest_member()
         intent = keyword_intent(self.body)
         consent_open = bool(
             member and member.awaiting_consent and member.first_visit
@@ -224,16 +272,16 @@ class CzLoyaltyInbound(models.Model):
         """Once a day at most, never to staff or to people who receive our reports on this number."""
         if not cfg.intro_enabled or self.simulated and not self.phone:
             return False
-        if cfg.is_staff(self.phone):
+        if self._guest_is_staff(cfg):
             return False
         since = fields.Datetime.now() - timedelta(hours=24)
-        if self.search_count([("phone", "=", self.phone), ("result", "=", "intro"), ("create_date", ">=", since),
-                              ("id", "!=", self.id)]):
+        if self.search_count(self._guest_domain() + [("result", "=", "intro"), ("create_date", ">=", since),
+                                                      ("id", "!=", self.id)]):
             return False
         msg = self.wa_message_id
         if msg:
             # Report recipients (accounting, managers) get template messages from this number: they are not guests.
-            if self.env["whatsapp.message"].sudo().search_count([
+            if msg.mobile_number and self.env["whatsapp.message"].sudo().search_count([
                     ("mobile_number", "=", msg.mobile_number), ("message_type", "=", "outbound"),
                     ("wa_template_id", "!=", False)]):
                 return False
@@ -281,7 +329,7 @@ class CzLoyaltyInbound(models.Model):
         Ledger = self.env["cz.loyalty.ledger"].sudo()
         earned = Ledger.search([("pos_order_id", "=", order.id), ("kind", "=", "earn")], limit=1)
         if earned:
-            if earned.member_id.phone == self.phone:
+            if earned.member_id == self._guest_member():
                 if self.state == "pending":
                     # This scan was waiting for the payment, and the guest scanned again meanwhile: already credited.
                     return self._finish("superseded", False, earned.member_id)
@@ -289,7 +337,8 @@ class CzLoyaltyInbound(models.Model):
                 return self._finish("already_yours", MESSAGES["already_yours"].format(
                     **self._progress(cfg, earned.member_id.beans)), earned.member_id)
             return self._finish("used", MESSAGES["used"])
-        member, is_new = self.env["cz.loyalty.member"]._find_or_create(self.phone, self._profile_name())
+        member, is_new = self.env["cz.loyalty.member"]._find_or_create(
+            self.phone, self._profile_name(), bsuid=self.bsuid, partner=self._guest_partner())
         if member.blocked:
             return self._finish("blocked", False, member)
         skip_daily = cfg.mode == "test" and cfg.test_skip_daily_limit
@@ -333,9 +382,9 @@ class CzLoyaltyInbound(models.Model):
             result += "_new"
         # Close the other waiting scans of this receipt by this guest BEFORE anything is sent, so a lock
         # conflict can only roll back silently and retry, never after a reply already went out.
-        siblings = self.search([("id", "!=", self.id), ("state", "in", ("pending", "queued", "failed")),
-                                ("phone", "=", self.phone), "|", ("code", "=", order.cz_loyalty_code),
-                                ("body", "ilike", order.cz_loyalty_code)])
+        siblings = self.search([("id", "!=", self.id), ("state", "in", ("pending", "queued", "failed"))]
+                               + self._guest_domain()
+                               + ["|", ("code", "=", order.cz_loyalty_code), ("body", "ilike", order.cz_loyalty_code)])
         if siblings:
             self.env.cr.execute("SELECT id FROM cz_loyalty_inbound WHERE id IN %s FOR UPDATE NOWAIT", (tuple(siblings.ids),))
             siblings.write({"state": "done", "result": "superseded"})
@@ -401,6 +450,16 @@ class CzLoyaltyInbound(models.Model):
             ("whatsapp_number", "=", msg.mobile_number),
         ], limit=1)
 
+    def _guest_partner(self):
+        """The conversation's partner when the guest has no phone (Odoo created it from the BSUID)."""
+        if self.phone:
+            return False
+        try:
+            channel = self._channel()
+            return channel.whatsapp_partner_id if channel and "whatsapp_partner_id" in channel._fields else False
+        except Exception:  # noqa: BLE001
+            return False
+
     def _profile_name(self):
         """First name from the guest's WhatsApp profile (Odoo stores it on the conversation's partner)."""
         try:
@@ -450,7 +509,7 @@ class CzLoyaltyInbound(models.Model):
             return
         channel = self._channel()
         if not channel:
-            raise RuntimeError("No WhatsApp conversation found for %s" % self.wa_message_id.mobile_number)
+            raise RuntimeError("No WhatsApp conversation found for %s" % self._guest_label())
         body = Markup("<br/>").join(escape(line) for line in text.split("\n"))
         mail = channel.message_post(body=body, message_type="whatsapp_message", subtype_xmlid="mail.mt_comment")
         wa = mail.wa_message_ids.filtered(lambda w: w.message_type == "outbound")[:1] if mail and "wa_message_ids" in mail._fields else False
