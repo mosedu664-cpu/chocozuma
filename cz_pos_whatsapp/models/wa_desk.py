@@ -102,6 +102,19 @@ class CzPosWaDesk(models.AbstractModel):
         members = self.env["cz.loyalty.member"].sudo().search([("phone", "in", phones)])
         return {m.phone: m for m in members}
 
+    def _cz_member_of_partner(self, channel, partner):
+        """Wallet of a guest who hides their number (WhatsApp username): by the conversation's
+        partner, else by the guest's BSUID on this account."""
+        if "cz.loyalty.member" not in self.env:
+            return False
+        Member = self.env["cz.loyalty.member"].sudo()
+        member = Member.search([("partner_id", "=", partner.id)], limit=1)
+        if not member and "wa_bsuid" in partner._fields and "wa_bsuid" in Member._fields:
+            bsuid = partner.sudo().with_context(whatsapp_account_id=channel.wa_account_id.id).wa_bsuid
+            if bsuid:
+                member = Member.search([("wa_bsuid", "=", bsuid)], limit=1)
+        return member
+
     # ------------------------------------------------------------------ list
     @api.model
     def list_threads(self, config_id, flt="active", search="", offset=0, limit=30):
@@ -315,6 +328,8 @@ class CzPosWaDesk(models.AbstractModel):
             res["partner"] = {"id": partner.id, "name": partner.name or "", "street": partner.street or ""}
         try:
             member = self._cz_members([thread.phone]).get(thread.phone)
+            if not member and partner:
+                member = self._cz_member_of_partner(channel, partner)
             if member:
                 cfg = self.env["cz.loyalty.config"].sudo().get()
                 small = member.beans < cfg.small_at
