@@ -10,5 +10,11 @@
             <field name="key">cz_wa_safety.statuses_enabled</field>
             <field name="value">1</field>
         </record>
+        <!-- 1 = keep the WhatsApp accounts' "Users to notify" out of the customer conversations
+             (no Discuss popup per guest message). 0 = native behaviour. -->
+        <record id="param_quiet_notify_users" model="ir.config_parameter">
+            <field name="key">cz_wa_safety.quiet_notify_users</field>
+            <field name="value">1</field>
+        </record>
     </data>
 </odoo>
