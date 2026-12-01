@@ -86,6 +86,16 @@ class CzLoyaltyInbound(models.Model):
                 "bsuid": self._message_bsuid(msg) or False,
                 "body": html2plaintext(msg.body or "").strip(),
             })
+        # Any message that shows both ids teaches the wallet its BSUID, so a member who later
+        # turns on a WhatsApp username (and hides the number) keeps the same wallet.
+        for rec in created.filtered(lambda r: r.phone and r.bsuid):
+            try:
+                with self.env.cr.savepoint():
+                    member = self.env["cz.loyalty.member"].sudo().search([("phone", "=", rec.phone)], limit=1)
+                    if member:
+                        member._learn_identity(rec.phone, rec.bsuid)
+            except Exception:  # noqa: BLE001
+                _logger.warning("cz_loyalty: could not link the BSUID of %s", rec.phone, exc_info=True)
         return created
 
     # ------------------------------------------------------------------ guest identity
