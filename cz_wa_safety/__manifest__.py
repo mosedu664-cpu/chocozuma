@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Choco Zuma — WhatsApp webhook safety net",
-    "version": "18.0.1.0.1",
+    "version": "18.0.1.0.2",
     "summary": "Journal every WhatsApp webhook delivery before processing; replay failures; alert admins; delivery ticks on coexistence",
     "description": """
 No WhatsApp payload Meta hands us may be lost silently.
@@ -18,13 +18,16 @@ No WhatsApp payload Meta hands us may be lost silently.
   conversations, so no Discuss popup or badge for every guest message. Switch:
   ``cz_wa_safety.quiet_notify_users`` (1 = on, 0 = off). The upgrade removes them from the
   existing WhatsApp conversations once; messages are untouched.
+* 1.0.2: depends on Odoo's official ``whatsapp_identifiers`` (WhatsApp usernames / BSUID, June
+  2026): without it a guest who hides their number cannot be received nor answered. The quiet
+  notify hook moved to ``_find_active_channel_from_identifiers``, the path every lookup takes.
 
 Rollback: uninstall. RC Studio's whatsapp_coexistence files are not modified.
     """,
     "author": "Choco Zuma Yönetim",
     "license": "LGPL-3",
     "category": "Marketing/WhatsApp",
-    "depends": ["mail", "whatsapp", "whatsapp_coexistence"],
+    "depends": ["mail", "whatsapp", "whatsapp_identifiers", "whatsapp_coexistence"],
     "data": [
         "security/ir.model.access.csv",
         "data/config_data.xml",

@@ -8,7 +8,7 @@
   (``_process_message_echoes``: ``search_count msg_uid``; ``_wacoex_import_history_message``:
   ``search_count msg_uid``; ``_wacoex_history_media`` only completes a placeholder without file).
 * ``_cz_process_statuses``: delivery ticks for coexistence accounts, forward-only.
-* ``_find_active_channel``: keeps the account's "Users to notify" out of the customer
+* ``_find_active_channel_from_identifiers``: keeps the account's "Users to notify" out of the customer
   conversations (no Discuss popups/badges for them on every guest message). Kakao Hattı and the
   WhatsApp app read the conversations with sudo, so nothing else depends on that membership.
 """
@@ -124,8 +124,10 @@ class WhatsAppAccount(models.Model):
                             channels.ids, exc_info=True)
             return 0
 
-    def _find_active_channel(self, *args, **kwargs):
-        channel = super()._find_active_channel(*args, **kwargs)
+    def _find_active_channel_from_identifiers(self, *args, **kwargs):
+        # Every lookup goes through here: number (_find_active_channel), and number/BSUID/wa_id
+        # (_find_active_channel_from_whatsapp_message_values with whatsapp_identifiers installed).
+        channel = super()._find_active_channel_from_identifiers(*args, **kwargs)
         if channel:
             for account in self:
                 account._cz_remove_notify_members(channel)

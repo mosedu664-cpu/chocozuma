@@ -62,6 +62,7 @@
             <list>
                 <field name="name"/>
                 <field name="phone"/>
+                <field name="wa_bsuid" optional="hide"/>
                 <field name="beans"/>
                 <field name="total_visits"/>
                 <field name="cycles_done"/>
@@ -81,6 +82,7 @@
                         <group>
                             <field name="name"/>
                             <field name="phone" readonly="1"/>
+                            <field name="wa_bsuid" readonly="1"/>
                             <field name="partner_id"/>
                             <field name="blocked"/>
                         </group>
@@ -164,6 +166,7 @@
             <list create="0">
                 <field name="received_at"/>
                 <field name="phone"/>
+                <field name="bsuid" optional="hide"/>
                 <field name="body"/>
                 <field name="state" decoration-danger="state == 'dead'" decoration-warning="state in ('failed', 'pending')"/>
                 <field name="result"/>

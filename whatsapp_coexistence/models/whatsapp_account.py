@@ -781,6 +781,46 @@ class WhatsAppAccount(models.Model):
         self.wacoex_history_synced_at = fields.Datetime.now()
 
     # ------------------------------------------------------------------
+    # Customer identity: phone number and/or WhatsApp username id (BSUID)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _wacoex_split_id(value):
+        """(digits, bsuid) from a WhatsApp customer id.
+
+        Since Meta's username update (June 2026) a customer who hides their number is
+        identified by a business-scoped user id such as ``TR.1177606498252423`` instead of
+        a phone number. Stripping its non-digits would invent a phone number.
+        """
+        value = str(value or "").strip()
+        if not value:
+            return "", ""
+        if re.search(r"[A-Za-z.]", value):
+            return "", value
+        return re.sub(r"\D", "", value), ""
+
+    def _wacoex_find_channel(self, number="", bsuid="", sender_name=False, create=True):
+        """The customer's conversation, by number and/or BSUID (empty if neither is known)."""
+        self.ensure_one()
+        Channel = self.env["discuss.channel"]
+        if bsuid:
+            identifiers = {"bsuid": bsuid}
+            if number:
+                identifiers["number"] = number
+            return self._find_active_channel_from_identifiers(
+                identifiers, sender_name=sender_name, create_if_not_found=create)
+        if number:
+            return self._find_active_channel(number, sender_name=sender_name, create_if_not_found=create)
+        return Channel
+
+    @staticmethod
+    def _wacoex_from_customer(raw, number, bsuid):
+        """Was this raw message written by the customer (number and/or BSUID)?"""
+        sender = str(raw.get("from") or "")
+        if bsuid and bsuid in (sender, raw.get("from_user_id")):
+            return True
+        return bool(number) and re.sub(r"\D", "", sender) == number
+
+    # ------------------------------------------------------------------
     # Phone echoes -> Discuss (smb_message_echoes / message_echoes)
     # ------------------------------------------------------------------
     def _process_message_echoes(self, value):
@@ -804,8 +844,12 @@ class WhatsAppAccount(models.Model):
         except Exception:  # noqa: BLE001
             wa_api = None
 
-        contacts = {c.get("wa_id"): (c.get("profile") or {}).get("name")
-                    for c in (value.get("contacts") or [])}
+        contacts = {}
+        for c in (value.get("contacts") or []):
+            name = (c.get("profile") or {}).get("name")
+            for key in (c.get("wa_id"), c.get("user_id")):
+                if key:
+                    contacts[key] = name
 
         for echo in echoes:
             uid = echo.get("id")
@@ -814,11 +858,16 @@ class WhatsAppAccount(models.Model):
             # Dedupe: skip a wamid we already know (e.g. Odoo sent it).
             if WaMessage.search_count([("msg_uid", "=", uid)]):
                 continue
-            customer = echo.get("to")
-            if not customer:
+            number, bsuid = self._wacoex_split_id(echo.get("to"))
+            bsuid = echo.get("to_user_id") or bsuid
+            if not number and not bsuid:
+                _logger.warning("Coexistence echo %s without recipient on account %s: skipped", uid, self.id)
                 continue
-            channel = self._find_active_channel(
-                customer, sender_name=contacts.get(customer), create_if_not_found=True)
+            channel = self._wacoex_find_channel(
+                number, bsuid, sender_name=contacts.get(echo.get("to")) or contacts.get(bsuid))
+            if not channel:
+                # never silently: the safety-net journal keeps the payload for a replay
+                raise ValueError("No conversation for echo %s (number %r, BSUID %r)" % (uid, number, bsuid))
             kwargs = {
                 "message_type": "whatsapp_message",
                 "author_id": author.id,
@@ -895,8 +944,12 @@ class WhatsAppAccount(models.Model):
                 _logger.warning("Coexistence history on account %s: Meta reported %s",
                                 self.id, error)
             for thread in packet.get("threads") or []:
-                customer = re.sub(r"\D", "", str(thread.get("id") or ""))
+                number, bsuid = self._wacoex_split_id(thread.get("id"))
                 messages = [m for m in (thread.get("messages") or []) if m.get("id")]
+                if not bsuid:
+                    bsuid = next((m.get("from_user_id") or m.get("to_user_id") for m in messages
+                                  if m.get("from_user_id") or m.get("to_user_id")), "")
+                customer = number or bsuid
                 if not customer or not messages:
                     continue
                 # One savepoint per conversation (Choco Zuma, 30 Nov 2026): a contact whose number
@@ -904,7 +957,7 @@ class WhatsAppAccount(models.Model):
                 # savepoint, which aborted the transaction and lost the whole chunk, every hour.
                 try:
                     with self.env.cr.savepoint():
-                        channel = self._find_active_channel(customer, create_if_not_found=True)
+                        channel = self._wacoex_find_channel(number, bsuid)
                 except Exception:  # noqa: BLE001 - skip this contact, keep the others
                     _logger.warning("Coexistence history on account %s: conversation with %s skipped "
                                     "(no channel could be created).", self.id, customer)
@@ -916,7 +969,7 @@ class WhatsAppAccount(models.Model):
                     try:
                         with self.env.cr.savepoint():
                             if self._wacoex_import_history_message(
-                                    channel, customer, raw, wa_api, deadline):
+                                    channel, (number, bsuid), raw, wa_api, deadline):
                                 imported += 1
                     except Exception:  # noqa: BLE001 - one bad message must not lose the rest
                         _logger.exception("Coexistence history: message %s could not be imported",
@@ -976,27 +1029,39 @@ class WhatsAppAccount(models.Model):
         # The media arrived before its placeholder chunk. Only an inbound one can
         # be placed: for an outbound one ``from`` is the business and the payload
         # does not say which customer it went to.
-        sender = re.sub(r"\D", "", str(raw.get("from") or ""))
-        customer = re.sub(r"\D", "", str(raw.get("to") or "")) or sender
-        if not customer or not business or customer == business:
+        to_number, to_bsuid = self._wacoex_split_id(raw.get("to"))
+        from_number, from_bsuid = self._wacoex_split_id(raw.get("from"))
+        to_bsuid = raw.get("to_user_id") or to_bsuid
+        from_bsuid = raw.get("from_user_id") or from_bsuid
+        if to_number or to_bsuid:
+            number, bsuid = to_number, to_bsuid
+        else:
+            number, bsuid = from_number, from_bsuid
+        if (not number and not bsuid) or not business or (number and number == business and not bsuid):
             _logger.info("Coexistence history: media of message %s skipped, unknown chat",
                          raw.get("id"))
             return False
-        channel = self._find_active_channel(customer, create_if_not_found=True)
+        channel = self._wacoex_find_channel(number, bsuid)
         if not channel:
             return False
         last_before = self._wacoex_channel_last_message_id(channel)
-        done = self._wacoex_import_history_message(channel, customer, raw, wa_api, deadline)
+        done = self._wacoex_import_history_message(channel, (number, bsuid), raw, wa_api, deadline)
         self._wacoex_history_mark_read(channel, last_before)
         return done
 
     def _wacoex_import_history_message(self, channel, customer, raw, wa_api, deadline):
-        """Write one history message into ``channel``. False if already there."""
+        """Write one history message into ``channel``. False if already there.
+
+        ``customer``: the customer's digits, or a ``(digits, bsuid)`` pair (WhatsApp usernames)."""
+        if isinstance(customer, (tuple, list)):
+            number, bsuid = customer
+        else:
+            number, bsuid = re.sub(r"\D", "", str(customer or "")), ""
         WaMessage = self.env["whatsapp.message"].sudo()
         uid = raw["id"]
         if WaMessage.search_count([("msg_uid", "=", uid)]):
             return False  # already imported, or it arrived live as a message/echo
-        inbound = re.sub(r"\D", "", str(raw.get("from") or "")) == customer
+        inbound = self._wacoex_from_customer(raw, number, bsuid)
         if inbound:
             author = channel.whatsapp_partner_id
         else:
@@ -1019,14 +1084,18 @@ class WhatsAppAccount(models.Model):
         self.env.cr.execute("UPDATE mail_message SET create_date = %s WHERE id = %s",
                             (message.date, message.id))
         message.invalidate_recordset(["create_date"])
-        WaMessage.create({
+        wa_number = channel.whatsapp_number or number
+        vals = {
             "mail_message_id": message.id,
             "message_type": "inbound" if inbound else "outbound",
-            "mobile_number": "+%s" % (channel.whatsapp_number or customer),
+            "mobile_number": "+%s" % wa_number if wa_number else False,
             "msg_uid": uid,
             "state": "received" if inbound else "sent",
             "wa_account_id": self.id,
-        })
+        }
+        if bsuid and "recipient_wa_bsuid" in WaMessage._fields:
+            vals["recipient_wa_bsuid"] = bsuid
+        WaMessage.create(vals)
         return True
 
     def _wacoex_channel_last_message_id(self, channel):
