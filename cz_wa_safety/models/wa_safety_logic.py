@@ -203,16 +203,12 @@ def parse_ids(text):
 
 
 def first_line(text, limit=200):
-    """One readable line for list views and alerts: the first line, or for a traceback its
-    prefix (``[field]``) and the exception itself (the last line), not "Traceback (...)"."""
-    lines = [line.strip() for line in (text or "").splitlines() if line.strip()]
-    if not lines:
-        return ""
-    first = lines[0]
-    if "Traceback (most recent call last)" in first and len(lines) > 1:
-        prefix = first.split("Traceback")[0].strip()
-        return ("%s %s" % (prefix, lines[-1])).strip()[:limit]
-    return first[:limit]
+    """First non-empty line, for list views."""
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if line:
+            return line[:limit]
+    return ""
 
 
 def tail(text, max_lines=40, max_chars=8000):

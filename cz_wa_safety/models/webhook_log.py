@@ -16,8 +16,6 @@ import logging
 import traceback
 from datetime import timedelta
 
-from markupsafe import Markup
-
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -321,13 +319,12 @@ class CzWaWebhookLog(models.Model):
         if not partners:
             _logger.warning("cz_wa_safety: %s failed webhook deliveries but nobody to alert", len(rows))
             return False
-        lines = Markup("").join(
-            Markup("<li>%s%s · %s · %s · deneme %s · %s</li>") % (
-                Markup("<b>KAKAO KODU — müşteri cevap bekliyor</b> · ") if "ZUMA-" in (r.payload or "") else "",
-                fields.Datetime.to_string(r.received_at) if r.received_at else "-",
-                r.account_id.display_name or "-", r.change_fields or "-", r.attempts, r.error_line or "")
+        lines = "".join(
+            "<li>%s · %s · %s · deneme %s · %s</li>" % (
+                r.received_at, r.account_id.display_name or "-", r.change_fields or "-", r.attempts,
+                (r.error_line or "").replace("<", "&lt;"))
             for r in rows[:20])
-        body = Markup(
+        body = (
             "<p><b>WhatsApp webhook güvenlik ağı:</b> %s teslimat işlenemedi "
             "(son 1 saatte %s hata). Ham gövdeler saklandı, kaybolmadı; otomatik yeniden deneme "
             "sürüyor (en fazla %s).</p><ul>%s</ul>"
