@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Choco Zuma — WhatsApp webhook safety net",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "summary": "Journal every WhatsApp webhook delivery before processing; replay failures; alert admins; delivery ticks on coexistence",
     "description": """
 No WhatsApp payload Meta hands us may be lost silently.
@@ -14,6 +14,10 @@ No WhatsApp payload Meta hands us may be lost silently.
   more than 3 fail within an hour; one alert per hour max.
 * Retention: processed rows 14 days, failed rows 60 days (KVKK).
 * Direct coexistence route: delivery statuses (ticks), forward only.
+* Quiet notify users (1.0.1): the account's "Users to notify" are kept out of the customer
+  conversations, so no Discuss popup or badge for every guest message. Switch:
+  ``cz_wa_safety.quiet_notify_users`` (1 = on, 0 = off). The upgrade removes them from the
+  existing WhatsApp conversations once; messages are untouched.
 
 Rollback: uninstall. RC Studio's whatsapp_coexistence files are not modified.
     """,

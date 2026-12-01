@@ -8,6 +8,9 @@
   (``_process_message_echoes``: ``search_count msg_uid``; ``_wacoex_import_history_message``:
   ``search_count msg_uid``; ``_wacoex_history_media`` only completes a placeholder without file).
 * ``_cz_process_statuses``: delivery ticks for coexistence accounts, forward-only.
+* ``_find_active_channel``: keeps the account's "Users to notify" out of the customer
+  conversations (no Discuss popups/badges for them on every guest message). Kakao Hattı and the
+  WhatsApp app read the conversations with sudo, so nothing else depends on that membership.
 """
 import json
 import logging
@@ -92,6 +95,41 @@ class WhatsAppAccount(models.Model):
             target._process_history(value)  # deduplicated by wamid in the vendor code
         else:
             _logger.info("cz_wa_safety: replay ignores field %r", field)
+
+    # -----------------------------------------------------------------------------------------
+    # Quiet notify users: not members of the customer conversations
+    # -----------------------------------------------------------------------------------------
+    @api.model
+    def _cz_quiet_notify_enabled(self):
+        flag = self.env["ir.config_parameter"].sudo().get_param("cz_wa_safety.quiet_notify_users", "1")
+        return str(flag).strip().lower() not in ("0", "false", "no", "")
+
+    def _cz_remove_notify_members(self, channels):
+        """Drop this account's "Users to notify" from ``channels`` (WhatsApp conversations).
+        Never raises: a failure here must not cost the guest's message."""
+        if not channels or not self._cz_quiet_notify_enabled():
+            return 0
+        partners = self.sudo().notify_user_ids.partner_id
+        if not partners:
+            return 0
+        try:
+            with self.env.cr.savepoint():
+                members = self.env["discuss.channel.member"].sudo().search([
+                    ("channel_id", "in", channels.ids), ("partner_id", "in", partners.ids)])
+                count = len(members)
+                members.unlink()
+                return count
+        except Exception:  # noqa: BLE001
+            _logger.warning("cz_wa_safety: could not remove notify users from channel(s) %s",
+                            channels.ids, exc_info=True)
+            return 0
+
+    def _find_active_channel(self, *args, **kwargs):
+        channel = super()._find_active_channel(*args, **kwargs)
+        if channel:
+            for account in self:
+                account._cz_remove_notify_members(channel)
+        return channel
 
     # -----------------------------------------------------------------------------------------
     # Delivery statuses (ticks), forward-only
