@@ -52,7 +52,10 @@ def _hook_close(log_id, coll, extra_errors, status_code=None):
             if state == "done" and status_code and status_code >= 400:
                 state = "ignored"
                 error = "HTTP %s answered by the route (nothing processed)" % status_code
-            journal_close(registry, log_id, state, error, coll.notes if coll else None)
+            # committed but a change failed (vendor/native code logged and swallowed the error):
+            # typically a collision with a parallel delivery of the same guest -> retry in seconds
+            journal_close(registry, log_id, state, error, coll.notes if coll else None,
+                          fast_retry=(state == "failed"))
 
         def _rolled_back():
             state, error = outcome(coll, "\n\n".join(extra_errors) if extra_errors else None)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Choco Zuma — WhatsApp webhook safety net",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.3",
     "summary": "Journal every WhatsApp webhook delivery before processing; replay failures; alert admins; delivery ticks on coexistence",
     "description": """
 No WhatsApp payload Meta hands us may be lost silently.
@@ -21,6 +21,9 @@ No WhatsApp payload Meta hands us may be lost silently.
 * 1.0.2: depends on Odoo's official ``whatsapp_identifiers`` (WhatsApp usernames / BSUID, June
   2026): without it a guest who hides their number cannot be received nor answered. The quiet
   notify hook moved to ``_find_active_channel_from_identifiers``, the path every lookup takes.
+* 1.0.3: a delivery that failed in a collision (several messages of one guest within seconds,
+  e.g. stickers; Odoo's phone-blacklist row or channel member created twice) is replayed about
+  20 s later through a cron trigger, instead of waiting for the next 10-minute run.
 
 Rollback: uninstall. RC Studio's whatsapp_coexistence files are not modified.
     """,

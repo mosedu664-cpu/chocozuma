@@ -68,7 +68,7 @@ def journal_open(registry, route, raw_text, account_id=False):
         return None
 
 
-def journal_close(registry, log_id, state, error=None, notes=None):
+def journal_close(registry, log_id, state, error=None, notes=None, fast_retry=False):
     """Set the final state of a row, in a separate committed transaction. Never raises."""
     if not log_id:
         return
@@ -86,8 +86,22 @@ def journal_close(registry, log_id, state, error=None, notes=None):
             if notes:
                 vals["notes"] = "\n".join(notes)[:10000]
             row.write(vals)
+            if state == "failed" and fast_retry and not row.attempts:
+                schedule_fast_retry(env)
     except Exception:  # noqa: BLE001
         _logger.warning("cz_wa_safety: could not close journal row %s as %s", log_id, state, exc_info=True)
+
+
+def schedule_fast_retry(env):
+    """Wake the replay cron in FAST_RETRY_SECONDS (first replay has no backoff): a collision
+    between two deliveries of the same guest is fixed in seconds, not at the next 10-min run.
+    Never raises."""
+    try:
+        cron = env.ref("cz_wa_safety.cron_cz_wa_replay", raise_if_not_found=False)
+        if cron and cron.active:
+            cron._trigger(at=fields.Datetime.now() + timedelta(seconds=logic.FAST_RETRY_SECONDS))
+    except Exception:  # noqa: BLE001
+        _logger.warning("cz_wa_safety: could not schedule a fast retry", exc_info=True)
 
 
 def outcome(collector, extra_error=None):
