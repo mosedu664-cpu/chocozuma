@@ -12,6 +12,9 @@ from datetime import timedelta
 MAX_ATTEMPTS = 5
 # Minutes to wait before attempt n+1, n = attempts already made (0 = never replayed).
 BACKOFF_MINUTES = (0, 10, 30, 60, 180, 360)
+# A delivery that failed in a collision (two messages of one guest processed at the same time,
+# e.g. a burst of stickers) is replayed this many seconds later instead of at the next 10-min run.
+FAST_RETRY_SECONDS = 20
 # A row still "received" after this long was never confirmed: the worker died or timed out.
 STALE_RECEIVED_MINUTES = 30
 # Retention (KVKK: payloads carry names, numbers and message texts).
