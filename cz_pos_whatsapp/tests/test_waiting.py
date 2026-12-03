@@ -222,5 +222,31 @@ class TestHonestTimer(BaseCase):
         self.assertEqual(wa_text.wait_minutes(datetime(2026, 11, 30, 0, 30), datetime(2026, 11, 30, 1, 0), 10.0, 2.0), 30)
 
 
+
+@tagged("post_install", "-at_install", "cz_pos_whatsapp")
+class TestLateDelivery(BaseCase):
+    """3 Dec 2026: a guest's question replayed after a collision was stored after the phone reply.
+    The question keeps its WhatsApp time; folded late, it must not reopen the conversation."""
+
+    def test_question_delivered_after_our_reply_does_not_wait(self):
+        # question written at 0, our reply at 1, but the question is stored last (id 3)
+        st = run(msg(1, -5, "in", "Merhaba"), msg(2, 1, "out", "Buyurun"), msg(3, 0, "in", "Waffle var mı?"))
+        self.assertFalse(st["unanswered"])
+        self.assertFalse(st["wait_since"])
+
+    def test_reply_delivered_after_new_question_does_not_close(self):
+        # our late echo was written before the guest's new question: the question still waits
+        st = run(msg(1, 0, "in", "Merhaba"), msg(2, 5, "out", "Buyurun"), msg(3, 10, "in", "Paket var mı?"),
+                 msg(4, 8, "out", "Menümüz burada"))
+        self.assertTrue(st["unanswered"])
+        self.assertEqual(st["wait_since"], T0 + timedelta(minutes=10))
+
+    def test_in_order_still_works(self):
+        st = run(msg(1, 0, "in", "Waffle var mı?"), msg(2, 1, "out", "Evet var"))
+        self.assertFalse(st["unanswered"])
+        st = run(msg(1, 0, "in", "Merhaba"), msg(2, 1, "out", "Buyurun"), msg(3, 2, "in", "Waffle var mı?"))
+        self.assertTrue(st["unanswered"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
