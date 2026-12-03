@@ -1,3 +1,4 @@
+import base64
 import logging
 import re
 import secrets
@@ -821,6 +822,107 @@ class WhatsAppAccount(models.Model):
         return bool(number) and re.sub(r"\D", "", sender) == number
 
     # ------------------------------------------------------------------
+    # Reactions: find the message they point to
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _wacoex_wamid_core(wamid):
+        """The message's own id inside a wamid, without the counterpart part.
+
+        The same message can come back under two wamids: one built on the customer's
+        phone number and one built on their BSUID (WhatsApp usernames). A reaction to a
+        message typed on the shop phone then points to a wamid Odoo never stored. Both
+        decode to ``<counterpart> ... 0x18 <len> <message id>``: compare that last part.
+        """
+        text = str(wamid or "")
+        if text.startswith("wamid."):
+            text = text[6:]
+        try:
+            raw = base64.b64decode(text + "=" * (-len(text) % 4), validate=False).rstrip(b"\x00")
+        except Exception:  # noqa: BLE001
+            return None
+        for pos in range(len(raw) - 2, -1, -1):
+            if raw[pos] == 0x18 and pos + 2 + raw[pos + 1] == len(raw):
+                core = raw[pos + 2:].decode("ascii", "ignore")
+                return core or None
+        return None
+
+    def _wacoex_find_wa_message(self, uid, channel=None):
+        """whatsapp.message for ``uid``: exact wamid, else same message id in the conversation."""
+        WaMessage = self.env["whatsapp.message"].sudo()
+        if not uid:
+            return WaMessage
+        exact = WaMessage.search([("msg_uid", "=", uid)], limit=1)
+        if exact or not channel:
+            return exact
+        core = self._wacoex_wamid_core(uid)
+        if not core:
+            return WaMessage
+        mail_ids = self.env["mail.message"].sudo().search(
+            [("model", "=", "discuss.channel"), ("res_id", "=", channel.id)], order="id desc", limit=300).ids
+        for candidate in WaMessage.search([("mail_message_id", "in", mail_ids), ("msg_uid", "!=", False)]):
+            if self._wacoex_wamid_core(candidate.msg_uid) == core:
+                return candidate
+        return WaMessage
+
+    def _wacoex_apply_reaction(self, uid, emoji, channel, partner):
+        """Put (or remove, emoji '') ``partner``'s reaction on the message ``uid`` points to.
+        True when the target was found."""
+        target = self._wacoex_find_wa_message(uid, channel)
+        if not target or not target.mail_message_id:
+            return False
+        target.mail_message_id._post_whatsapp_reaction(reaction_content=emoji or "", partner_id=partner)
+        return True
+
+    def _process_messages(self, value):
+        """Customer reactions first: Odoo only finds the reacted message by its exact wamid
+        and otherwise posts an EMPTY message (an empty bubble that also looked like a guest
+        waiting for an answer). Here the reaction lands on its message, matched by message id
+        too; if that message is unknown the emoji is posted as a short text (a closer)."""
+        messages = value.get("messages") if isinstance(value, dict) else None
+        if messages and any(m.get("type") == "reaction" for m in messages):
+            kept = []
+            for msg in messages:
+                if msg.get("type") != "reaction":
+                    kept.append(msg)
+                    continue
+                reaction = msg.get("reaction") or {}
+                emoji = reaction.get("emoji") or ""
+                try:
+                    with self.env.cr.savepoint():
+                        channel = self._find_active_channel_from_whatsapp_message_values(
+                            msg, value.get("contacts"), create_if_not_found=True)
+                        if channel and self._wacoex_apply_reaction(
+                                reaction.get("message_id"), emoji, channel, channel.whatsapp_partner_id):
+                            continue
+                except Exception:  # noqa: BLE001
+                    _logger.warning("Coexistence: reaction %s could not be attached", msg.get("id"), exc_info=True)
+                if emoji:
+                    kept.append(dict(msg, type="text", text={"body": emoji}))
+            value = dict(value, messages=kept)
+            if not kept and not value.get("statuses"):
+                return None
+        return super()._process_messages(value)
+
+    @classmethod
+    def _wacoex_echo_text(cls, echo, mtype):
+        """Readable text of a phone echo that is not text or media."""
+        if mtype == "interactive":
+            interactive = echo.get("interactive") or {}
+            text = cls._wacoex_history_interactive_text(interactive)
+            kind = interactive.get("type")
+            if kind in ("catalog_message", "product", "product_list"):
+                return "🛍️ " + (text or "Katalog gönderildi")
+            return "📋 " + (text or "Menü / seçenek mesajı gönderildi")
+        if mtype == "location":
+            loc = echo.get("location") or {}
+            return "📍 " + (loc.get("name") or loc.get("address") or "Konum gönderildi")
+        if mtype == "contacts":
+            return "👤 Kişi kartı gönderildi"
+        if mtype == "template":
+            return "📄 Şablon mesaj gönderildi"
+        return "[%s]" % mtype
+
+    # ------------------------------------------------------------------
     # Phone echoes -> Discuss (smb_message_echoes / message_echoes)
     # ------------------------------------------------------------------
     def _process_message_echoes(self, value):
@@ -875,6 +977,16 @@ class WhatsAppAccount(models.Model):
                 "whatsapp_inbound_msg_uid": uid,  # creates whatsapp.message and does NOT resend
             }
             mtype = echo.get("type") or "text"
+            if mtype == "reaction":
+                reaction = echo.get("reaction") or {}
+                if self._wacoex_apply_reaction(reaction.get("message_id"), reaction.get("emoji") or "",
+                                               channel, author):
+                    continue
+                if not reaction.get("emoji"):
+                    continue
+                kwargs["body"] = plaintext2html(reaction["emoji"])
+                channel.message_post(**kwargs)
+                continue
             if mtype == "text":
                 kwargs["body"] = plaintext2html((echo.get("text") or {}).get("body") or "")
             elif mtype in ("image", "video", "audio", "document", "sticker") and wa_api:
@@ -889,7 +1001,7 @@ class WhatsAppAccount(models.Model):
                 except Exception:  # noqa: BLE001
                     kwargs["body"] = _("[%s sent from the phone]") % mtype
             else:
-                kwargs["body"] = _("[%s sent from the phone]") % mtype
+                kwargs["body"] = plaintext2html(self._wacoex_echo_text(echo, mtype))
             channel.message_post(**kwargs)
 
     # ------------------------------------------------------------------
