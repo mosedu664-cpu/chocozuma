@@ -102,6 +102,15 @@ class CzPosWaDesk(models.AbstractModel):
         members = self.env["cz.loyalty.member"].sudo().search([("phone", "in", phones)])
         return {m.phone: m for m in members}
 
+    @staticmethod
+    def _cz_reactions(message):
+        """Emoji reactions on a message (customer ❤️ / shop 👍), in order, without repeats."""
+        seen = []
+        for reaction in (message.sudo().reaction_ids if "reaction_ids" in message._fields else []):
+            if reaction.content and reaction.content not in seen:
+                seen.append(reaction.content)
+        return seen
+
     def _cz_member_of_partner(self, channel, partner):
         """Wallet of a guest who hides their number (WhatsApp username): by the conversation's
         partner, else by the guest's BSUID on this account."""
@@ -215,6 +224,7 @@ class CzPosWaDesk(models.AbstractModel):
                 "wa_error": ((wa.failure_reason or "") if wa and "failure_reason" in wa._fields else "")[:200],
                 "tags": wa_text.classify(text) if direction == "in" and text else [],
                 "closer": bool(direction == "in" and text and wa_text.is_closer(text)),
+                "reactions": self._cz_reactions(m),
             })
         return {"messages": out, "has_more": has_more, "thread": thread._cz_thread_dict(),
                 "server_now": self._now_str()}
