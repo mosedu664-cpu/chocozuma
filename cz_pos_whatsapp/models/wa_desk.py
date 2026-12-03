@@ -190,7 +190,8 @@ class CzPosWaDesk(models.AbstractModel):
             domain.append(("id", "<", int(before_id)))
         messages = self.env["mail.message"].sudo().search(domain, order="id desc", limit=limit + 1)
         has_more = len(messages) > limit
-        messages = messages[:limit].sorted("id")
+        # shown in the order they were written (a late delivery keeps its WhatsApp time)
+        messages = messages[:limit].sorted(lambda m: (m.date or m.create_date, m.id))
         sent = {s.mail_message_id.id: s.employee_label for s in
                 self.env["cz.pos.wa.sent"].sudo().search([("mail_message_id", "in", messages.ids)])}
         internal_ids = Thread._cz_internal_partner_ids()
