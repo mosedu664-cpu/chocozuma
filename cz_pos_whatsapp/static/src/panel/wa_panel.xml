@@ -233,6 +233,10 @@
                                     <span t-esc="msgTime(m)"/>
                                     <svg t-if="tick" class="cz-wa-i cz-wa-tick" t-att-class="tick.cls" role="img" t-att-aria-label="tick.label"><use t-att-href="'#czwa-' + tick.icon"/></svg>
                                 </div>
+                                <div t-if="m.reactions and m.reactions.length" class="cz-wa-reacts" role="img"
+                                     t-att-aria-label="'Tepki: ' + m.reactions.join(' ')">
+                                    <t t-foreach="m.reactions" t-as="r" t-key="r_index"><span t-esc="r"/></t>
+                                </div>
                                 <button t-if="canMsgMenu(m)" class="cz-wa-chev" aria-label="Mesaj seçenekleri"
                                         t-on-click.stop="(ev) => this.h(() => this.openMsgMenu(m, ev))">
                                     <svg class="cz-wa-i cz-wa-i-sm" aria-hidden="true"><use href="#czwa-chev"/></svg>

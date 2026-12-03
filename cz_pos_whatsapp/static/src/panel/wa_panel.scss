@@ -1957,3 +1957,26 @@
         transition: none !important;
     }
 }
+
+/* Emoji reactions under a bubble (customer ❤️ / shop 👍), WhatsApp-like chip */
+.cz-wa-panel .cz-wa-bubble:has(.cz-wa-reacts) {
+    margin-bottom: 14px;
+}
+.cz-wa-panel .cz-wa-reacts {
+    position: absolute;
+    bottom: -13px;
+    left: 8px;
+    display: inline-flex;
+    gap: 2px;
+    padding: 1px 6px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    font-size: 13px;
+    line-height: 20px;
+    pointer-events: none;
+}
+.cz-wa-panel .cz-wa-out .cz-wa-reacts {
+    left: auto;
+    right: 8px;
+}
