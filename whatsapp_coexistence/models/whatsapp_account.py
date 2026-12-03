@@ -901,7 +901,30 @@ class WhatsAppAccount(models.Model):
             value = dict(value, messages=kept)
             if not kept and not value.get("statuses"):
                 return None
+        dates = self._wacoex_real_dates(value.get("messages") if isinstance(value, dict) else None)
+        if dates:
+            return super(WhatsAppAccount, self.with_context(wacoex_real_dates=dates))._process_messages(value)
         return super()._process_messages(value)
+
+    # A late delivery keeps its real time up to this delay; beyond it (an outage replayed hours
+    # later) the time of arrival is kept, so time-based rules (e.g. loyalty's 2-hour freshness)
+    # still treat it as new.
+    WACOEX_REAL_DATE_MAX_DELAY = 90 * 60
+
+    def _wacoex_real_dates(self, raw_messages):
+        """{wamid: naive UTC datetime} of messages that arrive late (>5 s) but not too late."""
+        now = fields.Datetime.now()
+        dates = {}
+        for raw in raw_messages or []:
+            uid, stamp = raw.get("id"), raw.get("timestamp")
+            try:
+                when = datetime.fromtimestamp(int(stamp), tz=timezone.utc).replace(tzinfo=None)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            delay = (now - when).total_seconds()
+            if uid and 5 < delay <= self.WACOEX_REAL_DATE_MAX_DELAY:
+                dates[uid] = when
+        return dates
 
     @classmethod
     def _wacoex_echo_text(cls, echo, mtype):
@@ -976,6 +999,9 @@ class WhatsAppAccount(models.Model):
                 "subtype_xmlid": "mail.mt_comment",
                 "whatsapp_inbound_msg_uid": uid,  # creates whatsapp.message and does NOT resend
             }
+            real_date = self._wacoex_real_dates([echo]).get(uid)
+            if real_date:
+                kwargs["date"] = real_date
             mtype = echo.get("type") or "text"
             if mtype == "reaction":
                 reaction = echo.get("reaction") or {}

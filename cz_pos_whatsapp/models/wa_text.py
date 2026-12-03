@@ -665,6 +665,20 @@ def new_state():
     }
 
 
+def _arrived_late(st, msg):
+    """True for a guest message written before our last reply, or a reply of ours written
+    before the guest's waiting question (both delivered out of order)."""
+    when = msg.get("date")
+    if not when:
+        return False
+    try:
+        if msg["dir"] == "in":
+            return bool(st.get("last_out_at")) and when < st["last_out_at"]
+        return bool(st.get("unanswered") and st.get("wait_since")) and when < st["wait_since"]
+    except TypeError:
+        return False
+
+
 def fold_thread_state(state, msg):
     """Apply one message to the thread state ("waiting for us" rule of DESIGN 2.2).
 
@@ -680,9 +694,20 @@ def fold_thread_state(state, msg):
     if msg["id"] <= (st.get("last_msg_id") or 0):
         return st
     st["last_msg_id"] = msg["id"]
-    st["last_activity_at"] = msg["date"]
     text = (msg.get("text") or "").strip()
     st["reopened"] = False
+    late = _arrived_late(st, msg)
+    if not st.get("last_activity_at") or not msg["date"] or msg["date"] >= st["last_activity_at"]:
+        st["last_activity_at"] = msg["date"]
+    if late:
+        # Written before the newest message of the other side but delivered after it (a retried
+        # delivery keeps its WhatsApp time): it neither reopens nor closes the conversation.
+        if msg["dir"] == "in" and (not st.get("last_in_at") or msg["date"] > st["last_in_at"]):
+            st["last_in_at"] = msg["date"]
+            st["last_in_msg_id"] = msg["id"]
+        if msg["dir"] != "in" and (not st.get("last_out_at") or msg["date"] > st["last_out_at"]):
+            st["last_out_at"] = msg["date"]
+        return st
     if msg["dir"] == "in":
         prev_in = st.get("last_in_at")
         prev_preview = st.get("preview") or ""
