@@ -28,6 +28,3 @@ pages only here, never in the website editor. Do not uninstall this module on
 production: the pages would keep their content but lose their CSS/JS files.
 See ``live/README.md`` and CLAUDE.md.
 
-TEMPORARY: ``controllers/capture.py`` (read-only copy route, staging only) is
-removed before Task 2 is merged to main.
-

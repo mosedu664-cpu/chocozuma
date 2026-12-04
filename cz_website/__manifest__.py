@@ -1,6 +1,6 @@
 {
     'name': 'Choco Zuma Website',
-    'version': '18.0.1.4.0',
+    'version': '18.0.1.4.1',
     'category': 'Website',
     'summary': 'Choco Zuma brand homepage with a B2B entrance, and branch pages',
     'author': 'Choco Zuma',
