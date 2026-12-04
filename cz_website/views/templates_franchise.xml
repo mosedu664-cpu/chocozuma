@@ -76,7 +76,13 @@
             <h1>KVKK Aydınlatma Metni</h1>
             <p>İşbu Aydınlatma Metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, veri sorumlusu sıfatıyla CHOCO ZUMA tarafından, kişisel verilerinizin işlenmesine ilişkin usul ve esaslar hakkında sizleri bilgilendirmek amacıyla hazırlanmıştır.</p>
             <h2>1. Veri Sorumlusu</h2>
-            <p>Veri Sorumlusu: CHOCO ZUMA</p>
+            <p>Veri sorumlusu: CHOCO ZUMA GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ</p>
+            <ul>
+                <li>Adres: Kayabaşı Mah. Kayaşehir Bul. Avrupa Konutları 1. Etap 1 Blok A Girişi No: 55EE, 34494 Başakşehir / İstanbul</li>
+                <li>Vergi dairesi ve numarası: Başakşehir V.D. · VKN 2091409363</li>
+                <li>MERSİS numarası: 0209140936300001</li>
+                <li>E-posta: <a href="mailto:info@chocozuma.com">info@chocozuma.com</a></li>
+            </ul>
             <h2>2. İşlenen Kişisel Veriler</h2>
             <p>İnternet sitemiz üzerinden yapılan franchise başvuruları ve iletişim talepleri kapsamında aşağıdaki kişisel veriler işlenebilir:</p>
             <ul>
@@ -93,15 +99,39 @@
                 <li>Sistem güvenliği ve yasal yükümlülüklerin yerine getirilmesi</li>
             </ul>
             <h2>4. Toplama Yöntemi ve Hukuki Sebep</h2>
-            <p>Kişisel verileriniz, internet sitemizde yer alan formlar, çerezler ve dijital altyapılar aracılığıyla elektronik ortamda toplanmaktadır. Verileriniz; açık rızanız, sözleşmenin kurulması veya ifası ve veri sorumlusunun meşru menfaatleri kapsamında işlenmektedir.</p>
+            <p>Kişisel verileriniz, internet sitemizde yer alan formlar aracılığıyla ve sitenin çalışması için zorunlu çerezlerle elektronik ortamda toplanmaktadır. Verileriniz; açık rızanız, sözleşmenin kurulması veya ifası ve veri sorumlusunun meşru menfaatleri kapsamında işlenmektedir.</p>
             <h2>5. Çerezler ve Analitik Araçlar</h2>
-            <p>Site performansının ölçülmesi ve geliştirilmesi amacıyla, çerez kullanmayan ve Avrupa Birliği’ndeki sunucularda çalışan Plausible Analytics kullanılmaktadır.</p>
+            <p>İnternet sitemiz yalnızca çalışması için zorunlu olan şu çerezleri kullanır:</p>
+            <ul>
+                <li><strong>session_id</strong>: oturum çerezi; sitede gezinmenizi, sepetinizi ve üye girişinizi sürdürür.</li>
+                <li><strong>frontend_lang</strong>: sitenin hangi dilde gösterileceğini hatırlar.</li>
+                <li><strong>tz</strong>: tarih ve saatlerin doğru gösterilmesi için tarayıcınızın saat dilimini hatırlar.</li>
+            </ul>
+            <p>Reklam veya pazarlama çerezi kullanılmaz. Site performansını ölçmek için kullanılan Plausible Analytics çerez kullanmaz, kişisel veri toplamaz ve Avrupa Birliği’ndeki sunucularda çalışır; yalnızca anonim ve toplu ziyaret istatistikleri üretir.</p>
             <h2>6. Yurt İçi ve Yurt Dışı Aktarım</h2>
             <p>Kişisel verileriniz; yetkili kamu kurumları ve teknik hizmet sağlayıcılarla paylaşılabilir. Ayrıca internet sitemizin altyapı sağlayıcısı Odoo S.A.’nın (Odoo.sh barındırma hizmeti) ve Plausible Analytics’in yurt dışında bulunan sunucularında saklanabilir ve işlenebilir. WhatsApp üzerinden bizimle iletişime geçmeniz halinde, yazışmalarınız WhatsApp altyapısı üzerinden iletilir.</p>
             <h2>7. Saklama Süresi</h2>
             <p>Kişisel verileriniz, ilgili mevzuatta öngörülen süreler boyunca saklanır ve süre sonunda silinir, yok edilir veya anonim hale getirilir.</p>
             <h2>8. İlgili Kişi Hakları</h2>
-            <p>KVKK’nın 11. maddesi kapsamında; kişisel verilerinizle ilgili bilgi talep etme, düzeltme, silme ve itiraz etme haklarına sahipsiniz.</p>
+            <p>KVKK’nın 11. maddesi uyarınca, veri sorumlusuna başvurarak:</p>
+            <ol type="a">
+                <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme,</li>
+                <li>Kişisel verileriniz işlenmişse buna ilişkin bilgi talep etme,</li>
+                <li>Kişisel verilerinizin işlenme amacını ve bunların amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+                <li>Yurt içinde veya yurt dışında kişisel verilerinizin aktarıldığı üçüncü kişileri bilme,</li>
+                <li>Kişisel verilerinizin eksik veya yanlış işlenmiş olması hâlinde bunların düzeltilmesini isteme ve bu kapsamda yapılan işlemin kişisel verilerinizin aktarıldığı üçüncü kişilere bildirilmesini isteme,</li>
+                <li>KVKK ve ilgili diğer kanun hükümlerine uygun olarak işlenmiş olmasına rağmen, işlenmesini gerektiren sebeplerin ortadan kalkması hâlinde kişisel verilerinizin silinmesini veya yok edilmesini isteme ve bu kapsamda yapılan işlemin kişisel verilerinizin aktarıldığı üçüncü kişilere bildirilmesini isteme,</li>
+                <li>İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonucun ortaya çıkmasına itiraz etme,</li>
+                <li>Kişisel verilerinizin kanuna aykırı olarak işlenmesi sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme</li>
+            </ol>
+            <p>haklarına sahipsiniz.</p>
+            <h2>9. Başvuru Yöntemi</h2>
+            <p>Bu haklarınıza ilişkin taleplerinizi;</p>
+            <ul>
+                <li>yazılı olarak ve ıslak imzalı şekilde, kimliğinizi tespit edici belgelerle birlikte Kayabaşı Mah. Kayaşehir Bul. Avrupa Konutları 1. Etap 1 Blok A Girişi No: 55EE, 34494 Başakşehir / İstanbul adresine elden veya posta yoluyla, ya da</li>
+                <li><a href="mailto:info@chocozuma.com">info@chocozuma.com</a> adresine e-posta ile</li>
+            </ul>
+            <p>iletebilirsiniz. Talebiniz, niteliğine göre en kısa sürede ve en geç otuz (30) gün içinde ücretsiz olarak sonuçlandırılır.</p>
         </t>
     </template>
 
@@ -113,9 +143,7 @@
             <p>Kişisel verilerimin; başvurularımın değerlendirilmesi, iletişim kurulması ve ilgili iş süreçlerinin yürütülmesi amacıyla işlenmesini kabul ediyorum.</p>
             <h2>2. Yurt Dışına Aktarım</h2>
             <p>Kişisel verilerimin; internet sitesinin altyapı sağlayıcısı Odoo S.A. (Odoo.sh barındırma hizmeti) ve Plausible Analytics gibi yurt dışında bulunan altyapılarda, WhatsApp üzerinden iletişime geçmem halinde ise WhatsApp altyapısında saklanabileceğini ve işlenebileceğini biliyorum. Bu kapsamda, kişisel verilerimin yurt dışına aktarılmasına açık rızam ile onay veriyorum.</p>
-            <h2>3. Analitik ve Ölçüm Araçları</h2>
-            <p>Çerez kullanmayan Plausible Analytics aracılığıyla elde edilen ziyaret istatistiklerinin, site performansının ölçülmesi ve geliştirilmesi amacıyla kullanılmasını kabul ediyorum.</p>
-            <h2>4. Rızanın Geri Alınması</h2>
+            <h2>3. Rızanın Geri Alınması</h2>
             <p>Açık rızamı dilediğim zaman geri alabileceğimi ve bu durumun, geri alma tarihinden önce gerçekleştirilen işlemleri etkilemeyeceğini biliyorum.</p>
         </t>
     </template>
