@@ -189,9 +189,25 @@
         "tr_TR"
       ],
       "untouched_langs": []
+    },
+    {
+      "key": "portal.user_sign_in",
+      "id": 4008,
+      "file": "views/4008-sign-in.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": [
+        "ar_SY"
+      ]
     }
   ],
   "website_fields": [
+    {
+      "field": "custom_code_head",
+      "file": "website/custom_code_head.html"
+    },
     {
       "field": "custom_code_footer",
       "file": "website/custom_code_footer.html"
@@ -232,6 +248,20 @@
       "mimetype": "text/css",
       "file": "assets/cz-deneme-kutusu-v3.css",
       "replaces_attachment": 24435
+    },
+    {
+      "xmlid": "live_asset_cz_checkout_css",
+      "name": "cz-checkout.css",
+      "mimetype": "text/css",
+      "file": "assets/cz-checkout.css",
+      "replaces_attachment": 24372
+    },
+    {
+      "xmlid": "live_asset_cz_checkout_js",
+      "name": "cz-checkout.js",
+      "mimetype": "application/javascript",
+      "file": "assets/cz-checkout.js",
+      "replaces_attachment": 24373
     }
   ]
 }

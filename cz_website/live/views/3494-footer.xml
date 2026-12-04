@@ -17,7 +17,7 @@
   <div class="czf-clock" id="czfClock">
     <span class="dot"/>
     <span class="t" id="czfClockT">Sipariş kapanışı her gün 14:00 · teslimat ertesi gün, bölge gününüzde</span>
-    <a href="/#teslimat">Teslimat günlerim →</a>
+    <a href="/b2b#teslimat">Teslimat günlerim →</a>
   </div>
 
   <div class="czf-grid">
@@ -50,7 +50,7 @@
         <a href="/my/home">Giriş · fiyatlarım</a>
         <a href="/my/orders">Siparişlerim</a>
         <a href="/my/invoices">Faturalarım</a>
-        <a href="/#teslimat">Teslimat günleri</a>
+        <a href="/b2b#teslimat">Teslimat günleri</a>
         <a href="/iletisim">İletişim</a>
       </nav>
     </details>

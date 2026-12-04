@@ -25,6 +25,15 @@ class Website(models.Model):
             self.env['cz.website.live']._cz_apply_live_site()
         return res
 
+    def _cz_contract_uid(self):
+        """The current user's id if their company is a contract customer, else False.
+        Rendered in the page body (never in the cached <head>), so each user only
+        ever sees their own id, and only when the answer is yes."""
+        user = self.env.user
+        if user._is_public():
+            return False
+        return user.id if user.sudo().partner_id.commercial_partner_id.cz_contract else False
+
     def _cz_sync_menu(self):
         """Keep the top menu in step with the homepage switch:
         add or remove the "Isletmeler icin" entry and point the old

@@ -1,6 +1,6 @@
 {
     'name': 'Choco Zuma Website',
-    'version': '18.0.1.4.3',
+    'version': '18.0.1.5.0',
     'category': 'Website',
     'summary': 'Choco Zuma brand homepage with a B2B entrance, and branch pages',
     'author': 'Choco Zuma',
@@ -18,6 +18,8 @@
         'views/templates_home.xml',
         'views/templates_branch.xml',
         'views/cz_snapshot_views.xml',
+        'views/res_partner_views.xml',
+        'views/templates_fixes.xml',
         'data/cz_live_site_data.xml',
     ],
     'assets': {

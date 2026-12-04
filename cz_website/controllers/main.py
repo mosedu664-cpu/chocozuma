@@ -1,6 +1,9 @@
 from odoo import http
+from odoo.addons.account.controllers.terms import TermsController
 from odoo.addons.website.controllers.main import Website
 from odoo.http import request
+
+TERMS_URL = '/satis-sozlesmesi'
 
 
 def sitemap_branches(env, rule, qs):
@@ -67,3 +70,12 @@ class CzWebsite(Website):
             'website_meta_description': (
                 f"Choco Zuma {branch.name}: {branch.address or ''}. {branch.hours or ''}"),
         })
+
+
+class CzTerms(TermsController):
+
+    @http.route('/terms', type='http', auth='public', website=True, sitemap=False)
+    def terms_conditions(self, **kwargs):
+        """Odoo's own /terms page is empty for us (an error page). Product pages and
+        the checkout link to it, so it points to the sales contract instead."""
+        return request.redirect(TERMS_URL, code=301)

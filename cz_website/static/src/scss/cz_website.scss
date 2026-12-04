@@ -1,11 +1,12 @@
 /* Choco Zuma website pages from cz_website (brand homepage, branches).
    Design system of the live B2B site: tokens of .hp / .dk, Playfair Display
-   headings from the theme, Jost body text served from this module under the
-   name 'CZ Jost', so the live pages (which ask for 'Jost') are not changed.
+   headings from the theme, Jost body text served from this module. The
+   @font-face rules are global on purpose: the live pages ask for 'Jost' too
+   and get it from here (they never loaded it before, 4 Dec 2026).
    Every rule is scoped under .czw, so no other page changes. */
 
 @font-face {
-    font-family: 'CZ Jost';
+    font-family: 'Jost';
     font-style: normal;
     font-weight: 400 700;
     font-display: swap;
@@ -13,7 +14,7 @@
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-    font-family: 'CZ Jost';
+    font-family: 'Jost';
     font-style: normal;
     font-weight: 400 700;
     font-display: swap;
@@ -32,7 +33,7 @@
     --bg2: #FCE4CB;
     --card: #FFFDF9;
     --line: rgba(199, 126, 30, .2);
-    font-family: 'CZ Jost', system-ui, sans-serif;
+    font-family: 'Jost', system-ui, sans-serif;
     color: var(--ink);
     background: var(--bg1);
     overflow: hidden;
@@ -57,6 +58,8 @@
     .czw-btn-s { background: transparent; color: var(--deep) !important; border: 1.6px solid rgba(199, 126, 30, .5); }
     .czw-btn-lg { padding: 17px 30px; }
     .czw-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .czw-cta-note { margin: 14px 0 0; font-size: .95rem; color: var(--ink2); }
+    .czw-cta-note a { color: var(--deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 
     .czw-sec { padding: clamp(48px, 6vw, 90px) 0; }
     .czw-hd { text-align: center; max-width: 720px; margin: 0 auto 30px; }

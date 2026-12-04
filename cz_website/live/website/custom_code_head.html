@@ -1,0 +1,15 @@
+<script>
+window.CZ = {
+  /* Sipariş kuralları (standart müşteriler) */
+  MIN:      5000,   /* minimum sipariş tutarı ₺ (KDV hariç) */
+  BEDAVA:   0,      /* teslimat her zaman ücretsiz (24.10.2026) */
+  TESLIMAT: 0,      /* teslimat ücreti yok */
+
+  /* ANLAŞMALI MÜŞTERİLER — müşteri kartında Satış sekmesindeki "Anlaşmalı müşteri" kutusu.
+     Liste burada tutulmaz: sayfa, giriş yapan kullanıcı anlaşmalıysa yalnız onu ekler. */
+  ANLASMALI: []
+};
+</script>
+<!-- CZ sepet/checkout/onay tasarımı (yalnız /shop/cart, checkout, payment, confirmation sayfalarında devreye girer) -->
+<link rel="stylesheet" href="/web/content/cz_website.live_asset_cz_checkout_css/cz-checkout.css?v=5"/>
+<script src="/web/content/cz_website.live_asset_cz_checkout_js/cz-checkout.js?v=5" defer="defer"></script>

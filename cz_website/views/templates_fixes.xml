@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo's Turkish text for the keyboard skip link is misspelt ("İçereği Atla"). -->
+    <template id="cz_skip_link" name="CZ skip link text" inherit_id="portal.frontend_layout">
+        <xpath expr="//a[hasclass('o_skip_to_content')]" position="replace">
+            <a class="o_skip_to_content btn btn-primary rounded-0 visually-hidden-focusable position-absolute start-0" href="#wrap" groups="!base.group_user">İçeriğe Atla</a>
+        </xpath>
+    </template>
+</odoo>

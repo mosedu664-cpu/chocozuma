@@ -190,6 +190,23 @@ class CzWebsiteLive(models.AbstractModel):
             if match:
                 website.with_context(cz_live_init=True).cz_iban = match.group(1)
 
+    def _cz_import_contract_list(self, website):
+        """Contract customers used to be a list of user ids in custom_code_head
+        (window.CZ.ANLASMALI). Before that head is replaced by the repository
+        version, tick "Anlaşmalı müşteri" on the companies of those users."""
+        head = self._cz_read('website', website.id, 'custom_code_head') or ''
+        match = re.search(r'ANLASMALI\s*:\s*\[(.*?)\]', head, re.DOTALL)
+        if not match:
+            return
+        body = re.sub(r'/\*.*?\*/|//[^\n]*', '', match.group(1), flags=re.DOTALL)
+        uids = [int(x) for x in re.findall(r'\d+', body)]
+        users = self.env['res.users'].sudo().with_context(active_test=False).browse(uids).exists()
+        partners = users.partner_id.commercial_partner_id.filtered(lambda p: not p.cz_contract)
+        if partners:
+            partners.write({'cz_contract': True})
+            _logger.info('cz_website: %s contract customer(s) moved from custom_code_head to the '
+                         '"Anlaşmalı müşteri" box.', len(partners))
+
     def _cz_values(self, website):
         digits = re.sub(r'\D', '', website.cz_whatsapp or '')
         if not re.fullmatch(r'90\d{10}', digits) or not website.cz_iban:
@@ -206,6 +223,7 @@ class CzWebsiteLive(models.AbstractModel):
             _logger.info('cz_website: live site views not found in this database, nothing written.')
             return
         self._cz_init_settings(website)
+        self._cz_import_contract_list(website)
         values = self._cz_values(website)
         if not values:
             _logger.warning('cz_website: WhatsApp number or IBAN missing in Website settings; '
