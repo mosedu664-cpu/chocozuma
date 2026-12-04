@@ -1,7 +1,7 @@
 # Choco Zuma — working guide for Claude
 
 ## Status (update at the end of every session; start every summary to Mo from here)
-Last update: 2026-12-04 (end of session).
+Last update: 2026-12-04 (second session, evening).
 - Done:
   - Tasks 1 and 2: `cz_website` merged to production (5499b10). The live B2B site lives in the repository; production matched staging after the merge.
   - Batch 1, on staging (`cz_website` 18.0.1.5.2, upgraded and checked as visitor and as TEST Kafe at phone width, no JS errors):
@@ -12,7 +12,15 @@ Last update: 2026-12-04 (end of session).
     - "Giriş" label, "İçeriğe Atla" skip link, `/b2b#teslimat` links.
     - Brand homepage on (also switches on by itself on production at merge); tasting box in 1 tap (link under the hero buttons) or 2 taps via "İşletmeler için".
     - `b2b.chocozuma.com` → `www` 301 code for public pages only, inactive until the website domain is set (tested locally).
+  - Batch 1 additions (`cz_website` 18.0.1.6.2, checked on staging as visitor at phone width, no JS errors):
+    - Public B2B prices (Mo, decision 1): setting "Fiyatlar herkese açık" + "Ziyaretçi fiyat listesi" (B2B Base, set by migration). Visitors see box and per-piece price with "KDV hariç · toptan fiyat" on /b2b, /shop, product pages; no add to cart (server refuses). Members keep their own pricelist; the visitor pricelist is dropped from the session at login. Rollback: untick the setting.
+    - Brand homepage switches on by itself only on staging; production keeps the B2B landing at `/` until Mo switches it on on domain day.
+    - Footer: "Yarın sabah" heading and daily 14:00 countdown removed.
+    - Contacts filter "Anlaşmalı müşteri" (to check the tick after the merge).
+  - Croissant photo: the cheese croissant photo is already the hero of the brand homepage and the B2B landing.
 - In progress: nothing half-built. Branches `staging` and `claude/kind-wright-buina4` are identical and pushed.
+- Decision 2 (delivery date promise): analysis sent to Mo 2026-12-04, waiting for his answers before building. Lead time 3 days must be a Website setting.
+- "What the café earns": proposal sent (suggested shelf price per piece entered by Mo on the product), nothing built.
 - Next:
   1. Mo checks staging on his phone, then merges Batch 1 (backup first; never 19:30–22:30). The merge adds the `cz_contract` column on `res_partner` and restarts the server briefly. After the merge: read-only comparison of production.
   2. Batch 2, starting with tasting box follow-up (CRM task + WhatsApp alert on each request, reminder 3 days after delivery) and the funnel view in Odoo.

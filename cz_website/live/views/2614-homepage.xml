@@ -2,7 +2,7 @@
     <t t-call="website.layout">
         <t t-set="pageName" t-value="'homepage'"/>
         <div id="wrap" class="oe_structure">
-            <link rel="stylesheet" href="/web/content/cz_website.live_asset_cz_home_css/cz-home.css?v=4"/>
+            <link rel="stylesheet" href="/web/content/cz_website.live_asset_cz_home_css/cz-home.css?v=5"/>
 <div class="hp" id="hp" lang="tr">
   <section class="hp-hero">
     <div class="w g">
