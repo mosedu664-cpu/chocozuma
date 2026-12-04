@@ -1,10 +1,10 @@
 /* CHOCO ZUMA · sepet → teslimat → onay → teşekkür  v1
    Yalnız html.cz-co (sepet/checkout/ödeme/onay sayfaları) altında çalışır. */
 html.cz-co{--cz-ink:#231A11;--cz-ink2:#6E5A47;--cz-mut:#8A7460;--cz-amber:#E8A33D;--cz-deep:#C77E1E;--cz-line:rgba(199,126,30,.18);--cz-card:#fff;--cz-soft:#FBF4EA}
-html.cz-co .o_website_sale_checkout{font-family:Lato,system-ui,sans-serif;color:var(--cz-ink)}
+html.cz-co .o_website_sale_checkout{font-family:Jost,system-ui,sans-serif;color:var(--cz-ink)}
 /* Odoo sihirbazı gizlenir, yerine CZ adım çubuğu */
 html.cz-co .o_wizard{display:none!important}
-.cz-steps{display:flex;align-items:center;gap:0;margin:6px 0 22px;padding:0;list-style:none;font-family:Lato,system-ui,sans-serif}
+.cz-steps{display:flex;align-items:center;gap:0;margin:6px 0 22px;padding:0;list-style:none;font-family:Jost,system-ui,sans-serif}
 .cz-steps li{display:flex;align-items:center;gap:8px;flex:0 0 auto;font-size:13px;font-weight:700;color:#B5A28E;white-space:nowrap}
 .cz-steps li .d{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#F1E6D6;color:#A08A72;flex:0 0 26px}
 .cz-steps li.on{color:var(--cz-ink)}
@@ -26,14 +26,14 @@ html.cz-co #cart_products{gap:10px}
 html.cz-co .o_cart_product{background:var(--cz-card);border:1px solid var(--cz-line)!important;border-radius:16px;padding:12px!important;gap:12px!important}
 html.cz-co .o_cart_product>div:first-child{width:64px!important;flex:0 0 64px}
 html.cz-co .o_cart_product img{width:64px;height:64px;object-fit:cover;border-radius:12px!important}
-html.cz-co .o_cart_product h6{font-family:Lato,system-ui,sans-serif!important;font-size:14px!important;font-weight:800!important;line-height:1.3;color:var(--cz-ink)!important}
+html.cz-co .o_cart_product h6{font-family:Jost,system-ui,sans-serif!important;font-size:14px!important;font-weight:800!important;line-height:1.3;color:var(--cz-ink)!important}
 html.cz-co .o_cart_product .text-muted.small{font-size:11.5px!important;line-height:1.4;color:var(--cz-mut)!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
 html.cz-co .o_cart_product .js_delete_product.btn{background:none!important;border:0!important;padding:4px 0!important;color:#B5A28E!important;font-size:13px}
-html.cz-co .o_cart_product .js_delete_product.btn:after{content:" Kaldır";font-family:Lato,system-ui,sans-serif;font-size:12px}
+html.cz-co .o_cart_product .js_delete_product.btn:after{content:" Kaldır";font-family:Jost,system-ui,sans-serif;font-size:12px}
 html.cz-co .o_cart_product .css_quantity{border:1px solid var(--cz-line);border-radius:10px;overflow:hidden;background:var(--cz-soft);flex-wrap:nowrap;width:auto!important}
 html.cz-co .o_cart_product .css_quantity .btn{padding:4px 9px!important;color:var(--cz-ink)!important;border:0!important}
 html.cz-co .o_cart_product .css_quantity input{width:34px!important;min-width:34px;padding:4px 0!important;text-align:center;font-weight:800;background:transparent!important;border:0!important;font-size:14px}
-html.cz-co .o_cart_product [name=website_sale_cart_line_price]{font-family:Lato,system-ui,sans-serif!important;font-size:15px!important;font-weight:800!important}
+html.cz-co .o_cart_product [name=website_sale_cart_line_price]{font-family:Jost,system-ui,sans-serif!important;font-size:15px!important;font-weight:800!important}
 html.cz-co .o_cart_product [name=website_sale_cart_line_price] small{font-size:11px!important;font-weight:600;color:var(--cz-mut)!important}
 
 /* özet kartı */
@@ -49,7 +49,7 @@ html.cz-co form[name=coupon_code].cz-kapali{display:none}
 .cz-kod:hover{text-decoration:underline!important}
 
 /* ana butonlar */
-html.cz-co a[name=website_sale_main_button],html.cz-co button[name=o_payment_submit_button],html.cz-co .o_website_sale_checkout .btn-primary{background:linear-gradient(120deg,var(--cz-amber),var(--cz-deep))!important;border:0!important;color:#fff!important;font-family:Lato,system-ui,sans-serif!important;font-weight:800!important;font-size:15px!important;letter-spacing:.01em;border-radius:14px!important;padding:14px 22px!important;box-shadow:0 8px 22px rgba(199,126,30,.28)!important}
+html.cz-co a[name=website_sale_main_button],html.cz-co button[name=o_payment_submit_button],html.cz-co .o_website_sale_checkout .btn-primary{background:linear-gradient(120deg,var(--cz-amber),var(--cz-deep))!important;border:0!important;color:#fff!important;font-family:Jost,system-ui,sans-serif!important;font-weight:800!important;font-size:15px!important;letter-spacing:.01em;border-radius:14px!important;padding:14px 22px!important;box-shadow:0 8px 22px rgba(199,126,30,.28)!important}
 html.cz-co a[name=website_sale_main_button]:hover,html.cz-co button[name=o_payment_submit_button]:hover{filter:brightness(1.04)}
 html.cz-co button[name=o_payment_submit_button]:disabled{opacity:.55;box-shadow:none!important}
 html.cz-co .o_website_sale_checkout .opacity-75 hr{opacity:.25}
@@ -64,7 +64,7 @@ html.cz-co .o_website_sale_checkout .row.flex-nowrap::-webkit-scrollbar,html.cz-
 html.cz-co #o_delivery_methods .list-group-item,html.cz-co #payment_method .list-group-item{border-radius:14px!important;border-color:var(--cz-line)!important}
 
 /* teslimat günü kartı */
-.cz-gun{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#F2FAF8,#E6F2F1);border:1px solid rgba(47,110,106,.25);border-radius:16px;padding:14px 16px;margin:0 0 18px;font-family:Lato,system-ui,sans-serif;color:#1F4B48}
+.cz-gun{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#F2FAF8,#E6F2F1);border:1px solid rgba(47,110,106,.25);border-radius:16px;padding:14px 16px;margin:0 0 18px;font-family:Jost,system-ui,sans-serif;color:#1F4B48}
 .cz-gun .i{flex:0 0 36px;height:36px;border-radius:10px;background:#2F6E6A;color:#fff;display:grid;place-items:center;font-size:18px}
 .cz-gun b{display:block;font-size:15px;font-weight:800;color:#163A37;margin-bottom:2px}
 .cz-gun span{display:block;font-size:12.5px;line-height:1.45;color:#3F6A66}
@@ -74,13 +74,13 @@ html.cz-co #o_delivery_methods .list-group-item,html.cz-co #payment_method .list
 .cz-gun.x span{color:var(--cz-ink2)}
 
 /* güven satırı */
-.cz-guven{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:14px 0 0;font-size:12px;color:var(--cz-mut);font-family:Lato,system-ui,sans-serif}
+.cz-guven{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:14px 0 0;font-size:12px;color:var(--cz-mut);font-family:Jost,system-ui,sans-serif}
 .cz-guven span:before{content:"✓ ";color:#2F6E6A;font-weight:800}
 
 /* sepet sayfasında footer satış kartı gizli (odak) */
 html.cz-co .czf-cta{display:none!important}
 /* boş sepet */
-.cz-bos{text-align:center;padding:34px 18px;background:var(--cz-card);border:1px solid var(--cz-line);border-radius:20px;font-family:Lato,system-ui,sans-serif}
+.cz-bos{text-align:center;padding:34px 18px;background:var(--cz-card);border:1px solid var(--cz-line);border-radius:20px;font-family:Jost,system-ui,sans-serif}
 .cz-bos .e{font-size:40px;line-height:1;margin-bottom:10px}
 .cz-bos b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;margin-bottom:6px;color:var(--cz-ink)}
 .cz-bos p{color:var(--cz-ink2);font-size:14px;margin:0 0 16px}
@@ -90,13 +90,13 @@ html.cz-co .oe_cart .alert-info.cz-gizle{display:none!important}
 html.cz-co #o_cart_summary .d-flex.flex-column.mb-5{margin-bottom:0!important}
 html.cz-co .cz-kod{display:block;margin:10px 0 0}
 /* düzeltme 2 */
-html.cz-co .o_website_sale_checkout .card,html.cz-co .o_website_sale_checkout .card a{font-family:Lato,system-ui,sans-serif!important}
+html.cz-co .o_website_sale_checkout .card,html.cz-co .o_website_sale_checkout .card a{font-family:Jost,system-ui,sans-serif!important}
 html.cz-co .o_website_sale_checkout .card h5,html.cz-co .o_website_sale_checkout .card strong{font-size:15px}
 /* teşekkür */
 html.cz-co4 .oe_cart>.d-flex.justify-content-between,html.cz-co4 .oe_cart>.mb-4{display:none!important}
 html.cz-gizle-tx .oe_cart>h4.text-start,html.cz-gizle-tx .oe_cart>table.table,html.cz-gizle-tx .oe_website_sale_tx_status{display:none!important}
 @media(max-width:991.98px){html.cz-co4 .o_website_sale_checkout .row>.oe_cart{order:1}html.cz-co4 #o_wsale_total_accordion{order:2;margin-top:6px}}
-html.cz-co .c4-onay,html.cz-co .c4-onay .btn,html.cz-co .c4-onay .alici,html.cz-co .c4-onay .ipucu{font-family:Lato,system-ui,sans-serif!important}
+html.cz-co .c4-onay,html.cz-co .c4-onay .btn,html.cz-co .c4-onay .alici,html.cz-co .c4-onay .ipucu{font-family:Jost,system-ui,sans-serif!important}
 html.cz-co .c4-onay .ust h3{color:#fff!important;font-size:1.3rem!important;line-height:1.25}
 html.cz-co .c4-onay .no{white-space:nowrap;word-break:normal;overflow-x:auto;text-align:center;font-size:14px!important;letter-spacing:0!important;scrollbar-width:none}
 html.cz-co .c4-onay .btn{border-radius:14px!important;font-size:15px!important;letter-spacing:.01em!important;font-weight:800!important}
@@ -108,7 +108,7 @@ html.cz-co4 .oe_cart>.card{border-radius:16px!important}
 html.cz-co .c4-onay .ust,html.cz-co .c4-onay .ust .tx{text-align:left!important}
 html.cz-co .c4-onay .ust h3{margin-top:4px!important}
 html.cz-co4 #oe_structure_website_sale_confirmation_1 section{padding-top:0!important}
-.cz-son{display:flex;gap:10px;margin:16px 0 8px;font-family:Lato,system-ui,sans-serif}
+.cz-son{display:flex;gap:10px;margin:16px 0 8px;font-family:Jost,system-ui,sans-serif}
 .cz-son a{flex:1 1 0;text-align:center;padding:13px 14px;border-radius:14px;font-weight:800;font-size:14px;text-decoration:none!important}
 .cz-son .a{background:linear-gradient(120deg,#E8A33D,#C77E1E);color:#fff!important}
 .cz-son .b{background:#fff;border:1.5px solid rgba(199,126,30,.35);color:#9A5F12!important}
