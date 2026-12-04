@@ -1,0 +1,107 @@
+# =====================================================================
+# chocozuma.com (bare domain) on Hostinger: every request -> www.chocozuma.com
+# Generated from cz_website/models/ir_http.py (WP_REDIRECTS), 4 Dec 2026.
+# Redirects only: WordPress is switched off after domain day.
+#
+# BEFORE pasting: download the current public_html/.htaccess from Hostinger
+# File Manager and keep it as .htaccess-wordpress-backup-2026-12-04.
+# ROLLBACK: put that backup back as .htaccess.
+#
+# Paste ONLY after www.chocozuma.com already opens the Odoo site, and only
+# with Mo's written yes.
+#   - /.well-known/ is left untouched (SSL certificate renewal)
+#   - old WordPress pages: 301 to their new page on www.chocozuma.com
+#     (query strings such as ?utm_source=... are kept)
+#   - robots.txt, sitemaps, favicon: 301 to the www versions
+#   - any other path: 301 to https://www.chocozuma.com/
+# Rules apply only to the host chocozuma.com: if www.chocozuma.com still
+# reaches Hostinger (old DNS cache) nothing is redirected, so no loop.
+# E-mail (Titan, MX/SPF/DKIM/DMARC) is DNS and is not affected by this file.
+# =====================================================================
+
+Options -MultiViews
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# SSL certificate renewal: untouched
+RewriteRule ^\.well-known/ - [L]
+
+# --- robots, sitemaps, icon
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^robots\.txt$ https://www.chocozuma.com/robots.txt [R=301,L]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^(.*sitemap.*\.xml|sitemap\.rss)$ https://www.chocozuma.com/sitemap.xml [R=301,L]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^favicon\.ico$ https://www.chocozuma.com/favicon.ico [R=301,L]
+
+# --- old WordPress pages -> new pages
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^$ https://www.chocozuma.com/ [R=301,L]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^about/?$ https://www.chocozuma.com/hakkimizda [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^subelerimiz/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^choco-zuma-l-mobile/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^choco-zuma-l-mobile-kayasehir/?$ https://www.chocozuma.com/sube/kayasehir [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^choco-zuma-l-mobile-metrokent/?$ https://www.chocozuma.com/sube/metrokent [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^choco-zuma-l-mobile-golet/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^choco-zuma-l-mobile-atakent/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^choco-zuma-l-mobile-beylikduzu/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^choco-zuma-l-mobile-karakoy/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^drinks/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^extra/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^menu-2/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^menu-final/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^menu-sec-2/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^menu-sec-3/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^menu-sec-4/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^menu-sec-5/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^price-list/?$ https://www.chocozuma.com/subelerimiz [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^franchise/?$ https://www.chocozuma.com/franchise [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^franchise-thank-you/?$ https://www.chocozuma.com/franchise [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^hiring_old/?$ https://www.chocozuma.com/iletisim [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^karyier/?$ https://www.chocozuma.com/iletisim [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^kariyer-thank-you/?$ https://www.chocozuma.com/iletisim [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^kvkk/?$ https://www.chocozuma.com/basvuru-kvkk [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^kvkk-onay/?$ https://www.chocozuma.com/basvuru-acik-riza [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^our-products/?$ https://www.chocozuma.com/b2b [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^packges/?$ https://www.chocozuma.com/b2b [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^store/?$ https://www.chocozuma.com/b2b [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^logisitcs/?$ https://www.chocozuma.com/b2b#teslimat [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^yonetim/?$ https://www.chocozuma.com/? [R=301,L]
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^kariyer/?$ https://www.chocozuma.com/iletisim [R=301,L,NE]
+
+# --- everything else -> new homepage
+RewriteCond %{HTTP_HOST} ^chocozuma\.com$ [NC]
+RewriteRule ^ https://www.chocozuma.com/? [R=301,L]
+</IfModule>

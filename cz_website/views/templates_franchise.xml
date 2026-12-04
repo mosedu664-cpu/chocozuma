@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Franchise application: a CRM lead through Odoo's own website form route. -->
+    <template id="franchise" name="Choco Zuma franchise">
+        <t t-call="website.layout">
+            <div id="wrap" class="czw czw-fr">
+                <section class="czw-sec">
+                    <div class="czw-w czw-narrow">
+                        <div class="czw-hd">
+                            <span class="czw-kick"><i></i> Franchise</span>
+                            <h1>Choco Zuma <em>franchise başvurusu</em></h1>
+                            <p>Choco Zuma'yı bir iş ortağı olarak düşündüğünüz için teşekkür ederiz.</p>
+                            <p>Choco Zuma'da etik iş uygulamalarına derin bir bağlılık içindeyiz. Ortaklarımıza, müşterilerimize ve çevremizdeki topluluğa karşı sorumluluklarımızın farkındayız. Destek ekibimiz, ortaklarımıza başarı ve büyüme deneyimi sunmaya adanmıştır.</p>
+                        </div>
+
+                        <form id="czFrForm" class="czw-form" novalidate="novalidate">
+                            <label>Ad Soyad *<input type="text" name="fr_ad" autocomplete="name" required="required"/></label>
+                            <label>E-posta *<input type="email" name="fr_mail" autocomplete="email" placeholder="ornek@email.com" required="required"/></label>
+                            <label>Cep telefonu *<input type="tel" name="fr_tel" autocomplete="tel" placeholder="+90 5XX XXX XX XX" required="required"/></label>
+                            <label>Bütçeniz *
+                                <select name="fr_butce" required="required">
+                                    <option value="">Bütçenizi seçin</option>
+                                    <option>200.000-250.000 $</option>
+                                    <option>250.000 $ +</option>
+                                </select>
+                            </label>
+                            <fieldset>
+                                <legend>Mağaza için konum belirlediniz mi? *</legend>
+                                <label class="czw-radio"><input type="radio" name="fr_konum" value="Evet, konumum hazır" required="required"/> Evet, konumum hazır</label>
+                                <label class="czw-radio"><input type="radio" name="fr_konum" value="Birkaç seçenek var"/> Birkaç seçenek var</label>
+                                <label class="czw-radio"><input type="radio" name="fr_konum" value="Henüz aramaya başlamadım"/> Henüz aramaya başlamadım</label>
+                                <label class="czw-radio"><input type="radio" name="fr_konum" value="Sadece bilgi almak istiyorum"/> Sadece bilgi almak istiyorum</label>
+                            </fieldset>
+                            <label>Adres detayı *<input type="text" name="fr_adres" placeholder="Örn: Halaskargazi Cd. No:12, Şişli" required="required"/></label>
+                            <label>Yatırım düşündüğünüz lokasyon *<input type="text" name="fr_lok" placeholder="Örn: Şişli, İstanbul" required="required"/></label>
+                            <label>Ek notlarınız (opsiyonel)<textarea name="fr_not" rows="4" maxlength="1000" placeholder="Bizimle paylaşmak istediğiniz başka bir şey var mı?"></textarea></label>
+                            <label class="czw-check"><input type="checkbox" name="fr_kvkk" required="required"/>
+                                <span><a href="/basvuru-kvkk" target="_blank">KVKK Aydınlatma Metni</a>'ni ve <a href="/basvuru-acik-riza" target="_blank">KVKK Açık Rıza Onay Metni</a>'ni okudum ve onaylıyorum. *</span></label>
+                            <p class="czw-form-err" id="czFrErr" role="alert" hidden="hidden"></p>
+                            <button type="submit" class="czw-btn czw-btn-p czw-btn-lg" id="czFrBtn">Başvuruyu gönder →</button>
+                        </form>
+
+                        <div class="czw-fr-ok" id="czFrOk" hidden="hidden" tabindex="-1">
+                            <h2>Başvurunuz alındı</h2>
+                            <p>Choco Zuma franchise başvurunuz başarıyla alınmıştır. Ekibimiz en kısa sürede sizinle iletişime geçecek.</p>
+                            <p class="czw-cta">
+                                <a t-if="website.cz_whatsapp" class="czw-btn czw-btn-p" t-attf-href="https://wa.me/#{website.cz_whatsapp}?text=Merhaba%2C%20franchise%20ba%C5%9Fvurusu%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener">WhatsApp ile franchise danışma</a>
+                                <a class="czw-btn czw-btn-s" href="/">Ana sayfaya dön</a>
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <script src="/cz_website/static/src/js/cz_franchise.js" defer="defer"></script>
+        </t>
+    </template>
+
+    <template id="legal_page" name="Choco Zuma application legal page">
+        <t t-call="website.layout">
+            <div id="wrap" class="czw">
+                <section class="czw-sec">
+                    <div class="czw-w czw-narrow czw-legal">
+                        <t t-out="0"/>
+                        <p class="czw-legal-id">Veri sorumlusu: CHOCO ZUMA GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ (Başakşehir V.D. · VKN 2091409363 · MERSİS 0209140936300001), Kayabaşı Mah. Kayaşehir Bul. Avrupa Konutları 1. Etap 1 Blok A Girişi No: 55EE, 34494 Başakşehir / İstanbul.</p>
+                        <p class="czw-center"><a href="/franchise">← Franchise başvurusu</a></p>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Texts from the old chocozuma.com /kvkk and /kvkk-onay pages (Mo's wording), adapted on
+         4 Dec 2026: only the services the Odoo site uses, no job applications. -->
+    <template id="basvuru_kvkk" name="Başvuru KVKK Aydınlatma Metni">
+        <t t-call="cz_website.legal_page">
+            <h1>KVKK Aydınlatma Metni</h1>
+            <p>İşbu Aydınlatma Metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, veri sorumlusu sıfatıyla CHOCO ZUMA tarafından, kişisel verilerinizin işlenmesine ilişkin usul ve esaslar hakkında sizleri bilgilendirmek amacıyla hazırlanmıştır.</p>
+            <h2>1. Veri Sorumlusu</h2>
+            <p>Veri Sorumlusu: CHOCO ZUMA</p>
+            <h2>2. İşlenen Kişisel Veriler</h2>
+            <p>İnternet sitemiz üzerinden yapılan franchise başvuruları ve iletişim talepleri kapsamında aşağıdaki kişisel veriler işlenebilir:</p>
+            <ul>
+                <li>Ad, soyad, e-posta adresi ve telefon numarası</li>
+                <li>Başvuru türü ve başvuruya ilişkin bilgiler</li>
+                <li>Serbest metin alanlarında paylaşılan bilgiler</li>
+                <li>IP adresi, tarih-saat ve işlem kayıtları</li>
+            </ul>
+            <h2>3. Kişisel Verilerin İşlenme Amaçları</h2>
+            <ul>
+                <li>Franchise başvurularının ve iletişim taleplerinin alınması ve değerlendirilmesi</li>
+                <li>Başvuru sahibine geri dönüş yapılması</li>
+                <li>İş geliştirme süreçlerinin yürütülmesi</li>
+                <li>Sistem güvenliği ve yasal yükümlülüklerin yerine getirilmesi</li>
+            </ul>
+            <h2>4. Toplama Yöntemi ve Hukuki Sebep</h2>
+            <p>Kişisel verileriniz, internet sitemizde yer alan formlar, çerezler ve dijital altyapılar aracılığıyla elektronik ortamda toplanmaktadır. Verileriniz; açık rızanız, sözleşmenin kurulması veya ifası ve veri sorumlusunun meşru menfaatleri kapsamında işlenmektedir.</p>
+            <h2>5. Çerezler ve Analitik Araçlar</h2>
+            <p>Site performansının ölçülmesi ve geliştirilmesi amacıyla, çerez kullanmayan ve Avrupa Birliği’ndeki sunucularda çalışan Plausible Analytics kullanılmaktadır.</p>
+            <h2>6. Yurt İçi ve Yurt Dışı Aktarım</h2>
+            <p>Kişisel verileriniz; yetkili kamu kurumları ve teknik hizmet sağlayıcılarla paylaşılabilir. Ayrıca internet sitemizin altyapı sağlayıcısı Odoo S.A.’nın (Odoo.sh barındırma hizmeti) ve Plausible Analytics’in yurt dışında bulunan sunucularında saklanabilir ve işlenebilir. WhatsApp üzerinden bizimle iletişime geçmeniz halinde, yazışmalarınız WhatsApp altyapısı üzerinden iletilir.</p>
+            <h2>7. Saklama Süresi</h2>
+            <p>Kişisel verileriniz, ilgili mevzuatta öngörülen süreler boyunca saklanır ve süre sonunda silinir, yok edilir veya anonim hale getirilir.</p>
+            <h2>8. İlgili Kişi Hakları</h2>
+            <p>KVKK’nın 11. maddesi kapsamında; kişisel verilerinizle ilgili bilgi talep etme, düzeltme, silme ve itiraz etme haklarına sahipsiniz.</p>
+        </t>
+    </template>
+
+    <template id="basvuru_acik_riza" name="Başvuru KVKK Açık Rıza Onay Metni">
+        <t t-call="cz_website.legal_page">
+            <h1>KVKK Açık Rıza Onay Metni</h1>
+            <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) kapsamında, CHOCO ZUMA tarafından sunulan franchise başvuru formu ve iletişim kanalları aracılığıyla paylaştığım kişisel verilerimin işlenmesine açık rızam ile onay veriyorum.</p>
+            <h2>1. İşleme ve Saklama</h2>
+            <p>Kişisel verilerimin; başvurularımın değerlendirilmesi, iletişim kurulması ve ilgili iş süreçlerinin yürütülmesi amacıyla işlenmesini kabul ediyorum.</p>
+            <h2>2. Yurt Dışına Aktarım</h2>
+            <p>Kişisel verilerimin; internet sitesinin altyapı sağlayıcısı Odoo S.A. (Odoo.sh barındırma hizmeti) ve Plausible Analytics gibi yurt dışında bulunan altyapılarda, WhatsApp üzerinden iletişime geçmem halinde ise WhatsApp altyapısında saklanabileceğini ve işlenebileceğini biliyorum. Bu kapsamda, kişisel verilerimin yurt dışına aktarılmasına açık rızam ile onay veriyorum.</p>
+            <h2>3. Analitik ve Ölçüm Araçları</h2>
+            <p>Çerez kullanmayan Plausible Analytics aracılığıyla elde edilen ziyaret istatistiklerinin, site performansının ölçülmesi ve geliştirilmesi amacıyla kullanılmasını kabul ediyorum.</p>
+            <h2>4. Rızanın Geri Alınması</h2>
+            <p>Açık rızamı dilediğim zaman geri alabileceğimi ve bu durumun, geri alma tarihinden önce gerçekleştirilen işlemleri etkilemeyeceğini biliyorum.</p>
+        </t>
+    </template>
+</odoo>

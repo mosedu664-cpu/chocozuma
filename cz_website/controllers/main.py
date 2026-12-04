@@ -71,6 +71,34 @@ class CzWebsite(Website):
                 f"Choco Zuma {branch.name}: {branch.address or ''}. {branch.hours or ''}"),
         })
 
+    @http.route('/franchise', type='http', auth='public', website=True, sitemap=True)
+    def cz_franchise(self, **kw):
+        return request.render('cz_website.franchise', {
+            'additional_title': 'Franchise başvurusu',
+            'website_meta_description': (
+                'Choco Zuma franchise başvurusu: bütçenizi ve yatırım düşündüğünüz '
+                'lokasyonu paylaşın, ekibimiz sizinle iletişime geçsin.'),
+        })
+
+    @http.route('/basvuru-kvkk', type='http', auth='public', website=True, sitemap=False)
+    def cz_application_kvkk(self, **kw):
+        return request.render('cz_website.basvuru_kvkk', {
+            'additional_title': 'KVKK Aydınlatma Metni (başvurular)',
+            'website_meta_description': 'İş ve franchise başvuruları için KVKK Aydınlatma Metni.',
+        })
+
+    @http.route('/basvuru-acik-riza', type='http', auth='public', website=True, sitemap=False)
+    def cz_application_consent(self, **kw):
+        return request.render('cz_website.basvuru_acik_riza', {
+            'additional_title': 'KVKK Açık Rıza Onay Metni (başvurular)',
+            'website_meta_description': 'İş ve franchise başvuruları için KVKK Açık Rıza Onay Metni.',
+        })
+
+    @http.route('/kariyer', type='http', auth='public', website=True, sitemap=False)
+    def cz_careers(self, **kw):
+        """Careers are not collected on the site: the contact page instead."""
+        return request.redirect('/iletisim', code=301)
+
 
 class CzTerms(TermsController):
 

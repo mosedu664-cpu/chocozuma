@@ -107,6 +107,29 @@ body {
     .czw-branch-page .czw-branch-addr, .czw-branch-page .czw-branch-hours { font-size: 1.02rem; color: var(--ink2); margin-top: 6px; }
     .czw-branch-big { display: grid; gap: 12px; margin-top: 24px; }
 
+    /* Franchise form and application legal pages */
+    .czw-hd p + p { margin-top: 8px; }
+    .czw-form { display: grid; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px 18px; }
+    .czw-form label, .czw-form legend { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; color: var(--ink2); }
+    .czw-form input[type=text], .czw-form input[type=email], .czw-form input[type=tel], .czw-form select, .czw-form textarea {
+        width: 100%; font: inherit; font-weight: 400; color: var(--ink); background: #fff; border: 1px solid rgba(199, 126, 30, .35); border-radius: 12px; padding: 12px 14px; }
+    .czw-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .czw-form .czw-radio, .czw-form .czw-check { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; color: var(--ink); }
+    .czw-form .czw-radio input, .czw-form .czw-check input { margin-top: 4px; accent-color: var(--deep); width: 18px; height: 18px; flex: 0 0 auto; }
+    .czw-form .czw-check a { color: var(--deep); text-decoration: underline; }
+    .czw-form .czw-btn { width: 100%; white-space: normal; }
+    .czw-form-err { color: #A33A1E; font-size: .9rem; }
+    .czw-fr-ok { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px 20px; }
+    .czw-fr-ok h2 { font-size: 1.7rem; margin-bottom: 10px; }
+    .czw-fr-ok p { margin-top: 8px; line-height: 1.6; color: var(--ink2); }
+    .czw-fr-ok .czw-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .czw-legal h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 14px; }
+    .czw-legal h2 { font-size: 1.2rem; margin: 22px 0 8px; }
+    .czw-legal p, .czw-legal li { line-height: 1.65; color: var(--ink2); }
+    .czw-legal p { margin-top: 8px; }
+    .czw-legal ul { padding-left: 20px; }
+    .czw-legal-id { margin-top: 26px !important; font-size: .88rem; color: var(--dim) !important; }
+
     @media (min-width: 700px) {
         .czw-branches { grid-template-columns: repeat(2, 1fr); }
     }
