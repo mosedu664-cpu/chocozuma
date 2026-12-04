@@ -1,7 +1,7 @@
 # Choco Zuma — working guide for Claude
 
 ## Status (update at the end of every session; start every summary to Mo from here)
-Last update: 2026-12-04 (second session, evening).
+Last update: 2026-12-04 21:30 (second session).
 - Done:
   - Tasks 1 and 2: `cz_website` merged to production (5499b10). The live B2B site lives in the repository; production matched staging after the merge.
   - Batch 1, on staging (`cz_website` 18.0.1.5.2, upgraded and checked as visitor and as TEST Kafe at phone width, no JS errors):
@@ -18,23 +18,35 @@ Last update: 2026-12-04 (second session, evening).
     - Footer: "Yarın sabah" heading and daily 14:00 countdown removed.
     - Contacts filter "Anlaşmalı müşteri" (to check the tick after the merge).
   - Croissant photo: the cheese croissant photo is already the hero of the brand homepage and the B2B landing.
-- In progress: nothing half-built. Branches `staging` and `claude/kind-wright-buina4` are identical and pushed.
-- Decision 2 (delivery date promise): analysis sent to Mo 2026-12-04, waiting for his answers before building. Lead time 3 days must be a Website setting.
-- "What the café earns": proposal sent (suggested shelf price per piece entered by Mo on the product), nothing built.
+- Tonight 2026-12-04: Mo merges Batch 1 (`staging` = `cz_website` 18.0.1.6.5) after 22:30, backup first. Mo checked staging on his phone as visitor and TEST Kafe and approved Batch 1. The merge carries Batch 1 only, plus:
+  - Search Console meta tag (in `live/website/custom_code_head.html`; the same value verifies www later).
+  - Plausible: ONLY Odoo's own setting (Website settings > SEO > Plausible Analytics, shared link of site `chocozuma.com`) adds the script. The module has no Plausible script (removed in 18.0.1.6.5) so a visit is never counted twice. In Plausible, Shields > Hostnames: allow b2b.chocozuma.com and www.chocozuma.com only (keeps staging out). Privacy page 4304 mentions Plausible (no cookies).
+  - After the merge, Mo checks in Contacts > filter "Anlaşmalı müşteri" that the contract customer is ticked.
+- Local branches, NOT on staging until Mo says the merge is done (they live in this container; push the session branch if the session must end):
+  - `domain-prep` (0576627, 18.0.1.8.0): `/franchise` page (CRM lead + KVKK consent), `/basvuru-kvkk`, `/basvuru-acik-riza`, Odoo-side 301s for old WordPress URLs, `deploy/hostinger/htaccess.txt`. Mo's corrections still to apply (2026-12-04):
+    - KVKK texts: remove Google Analytics, Meta Pixel and AWS; name only what the Odoo site really uses. Show Mo the final Turkish text before domain day.
+    - Franchise thank-you: no number of days, only "en kısa sürede dönüş yapacağız". The "garanti ediyoruz" sentence stays removed.
+    - Careers: WordPress form is NOT kept. `/kariyer` and every old careers URL (`/karyier/`, `/kariyer-thank-you/`, `/hiring_old/`) 301 to `/iletisim`. No "Kariyer" footer link. The .htaccess is redirects only (WordPress is switched off after domain day). Update the map and the GO list.
+  - `delivery-v1` (9963fc5, 18.0.1.7.0): zones, closed days, lead-time and cut-off settings, `/cz/delivery/dates`, commitment_date on website orders, dates on /b2b, cart, product panel. Untested in Odoo. Mo's corrections before it goes to staging:
+    - Never "açılıştan önce" and no fixed hour. Wording: "Teslimat günü 08:00–14:00 arasında". Delivery window is a Website setting, default 08:00–14:00.
+    - Hazırlık süresi 3 days for everything. A shorter "from stock" time stays as a switch, off by default.
+    - Two delivery days per zone; zones A (today Çar/Cum) and D (today Per/Cmt) to be re-spaced. Send Mo the proposed days in a small table; do not apply new days until he confirms with the driver.
+    - Payment terms are not automatic: text says "after the first orders, contact us on WhatsApp".
+    - Teslimat, İptal ve İade page (view 4303): draft new Turkish wording from these rules and show Mo before it goes to staging.
+- Domain day: tomorrow 2026-12-05, daytime, after a small second merge (domain-prep). Mo gives his written yes before any DNS or Hostinger change. Mo sends photos of the two branches, hot chocolate and breakfast for the consumer homepage.
+- Prices for "what the café earns": Mo prepares suggested selling prices (incl. KDV, ending in 0/5) for Kruvasan Midi 75 ₺, Peynirli Kruvasan Midi 97 ₺, Pain au Chocolat 97 ₺, San Sebastián Cheesecake 120 ₺/dilim, Chocolate Tiramisu 125 ₺ (B2B Base per piece, KDV hariç) and confirms the KDV rate. Nothing built yet.
+- Google Business Profile for the central kitchen: Mo creates it (name, category, description and fields sent 2026-12-04).
 - Next:
-  1. Mo checks staging on his phone, then merges Batch 1 (backup first; never 19:30–22:30). The merge adds the `cz_contract` column on `res_partner` and restarts the server briefly. After the merge: read-only comparison of production.
-  2. Batch 2, starting with tasting box follow-up (CRM task + WhatsApp alert on each request, reminder 3 days after delivery) and the funnel view in Odoo.
-  3. Small fixes left: `/shop` has no H1 and og:title "Products"; `/forum` and profile pages in the sitemap; "DK-0000" placeholder; stray "*+".
-- Open in Batch 1, waiting on Mo: visitor measurement (proposal: Search Console + Plausible, about $9/month, no cookies; Turkish privacy text drafted and sent 2026-12-04), domain switch (written yes on the day).
-- Proposed to Mo (no answer yet): a "starting from" price or automatic approval with a tax number (prices are the main barrier); Google Business Profile for the central kitchen moved into Batch 1.
+  1. 22:15 merge steps to Mo; after his merge: read-only check of production, then push `domain-prep` (with the corrections above) to staging.
+  2. Domain day.
+  3. `delivery-v1` with corrections, after Mo's answers.
+  4. Batch 2, starting with tasting box follow-up (CRM task + WhatsApp alert on each request, reminder 3 days after delivery) and the funnel view in Odoo.
+  5. Small fixes left: `/shop` has no H1 and og:title "Products"; `/forum` and profile pages in the sitemap; "DK-0000" placeholder; stray "*+".
 - Waiting on Mo — everything, by batch:
   - Batch 1:
-    - Yes/no on measurement and the privacy text (Plausible costs money).
-    - Search Console verification code from his Google account (goes in Website settings, no DNS change).
-    - Google Business Profile for the central kitchen.
     - Photos for the 22 products below.
     - Domain day: a date and his written yes.
-    - Is the croissant photo he sent (`6.webp`) a real Choco Zuma product photo? If yes, it goes on the homepage. The logos he sent stay in Website settings, not in the repository.
+    - The logos he sent stay in Website settings, not in the repository. The croissant is confirmed real and is the hero.
   - Batch 2:
     - Real numbers he agrees to publish: businesses supplied today, deliveries per week, years of the central kitchen, districts served.
     - 1–3 customer references with written permission (name, logo or quote).
@@ -44,7 +56,6 @@ Last update: 2026-12-04 (second session, evening).
     - Sales example for "what the café earns": wholesale price and suggested shelf price for 2–3 products.
     - Per customer type (café, restaurant, hotel, pastry shop): the 5–7 best-suited products.
     - Shelf life of each product, confirmed.
-    - Decision on showing prices before approval.
   - Batch 3:
     - PayTR account approval; he enters the test keys himself in Odoo.
     - Who pays the card commission.
@@ -111,7 +122,7 @@ Direction (confirm the details in Task 1): one website on Odoo, served on `choco
 - The canonical address will be `www.chocozuma.com` on Odoo. The bare `chocozuma.com` stays at Hostinger only to 301 every old WordPress URL to its new place. DNS is at Hostinger, mail is on Titan: no DNS change of any kind until Mo gives a written go for go-live day, and MX, SPF, DKIM and DMARC are never touched.
 - Table QR codes open FineDine directly and are not affected. The old `/choco-zuma-l-mobile-*` pages get a 301 to `/sube/<branch>`.
 - The `b2b.chocozuma.com` redirect covers public website pages only, as an allowlist: `/`, `/b2b`, `/shop` and its product and category pages, `/subelerimiz`, `/sube/*` and the static website pages (`/hakkimizda`, `/iletisim`, `/deneme-kutusu`, the legal pages). It never redirects `/web`, `/odoo`, `/pos`, `/my`, `/whatsapp`, `/payment`, `/shop/cart`, `/shop/checkout`, `/shop/payment`, `/shop/confirmation`, `/website/*`, `/website_sale/*`, `/mail`, `/bus`, `/websocket`, `/jsonrpc`, `/xmlrpc`, `/json`, `/report`, `/direct-print`, `/cz`, `/cz_pos_whatsapp`, or any API or webhook route. List the routes again before coding it.
-- B2B prices stay hidden until login. Today this works through the "Public — Fiyat Gizli" pricelist (0.00 TRY for visitors).
+- B2B list prices are public (Mo, 2026-12-04, replaces "hidden until login"): visitors see the "B2B Base" list price per box and per piece, "KDV hariç · toptan fiyat", and cannot order. Contract prices stay private. Rollback: untick "Fiyatlar herkese açık" in Website settings.
 - Founding year is 2018 everywhere. Do not reuse the old WordPress line about a first branch in 2021.
 
 ### Website decisions (approved by Mo, 2026-12-04, second round)
@@ -127,7 +138,7 @@ Direction (confirm the details in Task 1): one website on Odoo, served on `choco
 ### Website decisions (Mo, 2026-12-04, third round)
 - B2B is the base of the website and the channel that must sell. The consumer side only introduces the brand: the homepage stays short (brand intro, the branches, menu link, "İşletmeler için" as the first and strongest button). No extra effort on consumer pages.
 - Branches on the website: Kayaşehir and Metrokent only. Old branch URLs (`/sube/golet`, `/sube/atakent`, `/sube/beylikduzu`, `/sube/karakoy`) redirect to `/subelerimiz`.
-- Visibility: everyone can browse the website now. Prices and ordering only for approved customers after login. Retail buying (B2C) opens later and must not need a rebuild: keep it a matter of pricelists, access settings and payment methods, not code paths written for B2B only.
+- Visibility: everyone can browse the website and see list prices (since 2026-12-04). Ordering only for approved customers after login. Retail buying (B2C) opens later and must not need a rebuild: keep it a matter of pricelists, access settings and payment methods, not code paths written for B2B only.
 - A visitor never sees a login page on `/`, `/b2b`, `/shop`, `/deneme-kutusu` or `/subelerimiz`.
 - First fix in Task 3: the contract customer name visible in the page source (`window.CZ` in `custom_code_head`).
 - Logo: the one already on the website record (Website settings). Do not add a logo file in the repository.
