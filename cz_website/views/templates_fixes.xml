@@ -7,11 +7,4 @@
         </xpath>
     </template>
 
-    <!-- Visit counter (Plausible: no cookies, anonymous). Production visitors only. -->
-    <template id="cz_plausible" name="CZ Plausible" inherit_id="website.layout">
-        <xpath expr="//div[@id='wrapwrap']" position="before">
-            <t t-set="cz_plausible" t-value="website._cz_plausible_domain()"/>
-            <script t-if="cz_plausible" defer="defer" t-att-data-domain="cz_plausible" src="https://plausible.io/js/script.js"></script>
-        </xpath>
-    </template>
 </odoo>
