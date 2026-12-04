@@ -35,6 +35,7 @@ class CzLoyaltyInbound(models.Model):
     body = fields.Text()
     received_at = fields.Datetime(default=fields.Datetime.now, required=True)
     simulated = fields.Boolean(help="Created by the Simulate wizard: nothing is sent to WhatsApp")
+    via_branch = fields.Boolean(help="Received on a branch (shop) number: only codes and program words are handled")
     state = fields.Selection(
         [("queued", "Queued"), ("pending", "Waiting for receipt"), ("done", "Done"),
          ("ignored", "Ignored"), ("failed", "Retrying"), ("dead", "Failed — check")],
@@ -64,7 +65,9 @@ class CzLoyaltyInbound(models.Model):
         created = self.browse()
         stale_before = fields.Datetime.now() - timedelta(hours=STALE_HOURS)
         for msg in wa_messages:
-            if cfg.wa_account_ids and msg.wa_account_id not in cfg.wa_account_ids:
+            on_program = not cfg.wa_account_ids or msg.wa_account_id in cfg.wa_account_ids
+            on_branch = not on_program and msg.wa_account_id in cfg.branch_wa_account_ids
+            if not on_program and not on_branch:
                 continue
             mail = msg.mail_message_id
             # Shop number in coexistence: what the staff type on the phone comes back as an "echo"
@@ -78,13 +81,19 @@ class CzLoyaltyInbound(models.Model):
                 continue
             if msg.msg_uid and self.search_count([("msg_uid", "=", msg.msg_uid)]):
                 continue
+            body = html2plaintext(msg.body or "").strip()
+            phone = normalize_phone(msg.mobile_number)
+            bsuid = self._message_bsuid(msg) or False
+            if on_branch and not self._branch_relevant(body, phone, bsuid, msg.wa_account_id):
+                continue  # an order or a question on the shop number: the staff answer it
             created |= self.create({
                 "wa_message_id": msg.id,
                 "msg_uid": msg.msg_uid or False,
                 "mobile_raw": msg.mobile_number,
-                "phone": normalize_phone(msg.mobile_number),
-                "bsuid": self._message_bsuid(msg) or False,
-                "body": html2plaintext(msg.body or "").strip(),
+                "phone": phone,
+                "bsuid": bsuid,
+                "body": body,
+                "via_branch": on_branch,
             })
         # Any message that shows both ids teaches the wallet its BSUID, so a member who later
         # turns on a WhatsApp username (and hides the number) keeps the same wallet.
@@ -97,6 +106,33 @@ class CzLoyaltyInbound(models.Model):
             except Exception:  # noqa: BLE001
                 _logger.warning("cz_loyalty: could not link the BSUID of %s", rec.phone, exc_info=True)
         return created
+
+    # ------------------------------------------------------------------ branch numbers
+    @api.model
+    def _branch_relevant(self, body, phone, bsuid, account):
+        """Is a message on a branch (shop) number for Kakao Hazinesi?
+
+        Guests sometimes send their receipt code, «kese» or «kod» to the shop's own number. Only
+        that is taken; orders, questions and chat stay with the staff (no automatic answer)."""
+        code, bare = extract_code_ex(body)
+        if code and (not bare or self.env["pos.order"].sudo().search_count([("cz_loyalty_code", "=", code)])):
+            return True
+        intent = keyword_intent(body)
+        if intent in ("balance", "code"):
+            return True
+        if intent in ("optin", "consent_no", "optout"):
+            # «evet» / «hayır» also answer order questions: only right after a scan on this number
+            domain = [("via_branch", "=", True), ("wa_message_id.wa_account_id", "=", account.id),
+                      ("result", "in", ("credited_new", "gift_small_new", "gift_big_new")),
+                      ("received_at", ">=", fields.Datetime.now() - timedelta(hours=CONSENT_WINDOW_HOURS))]
+            if phone and bsuid:
+                domain += ["|", ("phone", "=", phone), ("bsuid", "=", bsuid)]
+            elif phone or bsuid:
+                domain += [("phone", "=", phone)] if phone else [("bsuid", "=", bsuid)]
+            else:
+                return False
+            return bool(self.search_count(domain))
+        return False
 
     # ------------------------------------------------------------------ guest identity
     @api.model
@@ -192,6 +228,19 @@ class CzLoyaltyInbound(models.Model):
         WA = self.env["whatsapp.message"].sudo()
         acc = [("wa_account_id", "in", cfg.wa_account_ids.ids)] if cfg.wa_account_ids else []
         problems = []
+        if cfg.branch_wa_account_ids:
+            branch_in = WA.search([("wa_account_id", "in", cfg.branch_wa_account_ids.ids),
+                                   ("message_type", "=", "inbound"), ("msg_uid", "!=", False),
+                                   ("create_date", ">=", now - timedelta(minutes=lookback_min)),
+                                   ("create_date", "<", now - timedelta(minutes=1))])
+            branch_known = set(self.search([("msg_uid", "in", branch_in.mapped("msg_uid"))]).mapped("msg_uid"))
+            branch_new = self._enqueue(branch_in.filtered(lambda m: m.msg_uid not in branch_known))
+            if branch_new:
+                problems.append("%s şube mesajı (kod/kese) sıraya geri alındı: %s"
+                                % (len(branch_new), ", ".join(r._guest_label() for r in branch_new)))
+                cron = self.env.ref("cz_loyalty.ir_cron_cz_loyalty_inbound", raise_if_not_found=False)
+                if cron:
+                    cron._trigger()
         inbound = WA.search(acc + [("message_type", "=", "inbound"), ("msg_uid", "!=", False),
                                    ("create_date", ">=", now - timedelta(minutes=lookback_min)),
                                    ("create_date", "<", now - timedelta(minutes=1))])
@@ -269,6 +318,12 @@ class CzLoyaltyInbound(models.Model):
             return self._finish("balance", self._balance_text(cfg, member), member)
         if member and intent == "code":
             return self._finish("code", self._codes_text(cfg, member), member)
+        if self.via_branch:
+            # On a shop number never the program's intro: one short answer to «kese» / «kod», else the staff
+            if intent in ("balance", "code"):
+                return self._finish("branch_no_member", MESSAGES["branch_no_member"])
+            self.write({"state": "ignored", "result": "conversation", "member_id": member.id or False})
+            return
         # A first-time writer who did not send a code: explain the program once, then leave it to the staff.
         if not member and self._should_send_intro(cfg):
             texts = [MESSAGES["intro"].format(small_at=cfg.small_at, cycle_len=cfg.cycle_len, contact=cfg._contact_line())]
