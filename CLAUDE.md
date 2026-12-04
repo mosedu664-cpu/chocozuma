@@ -74,9 +74,21 @@ Direction (confirm the details in Task 1): one website on Odoo, served on `choco
 - First fix in Task 3: the contract customer name visible in the page source (`window.CZ` in `custom_code_head`).
 - Logo: the one already on the website record (Website settings). Do not add a logo file in the repository.
 
+### Live site in the repository (Task 2 rules, approved by Mo, 2026-12-04)
+- Single source of truth: the live website pages (views 2614, 3494, 4029, 4308, 4171, 4377 and the others brought in), their CSS and JS, and `custom_code_head` / `custom_code_footer` are changed only through this repository. Nobody edits them in the Odoo website editor or directly in the database. Content changes are requested from Claude and go through `staging` first.
+- How the module holds them: it does not take ownership of the existing records (no external IDs of its own on them). On each version change it writes the content from repository files into the existing records, all languages at once (the stored `arch_db` value per language, byte for byte), after saving the current content as a snapshot record. If the database content differs from what the module last wrote (someone edited it), that version is kept as a snapshot and a warning is logged; nothing is lost.
+- Nothing in the database is deleted during Task 2: old attachments, snapshots and backups stay.
+- The staging API key is used for reading only. Changes reach staging only through a push and the module upgrade.
+- Rollback, never by uninstalling: uninstalling `cz_website` would leave the pages with their last content but break the CSS and JS files the module serves. Do not uninstall it on production.
+  - Staging: revert the commit in the repository, bump the version, push. The upgrade writes the previous content back.
+  - Production, normal: Mo merges the revert from `staging` into `main`; the upgrade writes the previous content back.
+  - Production, emergency: restore the previous version of a page from its snapshot record (Website > Configuration > Choco Zuma). Last resort only: restore the Odoo.sh backup taken before the merge, which loses orders made after it.
+- Before Mo merges Task 2 into `main`: a fresh production backup in Odoo.sh, a read-only comparison of the production public pages against staging on the same day (Turkish and English visitor views), and the merge after closing time (after 00:30).
+- Comparison before and after, on staging: every page as a Turkish visitor, an English visitor and a logged-in member, at phone width; HTML and screenshots must match.
+
 ### Website work order
 Each task ends with a staging link and Mo's approval before the next one starts. Before each task, say in one line whether it can affect live customers or orders. Test as a logged-out visitor and as a logged-in member, at phone width.
-1. Brand homepage with the "İşletmeler için" entrance (module `cz_website`). The homepage is a switch in Website settings ("Yeni ana sayfa"): on by itself only on neutralized databases (staging), off on production until go-live; switching it off is the rollback. When on, `/b2b` serves the existing homepage page unchanged. The module never edits the live views.
+1. Brand homepage with the "İşletmeler için" entrance (module `cz_website`). The homepage is a switch in Website settings ("Yeni ana sayfa"): on by itself only on neutralized databases (staging), off on production until go-live; switching it off is the rollback. When on, `/b2b` serves the existing homepage page unchanged. Until Task 2, the module never edits the live views.
 2. Bring the live site into the repository (the database views, CSS and JS attachments, `custom_code_head` and `custom_code_footer`) without changing behaviour. Give the approach and risks first and wait for a yes.
 3. Fix the known live errors (including the Jost font not loading site-wide). Ask before publishing new shelf lives.
 4. PayTR card payment, test mode, on staging. Recommend an existing module or our own first. Contract customers keep ordering on account.
