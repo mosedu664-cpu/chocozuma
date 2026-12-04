@@ -1,7 +1,7 @@
 # Choco Zuma — working guide for Claude
 
 ## Status (update at the end of every session; start every summary to Mo from here)
-Last update: 2026-12-04 21:30 (second session).
+Last update: 2026-12-04 22:45 (second session).
 - Done:
   - Tasks 1 and 2: `cz_website` merged to production (5499b10). The live B2B site lives in the repository; production matched staging after the merge.
   - Batch 1, on staging (`cz_website` 18.0.1.5.2, upgraded and checked as visitor and as TEST Kafe at phone width, no JS errors):
@@ -22,7 +22,9 @@ Last update: 2026-12-04 21:30 (second session).
   - KVKK transfer-abroad wording pending lawyer review: Açık Rıza section 2 and Aydınlatma section 6 stay as they are. Note for the lawyer: both name Plausible as a transfer abroad, while Aydınlatma section 5 says Plausible collects no personal data.
   - KVKK texts (`/basvuru-kvkk`, `/basvuru-acik-riza`): draft 2 approved by Mo 2026-12-04 for `domain-prep` (aeee11a). Section 5 names the cookies seen on staging: session_id, frontend_lang, tz, and with a UTM link odoo_utm_source/medium/campaign (31 days).
   - Teslimat, İptal ve İade (view 4303): approved by Mo 2026-12-04 (section 7 "vadeli ödeme talebiniz ... talebiniz değerlendirilir"; "kendi soğutmalı aracımızla" stays). Goes to staging with `delivery-v1`.
-- Tonight 2026-12-04: Mo merges Batch 1 (`staging` = `cz_website` 18.0.1.6.5) after 22:30, backup first. Mo checked staging on his phone as visitor and TEST Kafe and approved Batch 1. The merge carries Batch 1 only, plus:
+- 2026-12-04 night: Mo merged Batch 1 to `main` (798c8f6, `cz_website` 18.0.1.6.5) after a backup. Mo checked production (B2B page, visitor prices, the three settings, contract customer, POS); Search Console verified; Plausible on through Odoo's own setting and counting. Claude's read-only visitor check of production: 10 public pages 200, prices shown, no cart for visitors, one Plausible script, Search Console tag present, `/terms` → `/satis-sozlesmesi`.
+- `domain-prep` pushed to `staging` 2026-12-04 night (`cz_website` 18.0.1.8.0). `delivery-v1` must get a version above 18.0.1.8.0 and its migration folder renamed to that version before it goes to staging, or its migration will not run.
+- Done earlier tonight: Mo merges Batch 1 (`staging` = `cz_website` 18.0.1.6.5) after 22:30, backup first. Mo checked staging on his phone as visitor and TEST Kafe and approved Batch 1. The merge carries Batch 1 only, plus:
   - Search Console meta tag (in `live/website/custom_code_head.html`; the same value verifies www later).
   - Plausible: ONLY Odoo's own setting (Website settings > SEO > Plausible Analytics, shared link of site `chocozuma.com`) adds the script. The module has no Plausible script (removed in 18.0.1.6.5) so a visit is never counted twice. In Plausible, Shields > Hostnames: allow b2b.chocozuma.com and www.chocozuma.com only (keeps staging out). Privacy page 4304 mentions Plausible (no cookies).
   - After the merge, Mo checks in Contacts > filter "Anlaşmalı müşteri" that the contract customer is ticked.
