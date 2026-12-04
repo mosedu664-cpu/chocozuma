@@ -22,6 +22,12 @@
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Body text of the whole site in Jost (the theme set Lato). Headings keep
+   the theme heading font (Playfair Display). */
+:root {
+    --bs-body-font-family: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
 .czw {
     --ink: #231A11;
     --ink2: #4A3A2C;
