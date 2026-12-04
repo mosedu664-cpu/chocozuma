@@ -26,6 +26,12 @@ class CzLoyaltyConfig(models.Model):
     )
     pos_config_ids = fields.Many2many("pos.config", string="Branches (POS)", tracking=True)
     wa_account_ids = fields.Many2many("whatsapp.account", string="WhatsApp accounts", tracking=True)
+    branch_wa_account_ids = fields.Many2many(
+        "whatsapp.account", "cz_loyalty_config_branch_wa_rel", "config_id", "account_id",
+        string="Branch numbers (codes only)", tracking=True,
+        help="Shop numbers where guests also chat about orders. Only a receipt code, «kese», «kod», "
+             "«bakiye» (and the consent answer right after a scan here) is handled by Kakao Hazinesi; "
+             "every other message stays with the staff.")
     shop_number = fields.Char(string="Shop WhatsApp number", help="Number printed on receipts, e.g. +905392231801")
     small_at = fields.Integer(string="Small gift at (visits)", default=4, required=True, tracking=True)
     cycle_len = fields.Integer(string="Big gift at (visits)", default=8, required=True, tracking=True)

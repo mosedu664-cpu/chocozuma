@@ -1049,7 +1049,10 @@ export class CzWaPanel extends Component {
                 }
                 byId.set(m.id, m);
             }
-            this.state.messages = [...byId.values()].sort((a, b) => a.id - b.id);
+            // the phone's real order (WhatsApp time), not arrival order: a reply typed on the phone can arrive first
+            this.state.messages = [...byId.values()].sort(
+                (a, b) => parseUtc(a.date) - parseUtc(b.date) || a.id - b.id
+            );
             if (fresh && !this._stickBottom) {
                 this.state.newBelow += fresh; // the cashier is reading older messages: do not move, show «↓ n»
             }

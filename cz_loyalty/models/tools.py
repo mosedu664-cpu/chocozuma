@@ -138,4 +138,5 @@ MESSAGES = {
     "intro": "Merhaba, Choco Zuma'ya hoş geldiniz ✦\nBu numara Kakao Hazinesi'nin numarasıdır. Her ziyaretinizde fişinizdeki kodu kameranızla okutun; kakao taneleriniz burada birikir.\n{small_at} tanede Şefin İkramı, {cycle_len} tanede Hazine Tabağı sizin.\nBakiyeniz için «kese», ikram kodlarınız için «kod» yazmanız yeterli.{contact}",
     "contact_line": "\nSipariş, rezervasyon ve diğer sorularınız için: wa.me/{number}",
     "optout": "Bilgilendirme mesajlarını durdurduk. Keseniz aynen devam ediyor.",
+    "branch_no_member": "Kakao Hazinesi'nde henüz bir keseniz yok ✦\nBir sonraki ziyaretinizde fişinizdeki QR'ı kameranızla okutmanız yeterli; ilk tanenizle birlikte hoş geldin hediyeniz de kesenize eklenir.",
 }
