@@ -256,6 +256,10 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 .czu-panel .czu-alt span{font-size:12px;color:#4A3A2C;background:#FBEFD9;
   border:1px solid rgba(199,126,30,.22);border-radius:999px;padding:6px 12px}
 .czu-panel .czu-alt span b{color:#C77E1E}
+.czu-panel.czu-v .product_price h3 > .h6.text-muted{display:none}
+.czu-panel .czu-kdv{display:block;margin-top:4px;font-size:12px;color:#8A7460;letter-spacing:.02em}
+.czu-panel .czu-vcta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.czu-panel .czu-giris{font-size:.9rem;font-weight:600;color:#C77E1E;text-decoration:underline;text-underline-offset:3px}
 .czu-cta:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(199,126,30,.42);color:#fff !important}
 .czu-cta:focus-visible{outline:3px solid #2F6E6A;outline-offset:3px}
 .czu-not{font-size:11.5px;color:#A08A72;margin-top:8px;line-height:1.5}
@@ -335,6 +339,9 @@ function qA(s,r){ try{ return (r||document).querySelectorAll(s); }catch(e){ retu
 function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
 function gizle(el){ if(el) el.style.setProperty('display','none','important'); }
 
+/* Fiyatlar herkese açık (Website ayarı): ziyaretçi liste fiyatını görür, sepete ekleyemez. */
+var ACIK = !!(window.CZ && window.CZ.FIYAT_ACIK);
+
 function ziyaretci(){
   /* üye = oturum açık (çıkış bağlantısı var). Giriş linkleri sayfanın her yerinde olabilir, ölçüt değildir. */
   return !q1('a[href*="/web/session/logout"]');
@@ -356,8 +363,8 @@ function el(tag,cls,html){
 function kunye(sp,uye){
   var box=el('div','czu');
 
-  /* ziyaretci: basvuru kutusu EN USTTE — fiyatin olmasi gereken yerde */
-  if(!uye){
+  /* ziyaretci: basvuru kutusu EN USTTE — fiyatin olmasi gereken yerde (fiyatlar açıkken fiyat panelinde) */
+  if(!uye && !ACIK){
     var kutu=el('div','czu-cta-box',
       '<span class="kx">Fiyat \u00fcye kafelere \u00f6zeldir</span>');
     var a=el('a','czu-cta',CTA);
@@ -433,12 +440,12 @@ function temizle(sp,uye){
 /* ---------- ziyaretçi: fiyat ve sepeti gizle ---------- */
 function basvuruyaYonlendir(){
   var n=qA('#product_details a[href*="/contactus"], #product_details a[href*="/web/login"]');
-  for(var i=0;i<n.length;i++){ n[i].setAttribute('href',FORM); if((n[i].textContent||'').trim().length<30) n[i].textContent=CTA; }
+  for(var i=0;i<n.length;i++){ if(n[i].classList.contains('czu-giris')) continue; n[i].setAttribute('href',FORM); if((n[i].textContent||'').trim().length<30) n[i].textContent=CTA; }
 }
 function ziyaretciGizle(){
   basvuruyaYonlendir();
-  var sel=['.product_price','.o_wsale_product_price','#add_to_cart','.js_check_product',
-           '#product_details .css_quantity','.o_we_buy_now','#o_wsale_reorder_btn'];
+  var sel=['#add_to_cart','.js_check_product','#product_details .css_quantity','.o_we_buy_now','#o_wsale_reorder_btn'];
+  if(!ACIK) sel.push('.product_price','.o_wsale_product_price');
   for(var i=0;i<sel.length;i++){
     var n=qA(sel[i]);
     for(var j=0;j<n.length;j++) gizle(n[j]);
@@ -447,24 +454,38 @@ function ziyaretciGizle(){
 
 /* ---------- üye: satın alma panelini kur ---------- */
 var panelKuruldu=false;
-function panel(){
+function panel(uye){
   if(panelKuruldu) return;
   try{
     var kok=q1('#product_details')||q1('#wrap');
     if(!kok) return;
     var fiyat=q1('.product_price',kok)||q1('.o_wsale_product_price',kok);
     var form =q1('form[action*="/shop/cart/update"]',kok)||q1('.js_main_product',kok);
-    if(!fiyat||!form) return;
+    if(!fiyat||(uye&&!form)) return;
     if(fiyat.closest&&fiyat.closest('.czu-panel')) { panelKuruldu=true; return; }
 
     var p=el('div','czu-panel');
-    p.appendChild(el('span','czu-pk','Kafe fiyat\u0131n\u0131z'));
+    p.appendChild(el('span','czu-pk',uye?'Kafe fiyat\u0131n\u0131z':'Toptan liste fiyat\u0131'));
     var h1=q1('h1',kok);
     if(h1&&h1.parentNode) h1.parentNode.insertBefore(p,h1.nextSibling);      /* fiyat paneli başlığın hemen altında */
     else if(fiyat.parentNode) fiyat.parentNode.insertBefore(p,fiyat);
     p.appendChild(fiyat);
     var bu=q1('.o_base_unit_price_wrapper',kok)||q1('[class*="base_unit_price"]',kok);
     if(bu){ bu.classList.remove('d-none'); bu.style.cssText='margin:2px 0 0;font-size:.92rem;color:#8A7460'; p.appendChild(bu); }
+    if(!uye){
+      p.classList.add('czu-v');
+      p.appendChild(el('small','czu-kdv','KDV hari\u00e7 \u00b7 toptan fiyat'));
+      var cta=el('div','czu-vcta');
+      var a1=el('a','czu-cta',CTA); a1.setAttribute('href',FORM); cta.appendChild(a1);
+      var a2=el('a','czu-giris','\u00dcye giri\u015fi'); a2.setAttribute('href','/web/login?redirect='+encodeURIComponent(location.pathname)); cta.appendChild(a2);
+      p.appendChild(cta);
+      p.appendChild(el('div','czu-alt',
+        '<span><b>Sipari\u015f</b> onayl\u0131 kafe hesaplar\u0131na a\u00e7\u0131k</span>'+
+        '<span><b>\u00dcyelere</b> ho\u015f geldin indirimi ve h\u0131zl\u0131 tekrar sipari\u015f</span>'+
+        '<span><b>Teslimat</b> her sipari\u015fte \u00fccretsiz</span>'));
+      panelKuruldu=true;
+      return;
+    }
     p.appendChild(form);
     p.appendChild(el('div','czu-alt',
       '<span><b>Teslimat</b> her sipari\u015fte \u00fccretsiz</span>'+
@@ -514,7 +535,7 @@ function calis(){
     }
   }
   temizle(sp,uye);
-  if(!uye) ziyaretciGizle(); else { panel(); limit(); }
+  if(!uye){ ziyaretciGizle(); if(ACIK) panel(false); } else { panel(true); limit(); }
 }
 
 function boot(){
@@ -599,11 +620,11 @@ function kur(){
     var fire=q('a[href*="fire"]',body); if(fire) h+=link(fire.getAttribute('href'),'📊','Fire Hesabı','Ürün başı maliyet ve fire');
     h+=link('/web/session/logout?redirect=/','↩','Çıkış yap','','czm-out');
   }else{
-    h+='<p class="czm-hi">Kafeniz için toptan tedarik</p><p class="czm-sub">Fiyatlar ve sipariş, onaylı kafe hesaplarına açıktır.</p>';
+    h+='<p class="czm-hi">Kafeniz için toptan tedarik</p><p class="czm-sub">'+((window.CZ&&window.CZ.FIYAT_ACIK)?'Toptan fiyatlar katalogda; sipariş onaylı kafe hesaplarına açıktır.':'Fiyatlar ve sipariş, onaylı kafe hesaplarına açıktır.')+'</p>';
     h+='<a class="czm-cta" href="/deneme-kutusu">ÜCRETSİZ DENEME KUTUSU →</a>';
     h+='<a class="czm-ghost" href="/web/login">Üye kafe girişi</a>';
     h+='<div class="czm-sep">KEŞFET</div>';
-    h+=link('/shop','🥐','Toptan Katalog','Ürünler, gramajlar, alerjenler');
+    h+=link('/shop','🥐','Toptan Katalog',(window.CZ&&window.CZ.FIYAT_ACIK)?'Ürünler ve toptan fiyatlar':'Ürünler, gramajlar, alerjenler');
     var fire2=q('a[href*="fire"]',body); if(fire2) h+=link(fire2.getAttribute('href'),'📊','Fire Hesabı','Ürün başı maliyet ve fire');
   }
   h+='<div class="czm-foot">Sorunuz mu var?<br><a href="https://wa.me/'+WA+'">WhatsApp</a> · <a href="tel:+90'+TEL.replace(/\D/g,'').replace(/^0/,'')+'">'+TEL+'</a></div>';

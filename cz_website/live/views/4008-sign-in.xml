@@ -1,0 +1,7 @@
+<data name="User Sign In" inherit_id="portal.placeholder_user_sign_in">
+        <xpath expr="." position="inside">
+            <li t-nocache="Profile session and user group can change unrelated to parent caches." t-nocache-_item_class="_item_class" t-nocache-_link_class="_link_class" groups="base.group_public" t-attf-class="#{_item_class} o_no_autohide_item">
+                <a t-attf-href="/web/login" t-attf-class="#{_link_class}">Giriş<span t-if="request.session.profile_session" class="text-danger fa fa-circle"/></a>
+            </li>
+        </xpath>
+    </data>

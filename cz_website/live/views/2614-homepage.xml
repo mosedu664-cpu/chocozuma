@@ -2,7 +2,7 @@
     <t t-call="website.layout">
         <t t-set="pageName" t-value="'homepage'"/>
         <div id="wrap" class="oe_structure">
-            <link rel="stylesheet" href="/web/content/cz_website.live_asset_cz_home_css/cz-home.css?v=2"/>
+            <link rel="stylesheet" href="/web/content/cz_website.live_asset_cz_home_css/cz-home.css?v=5"/>
 <div class="hp" id="hp" lang="tr">
   <section class="hp-hero">
     <div class="w g">
@@ -30,7 +30,7 @@
         </div>
         <div class="float">
           <img src="/web/image/product.template/15529/image_256" alt=""/>
-          <div><b>Kruvasan Midi</b><span>Servis önerisi · peynir dolgulu</span></div>
+          <div><b>Kruvasan Midi</b><span class="sv">Servis önerisi · peynir dolgulu</span><span class="pr" data-id="15529"/></div>
         </div>
       </div>
     </div>
@@ -67,7 +67,7 @@
       </div>
       <ol class="steps">
         <li><span class="n">1</span><b>Tadına bakın</b><p>Ücretsiz deneme kutusu: 37 lezzetten 7'sini siz seçin.</p></li>
-        <li><span class="n">2</span><b>Hesabınız açılır</b><p>24 saat içinde portal hesabınız ve kafe fiyatlarınız hazır.</p></li>
+        <li><span class="n">2</span><b>Hesabınız açılır</b><p class="hp-pk">24 saat içinde portal hesabınız ve kafe fiyatlarınız hazır.</p><p class="hp-pa">24 saat içinde portal hesabınız hazır; hoş geldin indirimi üyelere özel.</p></li>
         <li><span class="n">3</span><b>Online sipariş</b><p>Teslimattan bir önceki gün saat 14:00'e kadar, 2 dakikada.</p></li>
         <li><span class="n">4</span><b>Açılıştan önce teslim</b><p>Haftada 2 sabit günde, kendi soğutmalı aracımızla.</p></li>
       </ol>
@@ -136,7 +136,7 @@
     <div class="w">
       <div class="hd"><span class="kick"><i/> Sık sorulanlar</span><h2>Aklınızdaki <em>sorular</em></h2></div>
       <div class="list">
-        <details><summary>Fiyatları nasıl görürüm?</summary><p>Fiyatlar onaylı işletmelere özeldir. Önce ücretsiz deneme kutusunu isteyin; onaydan sonra portal hesabınız açılır ve kafe fiyatlarınızı görürsünüz.</p></details>
+        <details><summary>Fiyatları nasıl görürüm?</summary><p class="hp-pk">Fiyatlar onaylı işletmelere özeldir. Önce ücretsiz deneme kutusunu isteyin; onaydan sonra portal hesabınız açılır ve kafe fiyatlarınızı görürsünüz.</p><p class="hp-pa">Toptan liste fiyatları katalogda herkese açık (KDV hariç). Sipariş, onaylı kafe hesaplarına açıktır: önce ücretsiz deneme kutusunu isteyin, onaydan sonra hesabınız açılır. Üyelere hoş geldin indirimi ve hızlı tekrar sipariş.</p></details>
         <details><summary>Hangi ekipman gerekir?</summary><p>Viennoiserie için dondurucu ve herhangi bir fırın yeterli (140 °C / 8 dk). Tatlılar buzdolabında çözdürülüp servis edilir.</p></details>
         <details><summary>Minimum sipariş ne kadar?</summary><p>5.000 ₺ (KDV hariç). Teslimat her siparişte ücretsiz. Online siparişte ürün başına en fazla 5 kutu; daha fazlası için WhatsApp'tan yazın.</p></details>
         <details><summary>Nasıl ödeme yaparım?</summary><p>Siparişi onayladığınızda havale/EFT bilgileri ekranda ve e-postanızda görünür. Teslimattan sonra e-Faturanız iletilir.</p></details>
@@ -162,7 +162,7 @@
     <a data-v="/deneme-kutusu" data-m="/shop" data-vt="Kutumu oluştur →" data-mt="Sipariş ver →" href="/deneme-kutusu">Kutumu oluştur →</a>
   </div>
 </div>
-            <script src="/web/content/cz_website.live_asset_cz_home_js/cz-home.js?v=1" defer="defer"/>
+            <script src="/web/content/cz_website.live_asset_cz_home_js/cz-home.js?v=3" defer="defer"/>
         </div>
     </t>
 </t>

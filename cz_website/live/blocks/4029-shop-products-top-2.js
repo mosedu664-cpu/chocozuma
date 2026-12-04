@@ -29,7 +29,7 @@
   }
   function tl(n){ return n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function unitPrice(card,id){
-    if (PUBLIC || !id || !BIRIM[id]) return;
+    if ((PUBLIC && !ACIK) || !id || !BIRIM[id]) return;
     var pr = card.querySelector('.product_price, .o_wsale_product_price');
     if (!pr || pr.querySelector('.czshop-adet')) return;
     var vals = pr.querySelectorAll('.oe_currency_value'), val=null;
@@ -39,7 +39,7 @@
     var b = BIRIM[id];
     var s = document.createElement('small');
     s.className='czshop-adet';
-    s.innerHTML='<b>'+tl(p/b[0])+' ₺</b> / '+b[1];
+    s.innerHTML='<b>'+tl(p/b[0])+' ₺</b> / '+b[1]+'<span class="czshop-kdv">'+(PUBLIC?'KDV hariç · toptan fiyat':'KDV hariç')+'</span>';
     pr.appendChild(s);
   }
 
@@ -81,6 +81,8 @@
   }
 
   var PUBLIC = null;
+  /* Fiyatlar herkese açık (Website ayarı): ziyaretçi liste fiyatını görür, sepete ekleyemez. */
+  var ACIK = !!(window.CZ && window.CZ.FIYAT_ACIK);
 
   function isPublic(){
     return !document.querySelector('a[href*="/web/session/logout"]');
@@ -159,9 +161,9 @@
     }
   }
 
-  /* Ziyaretçiye fiyat asla gosterilmez: fiyat blogu rozetle degistirilir. */
+  /* Fiyatlar kapalıyken ziyaretçiye fiyat gösterilmez: fiyat bloğu rozetle değiştirilir. */
   function maskPrices(){
-    if (!PUBLIC) return;
+    if (!PUBLIC || ACIK) return;
     var p = document.querySelectorAll('#wrap .product_price, #wrap .o_wsale_product_price');
     for (var i=0;i<p.length;i++){
       var el=p[i];

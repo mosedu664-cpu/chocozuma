@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_cz_contract" model="ir.ui.view">
+        <field name="name">res.partner.form.cz_contract</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='sale']" position="inside">
+                <field name="cz_contract" invisible="not is_company and parent_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_res_partner_filter_cz_contract" model="ir.ui.view">
+        <field name="name">res.partner.search.cz_contract</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='type_company']" position="after">
+                <filter string="Anlaşmalı müşteri" name="cz_contract" domain="[('cz_contract', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <template id="cz_contract_flag" name="CZ contract customer flag" inherit_id="website.layout">
+        <xpath expr="//div[@id='wrapwrap']" position="before">
+            <t t-set="cz_contract_uid" t-value="website._cz_contract_uid()"/>
+            <script t-if="cz_contract_uid">window.CZ = window.CZ || {}; window.CZ.ANLASMALI = [<t t-out="cz_contract_uid"/>];</script>
+            <t t-if="website._cz_visitor_prices()">
+                <script>window.CZ = window.CZ || {}; window.CZ.FIYAT_ACIK = true;</script>
+                <style>#add_to_cart_wrap, #product_details .css_quantity, .o_we_buy_now, .o_wsale_product_btn { display: none !important; }</style>
+            </t>
+        </xpath>
+    </template>
+</odoo>

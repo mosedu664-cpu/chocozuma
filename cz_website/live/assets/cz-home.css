@@ -64,6 +64,15 @@
 .hp-pc .sz{font-size:.78rem;color:var(--dim)}
 .hp-pc .pr{margin-top:auto;padding-top:6px;font-size:.78rem;color:var(--deep);font-weight:700}
 .hp-pc .pr.lock{color:var(--dim);font-weight:500}
+.hp-pc .pr b{font-size:.9rem;color:var(--ink)}
+.hp-pc .pr small,.hp-hero .float .pr small{display:block;font-size:.68rem;font-weight:500;color:var(--dim);letter-spacing:.02em}
+.hp-hero .float .pr{display:none}
+.hp-hero .float.fiyat .pr{display:block;margin-top:2px;font-size:.78rem;color:var(--deep);font-weight:700}
+.hp-hero .float.fiyat .pr b{display:inline;font-size:.95rem;color:var(--ink)}
+.hp-hero .float.fiyat .sv{display:none}
+.hp .hp-pa{display:none}
+.hp.fiyat-acik .hp-pa{display:revert}
+.hp.fiyat-acik .hp-pk{display:none}
 .hp-cat .more{text-align:center;margin-top:26px}
 .hp-how{padding:clamp(48px,6vw,90px) 0;background:var(--bg1)}
 .hp-how .steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:1fr}

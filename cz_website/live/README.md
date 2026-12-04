@@ -21,5 +21,12 @@ Every module upgrade writes this folder into the database. Before changing a
 record the module saves its current content in Website > Configuration >
 Choco Zuma > Sayfa yedekleri, where a version can be restored in an emergency.
 
-Not here yet (Task 3): `custom_code_head` and `cz-checkout.css`, because the
-head holds data that must not be public.
+`website/custom_code_head.html` holds the order rules (`window.CZ`). Contract
+customers are not listed there: the page body adds the logged-in user's own id
+to `window.CZ.ANLASMALI` only when their company has the "Anlaşmalı müşteri"
+box ticked (customer card, Sales tab).
+
+`window.CZ.FIYAT_ACIK` is set in the page body only for visitors while
+"Fiyatlar herkese açık" is on (Website settings). The page scripts show list
+prices when it is set and mask them when it is not, so switching the setting
+off is the whole rollback.

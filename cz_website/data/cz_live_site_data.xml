@@ -33,6 +33,18 @@
         <field name="type">binary</field>
         <field name="public" eval="True"/>
     </record>
+    <record id="live_asset_cz_checkout_css" model="ir.attachment">
+        <field name="name">cz-checkout.css</field>
+        <field name="mimetype">text/css</field>
+        <field name="type">binary</field>
+        <field name="public" eval="True"/>
+    </record>
+    <record id="live_asset_cz_checkout_js" model="ir.attachment">
+        <field name="name">cz-checkout.js</field>
+        <field name="mimetype">application/javascript</field>
+        <field name="type">binary</field>
+        <field name="public" eval="True"/>
+    </record>
     </data>
     <data>
         <function model="cz.website.live" name="_cz_apply_live_site"/>
