@@ -2,6 +2,8 @@ from odoo import fields, models
 from odoo.http import request
 
 B2B_MENU_NAME = 'İşletmeler için'
+# Site name in Plausible: one site for b2b.chocozuma.com now and www.chocozuma.com later.
+PLAUSIBLE_SITE = 'chocozuma.com'
 
 
 class Website(models.Model):
@@ -52,6 +54,15 @@ class Website(models.Model):
                 and request.session.get('website_sale_current_pl') == self.cz_public_pricelist_id.id):
             request.session.pop('website_sale_current_pl')
         return super()._get_current_pricelist()
+
+    def _cz_plausible_domain(self):
+        """Plausible site name for the visit counter, or False. No counting on
+        staging (neutralized copy of production) or for staff."""
+        if self.env['ir.config_parameter'].sudo().get_param('database.is_neutralized'):
+            return False
+        if self.env.user._is_internal():
+            return False
+        return PLAUSIBLE_SITE
 
     def _cz_contract_uid(self):
         """The current user's id if their company is a contract customer, else False.
