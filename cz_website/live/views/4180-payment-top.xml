@@ -1,0 +1,9 @@
+<data><xpath expr="//*[hasclass('oe_structure')][@id='oe_structure_website_sale_payment_1']" position="replace"><div class="oe_structure clearfix mt-3" id="oe_structure_website_sale_payment_1">
+<section class="czpay" style="margin:6px 0 18px">
+<style>{{cz:block:4180-payment-top-1.css}}</style>
+<div class="b"><b class="t">Siparişinizi onaylamadan önce</b>
+<ul><li>Onayladığınızda IBAN ve ödeme bilgileri bu ekranda görünür, ayrıca e-postanıza gönderilir.</li>
+<li>Siparişiniz, bölgenizin sabit teslimat gününde işletmeniz açılmadan önce teslim edilir.</li>
+<li>Sipariş kapanışı: teslimattan bir önceki gün saat 14:00.</li></ul>
+<p class="s">Siparişi onaylayarak <a href="/satis-sozlesmesi" target="_blank">Satış Sözleşmesi</a> ile <a href="/teslimat-iptal-iade" target="_blank">Teslimat, İptal ve İade</a> koşullarını kabul etmiş olursunuz.</p></div>
+</section></div></xpath></data>

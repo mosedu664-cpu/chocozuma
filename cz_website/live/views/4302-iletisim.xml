@@ -1,0 +1,58 @@
+<t t-name="website.cz-iletisim">
+  <t t-call="website.layout">
+    <t t-set="pageName" t-value="'cz-iletisim'"/>
+    <div id="wrap" class="oe_structure">
+      <section class="czl">
+<style>{{cz:block:4301-hakkimizda-1.css}}</style>
+
+<header class="czl-hero">
+  <span class="czl-kick">İletişim</span>
+  <h1>Bize <em>ulaşın</em></h1>
+  <p>Fiyat listesi, numune, sipariş veya teslimat hakkında her sorunuz için buradayız. Mesajlarınıza 24 saat içinde dönüş yapıyoruz.</p>
+</header>
+<div class="czl-wrap">
+  <article class="czl-card">
+    <div class="czl-grid">
+      <div class="czl-tile"><b>WhatsApp</b><span>En hızlı yol. Sipariş ve teslimat soruları için yazın.</span><a class="czl-btn p" href="https://wa.me/{{cz:whatsapp}}" target="_blank" rel="noopener">{{cz:phone}}</a></div>
+      <div class="czl-tile"><b>Telefon</b><span>Satış ve sipariş hattı.</span><a class="czl-btn s" href="tel:+{{cz:whatsapp}}">Hemen arayın</a></div>
+      <div class="czl-tile"><b>E-posta</b><span>Teklif, fatura ve kurumsal yazışmalar.</span><a class="czl-btn s" href="mailto:b2b@chocozuma.com">b2b@chocozuma.com</a></div>
+    </div>
+    <h2><span class="n">1</span>Yeni iş ortağı mısınız?</h2>
+    <p>Önce ürünlerimizin tadına bakın: 20 lezzetten 7'sini seçin, ücretsiz deneme kutunuz teslimat gününüzde kapınızda olsun. Ekibimiz 24 saat içinde size dönüş yapar.</p>
+    <p><a class="czl-btn p" style="display:inline-flex;padding:13px 26px" href="/deneme-kutusu">Ücretsiz deneme kutusu →</a></p>
+    <h2><span class="n">2</span>Merkez üretim mutfağı</h2>
+    <p>Başakşehir Mah. Toros Cad. Arterium Sitesi 4. Kısım No: 1/53<br/>34490 Başakşehir / İstanbul</p>
+    <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Arterium+Sitesi+Toros+Cad+Ba%C5%9Fak%C5%9Fehir+%C4%B0stanbul" target="_blank" rel="noopener">Haritada aç →</a></p>
+    <h2><span class="n">3</span>Şirket bilgileri</h2>
+    <table class="czl-tbl">
+      <tr><th>Ticari unvan</th><td>CHOCO ZUMA GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ</td></tr>
+      <tr><th>Vergi dairesi / VKN</th><td>Başakşehir V.D. · 2091409363</td></tr>
+      <tr><th>Teslimat bölgesi</th><td>İstanbul Avrupa Yakası · ilçe bazlı haftada 2 sabit teslimat günü (<a href="/#c4-bolge">günlerinizi görün</a>)</td></tr>
+    </table>
+  </article>
+  <aside class="czl-side">
+  <div class="czl-box">
+    <b class="t">Kurumsal</b>
+    <nav>
+      <a href="/hakkimizda" data-k="hakkimizda">Hakkımızda</a>
+      <a href="/iletisim" data-k="iletisim" class="on">İletişim</a>
+      <a href="/teslimat-iptal-iade" data-k="teslimat-iptal-iade">Teslimat, İptal ve İade</a>
+      <a href="/satis-sozlesmesi" data-k="satis-sozlesmesi">Satış Sözleşmesi</a>
+      <a href="/gizlilik-kvkk" data-k="gizlilik-kvkk">Gizlilik ve Çerezler</a>
+      <a href="/kvkk-aydinlatma-metni" data-k="kvkk">KVKK Aydınlatma Metni</a>
+    </nav>
+  </div>
+  <div class="czl-box">
+    <b class="t">Sorunuz mu var?</b>
+    <p>Mesajlarınıza 24 saat içinde dönüş yapıyoruz.</p>
+    <a class="czl-btn p" href="https://wa.me/{{cz:whatsapp}}" target="_blank" rel="noopener">WhatsApp'tan yazın</a>
+    <a class="czl-btn s" href="mailto:b2b@chocozuma.com">b2b@chocozuma.com</a>
+  </div>
+</aside>
+
+</div>
+
+      </section>
+    </div>
+  </t>
+</t>

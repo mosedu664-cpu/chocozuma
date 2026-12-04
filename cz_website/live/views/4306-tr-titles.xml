@@ -1,0 +1,13 @@
+<data inherit_id="website.layout" name="CZ Türkçe sayfa başlıkları" priority="99">
+    <xpath expr="//head/*[1]" position="before">
+        <t t-set="cz_path" t-value="request and request.httprequest.path or ''"/>
+        <t t-set="cz_paths" t-value="{'/shop/cart': 'Sepet', '/shop/checkout': 'Sipariş Özeti', '/shop/address': 'Teslimat Adresi', '/shop/payment': 'Ödeme', '/shop/confirmation': 'Sipariş Alındı', '/shop/extra_info': 'Sipariş Notu', '/web/login': 'Kafe Girişi', '/web/reset_password': 'Şifre Sıfırlama', '/my': 'Hesabım', '/my/home': 'Hesabım', '/my/orders': 'Siparişlerim', '/my/quotes': 'Tekliflerim', '/my/invoices': 'Faturalarım', '/my/account': 'Hesap Bilgileri', '/my/security': 'Güvenlik'}"/>
+        <t t-set="cz_names" t-value="{'Products': 'Toptan Katalog', 'Shopping Cart': 'Sepet', 'Login': 'Kafe Girişi', 'Reset password': 'Şifre Sıfırlama', 'Contact Us': 'İletişim', 'Thanks (Contact us)': 'Teşekkürler'}"/>
+        <t t-if="cz_path in cz_paths">
+            <t t-set="additional_title" t-value="cz_paths[cz_path]"/>
+        </t>
+        <t t-elif="not additional_title and main_object and 'name' in main_object and main_object.name in cz_names">
+            <t t-set="additional_title" t-value="cz_names[main_object.name]"/>
+        </t>
+    </xpath>
+</data>

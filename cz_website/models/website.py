@@ -11,11 +11,18 @@ class Website(models.Model):
         help='On: "/" shows the brand homepage and the current B2B homepage is served at /b2b. '
              'Off: "/" shows the B2B homepage again and /b2b redirects to it.')
 
+    cz_whatsapp = fields.Char(
+        'WhatsApp numarası',
+        help='Ülke koduyla, sadece rakam: 905xxxxxxxxx. Sitedeki WhatsApp bağlantıları ve telefon yazısı bundan gelir.')
+    cz_iban = fields.Char('Banka IBAN', help='Havale ile ödemede sipariş onay sayfasında gösterilen IBAN.')
+
     def write(self, vals):
         res = super().write(vals)
         if 'cz_new_home' in vals:
             for website in self:
                 website._cz_sync_menu()
+        if {'cz_whatsapp', 'cz_iban'} & set(vals) and not self.env.context.get('cz_live_init'):
+            self.env['cz.website.live']._cz_apply_live_site()
         return res
 
     def _cz_sync_menu(self):

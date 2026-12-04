@@ -1,0 +1,127 @@
+<t t-name="website.cz-deneme-kutusu">
+  <t t-call="website.layout">
+    <t t-set="pageName" t-value="'cz-deneme-kutusu'"/>
+    <div id="wrap">
+      <link rel="stylesheet" href="/web/content/cz_website.live_asset_cz_deneme_kutusu_v3_css/cz-deneme-kutusu-v3.css?v=4"/>
+<div class="dk" id="dk" lang="tr">
+  <section class="dk-hero">
+    <div class="w g">
+      <div>
+        <span class="kick"><i/> Kafe · Restoran · Otel · Pastane</span>
+        <h1>Bir ısırık, <em>bir karar.</em></h1>
+        <p class="l">İşletmenize özel <b>ücretsiz deneme kutusu</b>. 20 lezzetten <b>7'sini siz seçin</b>; kutunuz bölgenizin teslimat gününde <b>servise hazır ve soğuk</b> olarak kapınıza gelsin.</p>
+        <a class="dk-cta" href="#dk-sec">Kutumu oluştur →</a>
+        <div class="dk-trust">
+          <span><b>Sadece</b> işletmelere</span>
+          <span><b>Ücretsiz</b> · taahhütsüz</span>
+          <span>Ayda <b>50 işletmeyle</b> sınırlı</span>
+        </div>
+      </div>
+      <div>
+        <div class="dk-boxv" aria-hidden="true">
+          <div class="lid">
+            <div class="seal">CZ</div>
+            <div class="t1">Bir ısırık, bir karar.</div>
+            <div class="t2">Choco Zuma · Deneme Kutusu</div>
+          </div>
+          <div class="tag">7 lezzet<b>Ücretsiz</b></div>
+          <img class="pk pk1" src="/web/image/product.template/15529/image_512" alt="Tereyağlı kruvasan"/>
+          <img class="pk pk2" src="/web/image/product.template/15614/image_512" alt="Chocolate Tiramisu"/>
+          <img class="pk pk3" src="/web/image/product.template/15544/image_512" alt="Lotus Cheesecake"/>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="dk-steps">
+    <div class="w row4">
+      <div class="s"><span class="n">1</span><div><b>Kutunuzu seçin</b><span>20 lezzetten 7'si</span></div></div>
+      <div class="s"><span class="n">2</span><div><b>Formu bırakın</b><span>30 saniye sürer</span></div></div>
+      <div class="s"><span class="n">3</span><div><b>WhatsApp'tan onaylayın</b><span>Mesaj hazır, tek dokunuş</span></div></div>
+      <div class="s"><span class="n">4</span><div><b>Kapınızda tadın</b><span>Teslimat gününüzde, açılıştan önce</span></div></div>
+    </div>
+  </section>
+  <section class="dk3" id="dk-sec">
+    <div class="w">
+      <div class="dk-head">
+        <span class="kick"><i/> Kutunuzu kurun</span>
+        <h2>Yedi göz. <em>Sizin vitrininiz.</em></h2>
+        <p>Önce işletmenizi tanıyalım, sonra kutunuzu birlikte dolduralım. Hepsi bir dakika.</p>
+      </div>
+      <div class="dk3-step" id="dkStepA">
+        <div class="dk3-qh"><span class="no">1</span><div><b>İşletmenizde en çok ne satılıyor?</b><span>Size uygun lezzetleri işaretleyelim. Seçim sizde kalır.</span></div></div>
+        <div class="dk3-vibes" id="dkVibe" role="radiogroup" aria-label="İşletme tarzı"/>
+      </div>
+      <div class="dk3-step" id="dkStepB">
+        <div class="dk3-qh"><span class="no">2</span><div><b>7 lezzet seçin</b><span id="dkPickSub">Her kategoriden en az bir lezzet denemenizi öneririz.</span></div></div>
+        <div id="dkRows"/>
+      </div>
+    </div>
+  </section>
+  <section class="dk-form" id="dk-form">
+    <div class="w">
+      <div class="dk-fcard">
+        <div id="dkFormBox">
+          <div class="dk-head" style="margin-bottom:10px">
+            <span class="kick"><i/> Son adım</span>
+            <h2>Kutunuz <em>kime</em> gelsin?</h2>
+          </div>
+          <div class="dk-sum" id="dkSum"/>
+          <div class="dk-f2">
+            <div class="dk-fld" id="f_isl"><label for="dk_isl">İşletme adı</label><input id="dk_isl" type="text" autocomplete="organization" placeholder="Örn. Kahve Durağı"/><div class="er">İşletme adını yazın.</div></div>
+            <div class="dk-fld" id="f_ad"><label for="dk_ad">Yetkili ad soyad</label><input id="dk_ad" type="text" autocomplete="name" placeholder="Adınız ve soyadınız"/><div class="er">Adınızı yazın.</div></div>
+            <div class="dk-fld" id="f_tel"><label for="dk_tel">WhatsApp numarası</label><input id="dk_tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"/><div class="er">Geçerli bir cep numarası yazın.</div></div>
+            <div class="dk-fld" id="f_mail"><label for="dk_mail">E-posta <small>(isteğe bağlı)</small></label><input id="dk_mail" type="email" inputmode="email" autocomplete="email" placeholder="ornek@kafeniz.com"/><div class="er">E-posta adresini kontrol edin.</div></div>
+            <div class="dk-fld dk-full" id="f_ilce"><label for="dk_ilce">İlçe</label><select id="dk_ilce"><option value="">İlçenizi seçin</option></select><div class="er">İlçenizi seçin.</div><div class="dk-zone" id="dkZone"/></div>
+            <div class="dk-fld dk-full" id="f_tur"><label>İşletme türü</label>
+              <div class="dk-types" id="dkTypes">
+                <label><input type="radio" name="dk_tur" value="Kafe"/><span>Kafe</span></label>
+                <label><input type="radio" name="dk_tur" value="Restoran"/><span>Restoran</span></label>
+                <label><input type="radio" name="dk_tur" value="Otel"/><span>Otel</span></label>
+                <label><input type="radio" name="dk_tur" value="Pastane / Fırın"/><span>Pastane / Fırın</span></label>
+                <label><input type="radio" name="dk_tur" value="Diğer"/><span>Diğer</span></label>
+              </div><div class="er">İşletme türünü seçin.</div></div>
+            <div class="dk-fld dk-full" id="f_link"><label for="dk_link">İşletmenizin Instagram veya Google Maps bağlantısı</label><input id="dk_link" type="text" inputmode="url" placeholder="instagram.com/kafeniz veya Google Maps linki"/><div class="er">İşletmenizi doğrulayabilmemiz için bir bağlantı ekleyin.</div></div>
+          </div>
+          <div class="dk-kv" id="f_kvkk"><input type="checkbox" id="dk_kvkk"/><span>Bilgilerimin deneme kutusu talebim için işlenmesine izin veriyorum. <a href="/kvkk-aydinlatma-metni" target="_blank" rel="noopener">Aydınlatma metni</a></span></div>
+          <div class="dk-hp" aria-hidden="true"><input type="text" id="dk_web" tabindex="-1" autocomplete="off"/></div>
+          <button type="button" class="dk-cta dk-send" id="dkSend">Kutumu talep et →</button>
+          <p class="dk-alt">Deneme kutusu İstanbul Avrupa Yakası'ndaki işletmelere ve her işletmeye bir kez gönderilir. Sorunuz mu var? <a href="https://wa.me/{{cz:whatsapp}}" target="_blank" rel="noopener">WhatsApp'tan yazın</a></p>
+        </div>
+        <div class="dk-done" id="dkDone">
+          <div class="ok"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+          <h3>Talebiniz alındı!</h3>
+          <p>Son adım: talebinizi WhatsApp'tan onaylayın. Ekibimiz 24 saat içinde işletmenizi doğrulayıp teslimat gününüzü bildirir.</p>
+          <div class="dk-code" id="dkCode">DK-0000</div><br/>
+          <a class="dk-wa" id="dkWa" href="https://wa.me/{{cz:whatsapp}}" target="_blank" rel="noopener"><svg viewBox="0 0 32 32"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.6.8 5 2.3 7L4 29l7.2-2.3c1.9 1 4 1.6 6.3 1.6 6.6 0 12-5.4 12-12S22.6 3 16 3zm6.9 17c-.3.8-1.7 1.6-2.3 1.6-.6.1-1.4.1-2.2-.1-.5-.2-1.2-.4-2-.8-3.6-1.5-5.9-5.1-6.1-5.4-.2-.2-1.4-1.9-1.4-3.7s.9-2.6 1.3-3c.3-.3.7-.4 1-.4h.7c.2 0 .5-.1.8.6.3.8 1.1 2.6 1.2 2.8.1.2.2.4 0 .7-.1.2-.2.4-.4.6l-.6.7c-.2.2-.4.4-.2.8.2.3 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.1.8-.1.2-.2 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.2 1 2.6 1.2.4.2.6.3.7.5.1.1.1.9-.2 1.6z"/></svg>WhatsApp'tan onayla</a>
+          <div class="dk-next">
+            <div><i>1</i><span><b>WhatsApp'tan onaylayın.</b> Mesajınız hazır, sadece gönderin.</span></div>
+            <div><i>2</i><span><b>24 saat içinde dönüş.</b> İşletmenizi doğrulayıp teslimat gününüzü teyit ediyoruz.</span></div>
+            <div><i>3</i><span id="dkDay"><b>Kutunuz yolda.</b> Bölgenizin teslimat gününde, açılıştan önce gelir.</span></div>
+            <div><i>4</i><span><b>Tadına bakın.</b> Beğendiğinizde portal hesabınız açılır, ilk siparişinizi verirsiniz.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="dk-faq">
+    <div class="w">
+      <div class="dk-head"><span class="kick"><i/> Sık sorulanlar</span><h2>Aklınızdaki <em>sorular</em></h2></div>
+      <div class="list">
+        <details><summary>Deneme kutusu gerçekten ücretsiz mi?</summary><p>Evet. Kutu ve teslimatı ücretsizdir; herhangi bir sipariş taahhüdü istemiyoruz.</p></details>
+        <details><summary>Kimler talep edebilir?</summary><p>İstanbul Avrupa Yakası'nda faaliyet gösteren kafe, restoran, otel ve pastaneler. Her işletmeye bir deneme kutusu gönderilir.</p></details>
+        <details><summary>Kutu ne zaman gelir?</summary><p>Talebinizi doğruladıktan sonra bölgenizin ilk teslimat gününde, işletmeniz açılmadan önce teslim edilir. Her ilçenin haftada 2 sabit teslimat günü vardır.</p></details>
+        <details><summary>Ürünler nasıl gelir?</summary><p>Deneme kutusu tadım için servise hazır ve soğuk gelir. Siparişlerinizde ürünler donuk (−18 °C) teslim edilir: kruvasanlar fırında 8 dakikada pişer, tatlılar çözdürülerek servis edilir.</p></details>
+        <details><summary>Sonra nasıl sipariş veririm?</summary><p>Onaylanan işletmelere portal hesabı açılır. Fiyatlarınızı görür, siparişinizi online ya da WhatsApp'tan verirsiniz. Minimum sipariş 5.000 ₺; teslimat her siparişte ücretsizdir.</p></details>
+        <details><summary>İlk siparişte bir avantaj var mı?</summary><p>Evet. Hesabınız açılırken size özel bir hoş geldin kodu gönderiyoruz: ilk siparişinizde 10.000 ₺ ve üzeri alışverişe 2.500 ₺ indirim (30 gün geçerli).</p></details>
+      </div>
+    </div>
+  </section>
+  <div class="dk-mbar" id="dkMbar">
+    <div class="m"><b id="dkMn">0</b> / 7 lezzet<div class="mini" id="dkDots"/></div>
+    <a href="#dk-form" id="dkMgo" class="dis">7 lezzet seçin</a>
+  </div>
+</div>
+      <script src="/web/content/cz_website.live_asset_cz_deneme_kutusu_v3_js/cz-deneme-kutusu-v3.js?v=3" defer="defer"/>
+    </div>
+  </t>
+</t>

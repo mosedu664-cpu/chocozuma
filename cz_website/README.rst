@@ -16,3 +16,18 @@ Choco Zuma Website
 
 Turning the switch on adds the menu entry "İşletmeler için" and points the
 "/#teslimat" menu entry to "/b2b#teslimat". Turning it off reverses both.
+
+Live B2B site
+=============
+
+``live/`` holds the pages, styles and scripts of the live B2B website. Every
+install or upgrade writes them into the existing database records (found by
+view key), after saving the current content as a snapshot (Website >
+Configuration > Choco Zuma > Sayfa yedekleri). Nothing is deleted. Change these
+pages only here, never in the website editor. Do not uninstall this module on
+production: the pages would keep their content but lose their CSS/JS files.
+See ``live/README.md`` and CLAUDE.md.
+
+TEMPORARY: ``controllers/capture.py`` (read-only copy route, staging only) is
+removed before Task 2 is merged to main.
+

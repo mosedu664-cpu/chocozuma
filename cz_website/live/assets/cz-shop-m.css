@@ -1,0 +1,34 @@
+/* CHOCO ZUMA · mağaza mobil kompakt kart v1 (Trendyol tarzı) — yalnız ≤575px */
+@media (max-width:575.98px){
+#products_grid .o_wsale_products_grid_table_wrapper .grid{gap:12px 10px!important}
+#wrap .oe_product_cart{background:#fff;border:1px solid rgba(199,126,30,.16);border-radius:14px;overflow:hidden}
+#wrap .oe_product_cart .oe_product_image,#wrap .oe_product_cart .oe_product_image img{border-radius:0!important}
+#wrap .oe_product_cart .o_wsale_product_information{padding:8px 9px 10px!important}
+#wrap .oe_product_cart .o_wsale_products_item_title{font-family:Lato,system-ui,sans-serif!important;font-size:13px!important;font-weight:700!important;line-height:1.3!important;margin:0 0 4px!important;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wrap .oe_product_cart .o_wsale_products_item_title a{color:#231A11!important}
+#wrap .czshop-spec{gap:2px 0!important;margin:0 0 2px!important;align-items:center}
+#wrap .czshop-pill{font-size:11px!important;padding:0!important;border:0!important;background:none!important;color:#6E5A47!important;border-radius:0!important}
+#wrap .czshop-pill:not(.b):not(.c):not(.o)+.czshop-pill:not(.b):not(.c):not(.o):before{content:"·";margin:0 4px;color:#C9B7A3}
+#wrap .czshop-pill.b,#wrap .czshop-pill.c,#wrap .czshop-pill.o{flex-basis:100%;max-width:max-content;margin-top:4px;font-size:10px!important;font-weight:700;padding:3px 7px!important;border-radius:6px!important}
+#wrap .czshop-pill.b{background:#EEF2F6!important;color:#2B4A66!important}
+#wrap .czshop-pill.c{background:#E6F2F1!important;color:#2F6E6A!important}
+#wrap .czshop-pill.o{background:#FBEFD9!important;color:#9A5F12!important}
+#wrap .czshop-pill.b:before{content:"❄ "}
+#wrap .czshop-prep{font-size:10.5px!important;margin:3px 0 0!important;line-height:1.3;color:#8A7460}
+#wrap .czshop-alg{display:none!important}
+#wrap .oe_product_cart .o_wsale_product_sub{margin-top:auto;padding-top:6px}
+#wrap .oe_product_cart .product_price .h6{font-family:Lato,system-ui,sans-serif!important;font-size:16px!important;font-weight:800!important;color:#231A11!important}
+#wrap .czshop-adet{font-size:10.5px!important;margin-top:1px!important}
+#wrap .czsep-btn{min-height:32px;margin:7px 0 0!important;border-radius:9px!important;font-size:12px!important;box-shadow:none!important}
+#wrap .czshop-cta{font-size:11.5px!important;padding:6px 10px!important;margin-top:4px!important;display:block!important;text-align:center}
+#wrap .oe_product_cart .css_not_available_msg{font-size:11px!important;padding:5px 9px!important}
+/* sepet hedef çubuğu: tek satır */
+#czmerBar{padding:9px 10px!important;border-radius:16px!important;left:10px!important;right:10px!important;bottom:10px!important}
+#czmerBar .czmer-ic{display:flex!important;flex-wrap:nowrap!important;flex-direction:row!important;align-items:center!important;gap:10px!important}
+#czmerBar .czmer-sol{flex:1 1 0!important;min-width:0;width:auto!important}
+#czmerBar .czmer-ust{display:block!important;text-align:left!important;margin-bottom:7px!important;line-height:1.25}#czmerBar .czmer-tut{margin-right:5px}
+#czmerBar .czmer-tut{font-size:15px!important}
+#czmerBar .czmer-msg{font-size:11px!important;line-height:1.25;display:inline!important;text-align:left!important}
+#czmerBar .czmer-git{flex:0 0 auto;width:auto!important;padding:11px 14px!important;font-size:11.5px!important;letter-spacing:.03em!important;border-radius:12px!important;margin:0!important;white-space:nowrap}
+#wrap{padding-bottom:96px!important}
+}

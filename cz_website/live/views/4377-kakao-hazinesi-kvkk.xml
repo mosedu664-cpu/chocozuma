@@ -1,0 +1,150 @@
+<t t-name="website.kakao-hazinesi-kvkk">
+    <t t-call="website.layout">
+        <div id="wrap" class="oe_structure oe_empty"><section class="s_embed_code pt64 pb64 o_colored_level text-center" data-snippet="s_embed_code" data-name="Embed Code">
+        <template class="s_embed_code_saved"><div class="czkv" lang="tr" id="czkv">
+<style>{{cz:block:4171-kvkk-aydinlatma-metni-1.css}}</style>
+<div class="kick">KİŞİSEL VERİLERİN KORUNMASI</div>
+<h1>Kakao Hazinesi Aydınlatma Metni</h1>
+<div class="box"><p><b>Kısaca:</b> Yalnızca WhatsApp numaranızı ve programdaki işlemlerinizi tutuyoruz. Amacımız tanelerinizi ve ikramlarınızı yönetmek. Kampanya mesajı yalnızca "Evet" derseniz gelir ve "durdur" yazarak istediğiniz an durdurabilirsiniz.</p></div>
+<p class="lead">Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") m.10 uyarınca, WhatsApp üzerinden Kakao Hazinesi sadakat programına katıldığınızda kişisel verilerinizin nasıl işlendiğini açıklar.</p>
+
+<h2><span>1</span>Veri sorumlusu</h2>
+<table><tbody>
+<tr><th style="width:34%">Unvan</th><th>CHOCO ZUMA GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ</th></tr>
+<tr><td>Vergi no</td><td>2091409363 · Başakşehir Vergi Dairesi</td></tr>
+<tr><td>Adres</td><td>Başakşehir Mah. Toros Cad. Arterium Sitesi 4. Kısım No: 1/53, 34490 Başakşehir / İstanbul</td></tr>
+<tr><td>İletişim</td><td>b2b@chocozuma.com</td></tr>
+</tbody></table>
+<p>Kayaşehir şubesi TONALLI GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ, Metrokent şubesi MAYAPAN GIDA SANAYİ LİMİTED ŞİRKETİ tarafından işletilir.</p>
+
+<h2><span>2</span>İşlenen veriler</h2>
+<p>Adınızı, e-postanızı veya adresinizi istemiyoruz. WhatsApp profil adınız mesajlaşma sistemine otomatik olarak gelir; programda kullanılmaz. İşlenen veriler:</p>
+<ul>
+<li>WhatsApp telefon numaranız</li>
+<li>Kesenizdeki taneler, tane hareketleri, ikram kodlarınız ve geçerlilik tarihleri</li>
+<li>Okuttuğunuz fişin kodu, tutarı, şubesi, tarihi ve saati; programdaki toplam harcamanız</li>
+<li>Programa gönderdiğiniz mesajlar ("kese", "kod", fiş kodu gibi) ve size gönderilen yanıtlar</li>
+<li>Kampanya mesajları için verdiğiniz "Evet" veya "Hayır" cevabı ve tarihi</li>
+</ul>
+<p>Lütfen mesajlarınızda sağlık, inanç gibi özel nitelikli bilgiler paylaşmayın.</p>
+
+<h2><span>3</span>Amaçlar ve hukuki sebepler</h2>
+<ul>
+<li>Üyeliğinizi oluşturmak, fişinizi doğrulamak, tane eklemek, bakiyenizi göstermek, Şefin İkramı ve Hazine Tabağı ikramlarınızı iletmek ve kasada kullandırmak — <b>KVKK m.5/2-c</b> (sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması)</li>
+<li>Toplam harcamanıza göre sizi sürpriz hediyelerle ödüllendirmek — <b>KVKK m.5/2-c</b> ve <b>m.5/2-f</b> (meşru menfaat)</li>
+<li>Kötüye kullanımı önlemek (aynı fişin tekrar kullanımı, günlük sınır, paket servis ve çalışan hariç tutma), talep ve şikâyetlerinizi yanıtlamak — <b>KVKK m.5/2-f</b></li>
+<li>Fiş ve satış kayıtlarını vergi ve ticaret mevzuatına uygun saklamak — <b>KVKK m.5/2-ç</b> (hukuki yükümlülük)</li>
+<li>Programın işleyişine dair anonim istatistik hazırlamak — <b>KVKK m.5/2-f</b></li>
+<li>Kampanya, ikram ve duyuru mesajları göndermek — yalnızca ayrıca vereceğiniz <b>açık rıza (KVKK m.5/1)</b> ve 6563 sayılı Kanun uyarınca ticari ileti onayı ile</li>
+</ul>
+<p>300 TL ve üzeri her ödenmiş fiş için günde en fazla 1 tane kazanılır; fiş kodu 72 saat geçerlidir. Paket servis platformu siparişleri programa dahil değildir.</p>
+
+<h2><span>4</span>Toplama yöntemi</h2>
+<p>Verileriniz, fişinizdeki QR kodu okutup WhatsApp'tan mesaj göndermenizle ve şubelerimizin satış sistemi aracılığıyla, otomatik yollarla elektronik ortamda toplanır. Katılım isteğe bağlıdır; katılmasanız da aynı hizmeti alırsınız. 18 yaşından küçükseniz velinizin onayıyla katılabilirsiniz.</p>
+
+<h2><span>5</span>Aktarım</h2>
+<ul>
+<li><b>Şubelerimiz</b> (TONALLI ve MAYAPAN): fişin doğrulanması ve ikramın kasada verilmesi için.</li>
+<li><b>Hizmet sağlayıcılarımız:</b> WhatsApp Business Platform (Meta Platforms), iş yazılımı ve barındırma (Odoo S.A.) ve WhatsApp bağlantı hizmeti (RC Studio); yalnızca hizmetin gerektirdiği ölçüde.</li>
+<li><b>İleti Yönetim Sistemi A.Ş. (İYS):</b> kampanya mesajı onay ve ret kayıtlarınız için, yasal zorunluluk gereği.</li>
+<li><b>Yetkili kamu kurumları:</b> kanuni talep hâlinde.</li>
+</ul>
+<p>Hizmet sağlayıcılarımızın sunucuları yurt dışında bulunduğundan verileriniz yurt dışına aktarılır. Bu aktarım KVKK m.9'da öngörülen güvencelere uygun olarak yapılır. Verileriniz satılmaz ve reklam amacıyla paylaşılmaz.</p>
+
+<h2><span>6</span>Saklama süresi</h2>
+<p>Program verileriniz üyeliğiniz süresince saklanır. Silinmesini istediğinizde veya son işleminizden itibaren 2 yıl geçtiğinde silinir ya da anonim hâle getirilir. Ticari ileti onay kayıtları, onayın sona ermesinden itibaren 3 yıl saklanır. Fiş ve satış kayıtları vergi ve ticaret mevzuatı gereği 10 yıl tutulur; bu kayıtlarda telefon numaranızla bağlantı kaldırılır.</p>
+
+<h2><span>7</span>Tercihler ve ayrılma</h2>
+<ul>
+<li>Kampanya mesajlarını istemiyorsanız istediğiniz an "Hayır" veya "durdur" yazın; taneleriniz kesenizde kalır.</li>
+<li>Üyeliğinizin ve verilerinizin silinmesini istiyorsanız aynı numaradan bize yazmanız yeterlidir; kullanılmamış taneleriniz ve ikram kodlarınız iptal edilir.</li>
+</ul>
+
+<h2><span>8</span>Haklarınız (KVKK m.11)</h2>
+<ul>
+<li>Verilerinizin işlenip işlenmediğini öğrenme ve bilgi isteme</li>
+<li>İşleme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme</li>
+<li>Yurt içinde veya yurt dışında aktarıldığı kişileri bilme</li>
+<li>Eksik veya yanlış verinin düzeltilmesini, şartları varsa silinmesini isteme ve bunun aktarılan kişilere bildirilmesini isteme</li>
+<li>Yalnızca otomatik sistemlerle yapılan analiz sonucu aleyhinize bir sonuca itiraz etme</li>
+<li>Kanuna aykırı işleme nedeniyle zararın giderilmesini isteme</li>
+</ul>
+<div class="box"><p><b>Başvuru yolu ·</b> Başvurunuzu kayıtlı numaranızdan WhatsApp ile, <b>b2b@chocozuma.com</b> adresine e-postayla veya yukarıdaki adrese yazılı olarak iletebilirsiniz. En geç <b>30 gün</b> içinde ücretsiz yanıtlanır. Kişisel Verileri Koruma Kurulu'na şikâyet hakkınız saklıdır.</p></div>
+
+<p class="fine">Bu metin yürürlükteki mevzuata göre güncellenebilir; güncel sürüm daima bu sayfada yayımlanır. Son güncelleme: 1 Aralık 2026.</p>
+</div></template>
+        <div class="s_embed_code_embedded o_not_editable container"><div class="czkv" lang="tr" id="czkv">
+<style>{{cz:block:4171-kvkk-aydinlatma-metni-1.css}}</style>
+<div class="kick">KİŞİSEL VERİLERİN KORUNMASI</div>
+<h1>Kakao Hazinesi Aydınlatma Metni</h1>
+<div class="box"><p><b>Kısaca:</b> Yalnızca WhatsApp numaranızı ve programdaki işlemlerinizi tutuyoruz. Amacımız tanelerinizi ve ikramlarınızı yönetmek. Kampanya mesajı yalnızca "Evet" derseniz gelir ve "durdur" yazarak istediğiniz an durdurabilirsiniz.</p></div>
+<p class="lead">Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") m.10 uyarınca, WhatsApp üzerinden Kakao Hazinesi sadakat programına katıldığınızda kişisel verilerinizin nasıl işlendiğini açıklar.</p>
+
+<h2><span>1</span>Veri sorumlusu</h2>
+<table><tbody>
+<tr><th style="width:34%">Unvan</th><th>CHOCO ZUMA GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ</th></tr>
+<tr><td>Vergi no</td><td>2091409363 · Başakşehir Vergi Dairesi</td></tr>
+<tr><td>Adres</td><td>Başakşehir Mah. Toros Cad. Arterium Sitesi 4. Kısım No: 1/53, 34490 Başakşehir / İstanbul</td></tr>
+<tr><td>İletişim</td><td>b2b@chocozuma.com</td></tr>
+</tbody></table>
+<p>Kayaşehir şubesi TONALLI GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ, Metrokent şubesi MAYAPAN GIDA SANAYİ LİMİTED ŞİRKETİ tarafından işletilir.</p>
+
+<h2><span>2</span>İşlenen veriler</h2>
+<p>Adınızı, e-postanızı veya adresinizi istemiyoruz. WhatsApp profil adınız mesajlaşma sistemine otomatik olarak gelir; programda kullanılmaz. İşlenen veriler:</p>
+<ul>
+<li>WhatsApp telefon numaranız</li>
+<li>Kesenizdeki taneler, tane hareketleri, ikram kodlarınız ve geçerlilik tarihleri</li>
+<li>Okuttuğunuz fişin kodu, tutarı, şubesi, tarihi ve saati; programdaki toplam harcamanız</li>
+<li>Programa gönderdiğiniz mesajlar ("kese", "kod", fiş kodu gibi) ve size gönderilen yanıtlar</li>
+<li>Kampanya mesajları için verdiğiniz "Evet" veya "Hayır" cevabı ve tarihi</li>
+</ul>
+<p>Lütfen mesajlarınızda sağlık, inanç gibi özel nitelikli bilgiler paylaşmayın.</p>
+
+<h2><span>3</span>Amaçlar ve hukuki sebepler</h2>
+<ul>
+<li>Üyeliğinizi oluşturmak, fişinizi doğrulamak, tane eklemek, bakiyenizi göstermek, Şefin İkramı ve Hazine Tabağı ikramlarınızı iletmek ve kasada kullandırmak — <b>KVKK m.5/2-c</b> (sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması)</li>
+<li>Toplam harcamanıza göre sizi sürpriz hediyelerle ödüllendirmek — <b>KVKK m.5/2-c</b> ve <b>m.5/2-f</b> (meşru menfaat)</li>
+<li>Kötüye kullanımı önlemek (aynı fişin tekrar kullanımı, günlük sınır, paket servis ve çalışan hariç tutma), talep ve şikâyetlerinizi yanıtlamak — <b>KVKK m.5/2-f</b></li>
+<li>Fiş ve satış kayıtlarını vergi ve ticaret mevzuatına uygun saklamak — <b>KVKK m.5/2-ç</b> (hukuki yükümlülük)</li>
+<li>Programın işleyişine dair anonim istatistik hazırlamak — <b>KVKK m.5/2-f</b></li>
+<li>Kampanya, ikram ve duyuru mesajları göndermek — yalnızca ayrıca vereceğiniz <b>açık rıza (KVKK m.5/1)</b> ve 6563 sayılı Kanun uyarınca ticari ileti onayı ile</li>
+</ul>
+<p>300 TL ve üzeri her ödenmiş fiş için günde en fazla 1 tane kazanılır; fiş kodu 72 saat geçerlidir. Paket servis platformu siparişleri programa dahil değildir.</p>
+
+<h2><span>4</span>Toplama yöntemi</h2>
+<p>Verileriniz, fişinizdeki QR kodu okutup WhatsApp'tan mesaj göndermenizle ve şubelerimizin satış sistemi aracılığıyla, otomatik yollarla elektronik ortamda toplanır. Katılım isteğe bağlıdır; katılmasanız da aynı hizmeti alırsınız. 18 yaşından küçükseniz velinizin onayıyla katılabilirsiniz.</p>
+
+<h2><span>5</span>Aktarım</h2>
+<ul>
+<li><b>Şubelerimiz</b> (TONALLI ve MAYAPAN): fişin doğrulanması ve ikramın kasada verilmesi için.</li>
+<li><b>Hizmet sağlayıcılarımız:</b> WhatsApp Business Platform (Meta Platforms), iş yazılımı ve barındırma (Odoo S.A.) ve WhatsApp bağlantı hizmeti (RC Studio); yalnızca hizmetin gerektirdiği ölçüde.</li>
+<li><b>İleti Yönetim Sistemi A.Ş. (İYS):</b> kampanya mesajı onay ve ret kayıtlarınız için, yasal zorunluluk gereği.</li>
+<li><b>Yetkili kamu kurumları:</b> kanuni talep hâlinde.</li>
+</ul>
+<p>Hizmet sağlayıcılarımızın sunucuları yurt dışında bulunduğundan verileriniz yurt dışına aktarılır. Bu aktarım KVKK m.9'da öngörülen güvencelere uygun olarak yapılır. Verileriniz satılmaz ve reklam amacıyla paylaşılmaz.</p>
+
+<h2><span>6</span>Saklama süresi</h2>
+<p>Program verileriniz üyeliğiniz süresince saklanır. Silinmesini istediğinizde veya son işleminizden itibaren 2 yıl geçtiğinde silinir ya da anonim hâle getirilir. Ticari ileti onay kayıtları, onayın sona ermesinden itibaren 3 yıl saklanır. Fiş ve satış kayıtları vergi ve ticaret mevzuatı gereği 10 yıl tutulur; bu kayıtlarda telefon numaranızla bağlantı kaldırılır.</p>
+
+<h2><span>7</span>Tercihler ve ayrılma</h2>
+<ul>
+<li>Kampanya mesajlarını istemiyorsanız istediğiniz an "Hayır" veya "durdur" yazın; taneleriniz kesenizde kalır.</li>
+<li>Üyeliğinizin ve verilerinizin silinmesini istiyorsanız aynı numaradan bize yazmanız yeterlidir; kullanılmamış taneleriniz ve ikram kodlarınız iptal edilir.</li>
+</ul>
+
+<h2><span>8</span>Haklarınız (KVKK m.11)</h2>
+<ul>
+<li>Verilerinizin işlenip işlenmediğini öğrenme ve bilgi isteme</li>
+<li>İşleme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme</li>
+<li>Yurt içinde veya yurt dışında aktarıldığı kişileri bilme</li>
+<li>Eksik veya yanlış verinin düzeltilmesini, şartları varsa silinmesini isteme ve bunun aktarılan kişilere bildirilmesini isteme</li>
+<li>Yalnızca otomatik sistemlerle yapılan analiz sonucu aleyhinize bir sonuca itiraz etme</li>
+<li>Kanuna aykırı işleme nedeniyle zararın giderilmesini isteme</li>
+</ul>
+<div class="box"><p><b>Başvuru yolu ·</b> Başvurunuzu kayıtlı numaranızdan WhatsApp ile, <b>b2b@chocozuma.com</b> adresine e-postayla veya yukarıdaki adrese yazılı olarak iletebilirsiniz. En geç <b>30 gün</b> içinde ücretsiz yanıtlanır. Kişisel Verileri Koruma Kurulu'na şikâyet hakkınız saklıdır.</p></div>
+
+<p class="fine">Bu metin yürürlükteki mevzuata göre güncellenebilir; güncel sürüm daima bu sayfada yayımlanır. Son güncelleme: 1 Aralık 2026.</p>
+</div></div>
+    </section></div>
+    </t>
+</t>

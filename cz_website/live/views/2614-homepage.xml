@@ -1,0 +1,168 @@
+<t name="Homepage" t-name="website.homepage">
+    <t t-call="website.layout">
+        <t t-set="pageName" t-value="'homepage'"/>
+        <div id="wrap" class="oe_structure">
+            <link rel="stylesheet" href="/web/content/cz_website.live_asset_cz_home_css/cz-home.css?v=2"/>
+<div class="hp" id="hp" lang="tr">
+  <section class="hp-hero">
+    <div class="w g">
+      <div class="cp">
+        <span class="kick"><i/> Kafe · Restoran · Otel · İstanbul</span>
+        <h1>Vitrininiz için <em>gerçek tereyağı.</em></h1>
+        <p class="l">Yarı pişmiş, şok dondurulmuş Fransız viennoiserie ve servise hazır tatlılar. Fırına verin, <b>8 dakikada vitrin</b> pastane standardında.</p>
+        <div class="cta">
+          <a class="hp-btn p" data-v="/deneme-kutusu" data-m="/shop" data-vt="Ücretsiz deneme kutusu →" data-mt="Sipariş ver →" href="/deneme-kutusu">Ücretsiz deneme kutusu →</a>
+          <a class="hp-btn s" data-v="/shop" data-m="/my/orders" data-vt="Kataloğu gör" data-mt="Siparişlerim" href="/shop">Kataloğu gör</a>
+        </div>
+        <ul class="trust">
+          <li><b>%100</b> tereyağı</li>
+          <li><b>8 dk</b> fırından vitrine</li>
+          <li><b>Haftada 2</b> teslimat</li>
+          <li><b>e-Fatura</b> · Lot + SKT</li>
+        </ul>
+      </div>
+      <div class="vis">
+        <div class="shot"><img src="/web/image/24344/cz-home-01.jpg" alt="Peynir dolgulu servis edilmiş Choco Zuma Kruvasan Midi" fetchpriority="high"/></div>
+        <div class="ring" aria-hidden="true">
+          <svg viewBox="0 0 132 132"><defs><path id="hpc" d="M66,66 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs>
+            <g class="rot"><text font-size="11" letter-spacing="1.6" fill="#8A7460"><textPath href="#hpc" textLength="326">GERÇEK TEREYAĞI • 8 DAKİKADA VİTRİNDE •</textPath></text></g>
+            <text x="66" y="72" text-anchor="middle" font-size="18" font-weight="700" fill="#C77E1E">8 dk</text></svg>
+        </div>
+        <div class="float">
+          <img src="/web/image/product.template/15529/image_256" alt=""/>
+          <div><b>Kruvasan Midi</b><span>Servis önerisi · peynir dolgulu</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="hp-band">
+    <div class="w">
+      <span><b>2018'den beri</b> İstanbul'da</span>
+      <span>Kendi şubelerimizde <b>her gün</b> servis ediyoruz</span>
+      <span><b>Tarım Bakanlığı</b> kayıtlı tesis</span>
+      <span><b>Kesintisiz</b> soğuk zincir</span>
+    </div>
+  </section>
+  <section class="hp-cat" id="katalog">
+    <div class="w">
+      <div class="hd">
+        <span class="kick"><i/> Toptan katalog</span>
+        <h2>Vitrininize <em>hazır</em></h2>
+        <p>Merkez mutfağımızda üretilir, şoklanır ve size ulaşır. Sizde kalan tek iş: sattığınız kadarını fırına vermek.</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" class="on" data-t="v">Kruvasan</button>
+        <button type="button" data-t="p">Pasta &amp; Tatlı</button>
+        <button type="button" data-t="c">Cheesecake &amp; Daha</button>
+      </div>
+      <div class="grid" id="hpGrid"/>
+      <div class="more"><a class="hp-btn s" href="/shop">Tüm kataloğu gör →</a></div>
+    </div>
+  </section>
+  <section class="hp-how">
+    <div class="w">
+      <div class="hd">
+        <span class="kick"><i/> Nasıl çalışır</span>
+        <h2>Dört adımda <em>dolu vitrin</em></h2>
+      </div>
+      <ol class="steps">
+        <li><span class="n">1</span><b>Tadına bakın</b><p>Ücretsiz deneme kutusu: 20 lezzetten 7'sini siz seçin.</p></li>
+        <li><span class="n">2</span><b>Hesabınız açılır</b><p>24 saat içinde portal hesabınız ve kafe fiyatlarınız hazır.</p></li>
+        <li><span class="n">3</span><b>Online sipariş</b><p>Teslimattan bir önceki gün saat 14:00'e kadar, 2 dakikada.</p></li>
+        <li><span class="n">4</span><b>Açılıştan önce teslim</b><p>Haftada 2 sabit günde, kendi soğutmalı aracımızla.</p></li>
+      </ol>
+    </div>
+  </section>
+  <section class="hp-box hp-v">
+    <div class="w g">
+      <div class="boxv" aria-hidden="true">
+        <div class="lid"><div class="seal">CZ</div><div class="t1">Bir ısırık, bir karar.</div><div class="t2">Choco Zuma · Deneme Kutusu</div></div>
+        <img class="pk pk1" src="/web/image/product.template/15529/image_256" alt=""/>
+        <img class="pk pk2" src="/web/image/product.template/15614/image_256" alt=""/>
+        <img class="pk pk3" src="/web/image/product.template/15612/image_256" alt=""/>
+      </div>
+      <div class="tx">
+        <span class="kick dk"><i/> Kafenize özel · ücretsiz</span>
+        <h2>Bir ısırık, <em>bir karar.</em></h2>
+        <p>20 lezzetten 7'sini seçin; deneme kutunuz bölgenizin teslimat gününde, açılıştan önce, <b>servise hazır</b> gelsin. Taahhüt yok.</p>
+        <a class="hp-btn p" href="/deneme-kutusu">Kutumu oluştur →</a>
+      </div>
+    </div>
+  </section>
+  <section class="hp-why">
+    <div class="w">
+      <div class="hd">
+        <span class="kick"><i/> Neden Choco Zuma</span>
+        <h2>Usta gerektirmez, <em>fire bırakmaz</em></h2>
+      </div>
+      <div class="cards">
+        <div class="c"><span class="ic">🥐</span><b>Usta gerekmez</b><p>Dondurucudan doğrudan fırına: 140 °C'de 8 dakika. Her ekip, her gün aynı sonucu alır.</p></div>
+        <div class="c"><span class="ic">⚖️</span><b>Sattığınız kadar pişirin</b><p>Gün içinde ihtiyaç kadar pişirin; akşam çöpe giden ürün ve kaçan ciro biter.</p></div>
+        <div class="c"><span class="ic">🧾</span><b>Kurumsal düzen</b><p>Lot ve son kullanma tarihi her kutuda, e-Fatura ile teslim, portaldan 7/24 sipariş.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="hp-craft">
+    <div class="w">
+      <div class="hd">
+        <span class="kick dk"><i/> Üretim</span>
+        <h2>Katman katman, <em>gerçek tereyağı</em></h2>
+      </div>
+      <div class="vids">
+        <figure><video muted="muted" playsinline="playsinline" loop="loop" preload="none" poster="/web/image/24355/cz-home-12.jpg" data-src="/web/content/24356/cz-home-13.mp4"/><figcaption>Hamur · tereyağı katmanları</figcaption></figure>
+        <figure><video muted="muted" playsinline="playsinline" loop="loop" preload="none" poster="/web/image/24357/cz-home-14.jpg" data-src="/web/content/24358/cz-home-15.mp4"/><figcaption>Altın kabuk · çatlak detay</figcaption></figure>
+        <figure><video muted="muted" playsinline="playsinline" loop="loop" preload="none" poster="/web/image/24359/cz-home-16.jpg" data-src="/web/content/24360/cz-home-17.mp4"/><figcaption>Servis · kesitte katman</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section class="hp-del" id="teslimat">
+    <div class="w g">
+      <div class="tx">
+        <span class="kick"><i/> Teslimat takvimi</span>
+        <h2>Kafeniz hangi gün <em>teslimat alıyor?</em></h2>
+        <p>Her ilçenin haftada iki sabit teslimat günü var. İlçenizi seçin, günlerinizi ve sipariş kapanışını görün.</p>
+        <label for="hpSel" class="lb">İlçeniz</label>
+        <select id="hpSel"><option value="">İlçenizi seçin</option></select>
+        <div class="out" id="hpOut"/>
+      </div>
+      <div class="rules">
+        <div class="r"><b>5.000 ₺</b><span>Minimum sipariş (KDV hariç)</span></div>
+        <div class="r"><b>Ücretsiz</b><span>Teslimat, her siparişte</span></div>
+        <div class="r"><b>14:00</b><span>Teslimattan önceki gün sipariş kapanışı</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="hp-faq">
+    <div class="w">
+      <div class="hd"><span class="kick"><i/> Sık sorulanlar</span><h2>Aklınızdaki <em>sorular</em></h2></div>
+      <div class="list">
+        <details><summary>Fiyatları nasıl görürüm?</summary><p>Fiyatlar onaylı işletmelere özeldir. Önce ücretsiz deneme kutusunu isteyin; onaydan sonra portal hesabınız açılır ve kafe fiyatlarınızı görürsünüz.</p></details>
+        <details><summary>Hangi ekipman gerekir?</summary><p>Viennoiserie için dondurucu ve herhangi bir fırın yeterli (140 °C / 8 dk). Tatlılar buzdolabında çözdürülüp servis edilir.</p></details>
+        <details><summary>Minimum sipariş ne kadar?</summary><p>5.000 ₺ (KDV hariç). Teslimat her siparişte ücretsiz. Online siparişte ürün başına en fazla 5 kutu; daha fazlası için WhatsApp'tan yazın.</p></details>
+        <details><summary>Nasıl ödeme yaparım?</summary><p>Siparişi onayladığınızda havale/EFT bilgileri ekranda ve e-postanızda görünür. Teslimattan sonra e-Faturanız iletilir.</p></details>
+        <details><summary>Ürünler ne kadar dayanır?</summary><p>Donuk ürünler −18 °C'de 30 gün; soğuk ürünler 0–4 °C'de 7 gün. Her kutuda lot ve son kullanma tarihi yazılıdır.</p></details>
+      </div>
+    </div>
+  </section>
+  <section class="hp-end">
+    <div class="w">
+      <h2 class="hp-v">Önce <em>tadına bakın.</em></h2>
+      <h2 class="hp-m">Siparişiniz <em>2 dakikada</em> hazır.</h2>
+      <p class="hp-v">7 lezzetlik deneme kutusu ücretsiz. Beğenirseniz hesabınızı açalım.</p>
+      <p class="hp-m">Fiyatlarınız katalogda; bölge gününüzde açılıştan önce teslim.</p>
+      <div class="cta">
+        <a class="hp-btn p" data-v="/deneme-kutusu" data-m="/shop" data-vt="Ücretsiz deneme kutusu →" data-mt="Sipariş ver →" href="/deneme-kutusu">Ücretsiz deneme kutusu →</a>
+        <a class="hp-btn w" href="https://wa.me/{{cz:whatsapp}}" target="_blank" rel="noopener">WhatsApp'tan yazın</a>
+      </div>
+    </div>
+  </section>
+  <div class="hp-sticky" id="hpSticky">
+    <span class="hp-v"><b>Önce tadına bakın.</b> Deneme kutusu ücretsiz.</span>
+    <span class="hp-m"><b>Hoş geldiniz.</b> Siparişiniz 2 dakikada hazır.</span>
+    <a data-v="/deneme-kutusu" data-m="/shop" data-vt="Kutumu oluştur →" data-mt="Sipariş ver →" href="/deneme-kutusu">Kutumu oluştur →</a>
+  </div>
+</div>
+            <script src="/web/content/cz_website.live_asset_cz_home_js/cz-home.js?v=1" defer="defer"/>
+        </div>
+    </t>
+</t>
