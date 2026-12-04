@@ -912,7 +912,11 @@ class WhatsAppAccount(models.Model):
     WACOEX_REAL_DATE_MAX_DELAY = 90 * 60
 
     def _wacoex_real_dates(self, raw_messages):
-        """{wamid: naive UTC datetime} of messages that arrive late (>5 s) but not too late."""
+        """{wamid: naive UTC datetime} — the time WhatsApp gives each message (the phone's real order).
+
+        Always used, not only for late deliveries: a staff reply typed on the phone 3 s after the
+        guest's question can reach Odoo before it. A clock a little ahead never moves a message
+        into the future; a delivery older than 90 min keeps its arrival time."""
         now = fields.Datetime.now()
         dates = {}
         for raw in raw_messages or []:
@@ -922,8 +926,8 @@ class WhatsAppAccount(models.Model):
             except (TypeError, ValueError, OverflowError):
                 continue
             delay = (now - when).total_seconds()
-            if uid and 5 < delay <= self.WACOEX_REAL_DATE_MAX_DELAY:
-                dates[uid] = when
+            if uid and -120 <= delay <= self.WACOEX_REAL_DATE_MAX_DELAY:
+                dates[uid] = min(when, now)
         return dates
 
     @classmethod
