@@ -1,5 +1,26 @@
 # Choco Zuma — working guide for Claude
 
+## Status (update at the end of every session; start every summary to Mo from here)
+Last update: 2026-12-04.
+- Done:
+  - Tasks 1 and 2: `cz_website` merged to production (5499b10). The live B2B site lives in the repository; production matched staging after the merge.
+  - Staging = `main` + Batch 1 work.
+- In progress, Batch 1 "Open the door", on staging (`cz_website` 18.0.1.5.x):
+  - Done on staging:
+    - `/terms` → `/satis-sozlesmesi` (301).
+    - Contract customers by the "Anlaşmalı müşteri" box; no list and no name in the page source.
+    - Head and checkout CSS/JS in the repository.
+    - Jost site-wide.
+    - "Giriş" label, skip-link spelling, `/b2b#teslimat` links.
+    - Brand homepage on, with a one-tap tasting box link.
+    - `b2b.chocozuma.com` → `www` redirect code, inactive until the website address is set.
+  - Open: visitor measurement (needs Mo's yes), domain switch (needs Mo's written yes on the day).
+- Next: Mo merges Batch 1, then Batch 2 "Convince".
+- Waiting on Mo:
+  - Yes on measurement and the privacy text.
+  - Photos for 22 products.
+  - The list of facts and decisions sent on 2026-12-04.
+
 This repository is PUBLIC. Never commit secrets, API keys, passwords, customer data, supplier prices, costs, recipes, staff names or phone numbers.
 
 ## Who you work for
@@ -78,7 +99,7 @@ Direction (confirm the details in Task 1): one website on Odoo, served on `choco
 - Single source of truth: the live website pages (views 2614, 3494, 4029, 4308, 4171, 4377 and the others brought in), their CSS and JS, and `custom_code_head` / `custom_code_footer` are changed only through this repository. Nobody edits them in the Odoo website editor or directly in the database. Content changes are requested from Claude and go through `staging` first.
 - How the module holds them: it does not take ownership of the existing records (no external IDs of its own on them). On each version change it writes the content from repository files into the existing records, all languages at once (the stored `arch_db` value per language, byte for byte), after saving the current content as a snapshot record. If the database content differs from what the module last wrote (someone edited it), that version is kept as a snapshot and a warning is logged; nothing is lost.
 - Nothing in the database is deleted during Task 2: old attachments, snapshots and backups stay.
-- What the module holds (`cz_website/live`, see its README): 19 views with Choco Zuma content, `custom_code_footer`, and the CSS/JS files the pages load (as attachments owned by the module). The company WhatsApp number and IBAN are Website settings (block "Choco Zuma") and appear in the repository only as `{{cz:...}}` tokens. `custom_code_head` and `cz-checkout.css` stay in the database until Task 3, because the head holds a contract customer's name. The other website-specific views in the database are standard Odoo copies and are not managed.
+- What the module holds (`cz_website/live`, see its README): 19 views with Choco Zuma content, `custom_code_footer`, and the CSS/JS files the pages load (as attachments owned by the module). The company WhatsApp number and IBAN are Website settings (block "Choco Zuma") and appear in the repository only as `{{cz:...}}` tokens. Since Batch 1, `custom_code_head`, `cz-checkout.css` and `cz-checkout.js` are in the repository too. Contract customers are a box on the customer card ("Anlaşmalı müşteri", Sales tab), never a list in the page. The other website-specific views in the database are standard Odoo copies and are not managed.
 - Emergency restore: Website > Configuration > Choco Zuma > Sayfa yedekleri (system administrators), button "Geri yükle".
 - The staging API key is used for reading only. Changes reach staging only through a push and the module upgrade.
 - Rollback, never by uninstalling: uninstalling `cz_website` would leave the pages with their last content but break the CSS and JS files the module serves. Do not uninstall it on production.
@@ -89,15 +110,35 @@ Direction (confirm the details in Task 1): one website on Odoo, served on `choco
 - Branch history (2026-12-04): `staging` was rebuilt as `main` plus `cz_website` and this file. The old staging history is kept in `staging-old-2026-12-04`; its content was already on `main` in newer versions.
 - Comparison before and after, on staging: every page as a Turkish visitor, an English visitor and a logged-in member, at phone width; HTML and screenshots must match.
 
-### Website work order
-Each task ends with a staging link and Mo's approval before the next one starts. Before each task, say in one line whether it can affect live customers or orders. Test as a logged-out visitor and as a logged-in member, at phone width.
-1. Brand homepage with the "İşletmeler için" entrance (module `cz_website`). The homepage is a switch in Website settings ("Yeni ana sayfa"): on by itself only on neutralized databases (staging), off on production until go-live; switching it off is the rollback. When on, `/b2b` serves the existing homepage page unchanged. Until Task 2, the module never edits the live views.
-2. Bring the live site into the repository (the database views, CSS and JS attachments, `custom_code_head` and `custom_code_footer`) without changing behaviour. Give the approach and risks first and wait for a yes.
-3. Fix the known live errors (including the Jost font not loading site-wide). Ask before publishing new shelf lives.
-4. PayTR card payment, test mode, on staging. Recommend an existing module or our own first. Contract customers keep ordering on account.
-5. Order rules on the server and product data in fields instead of scripts.
-6. Check every Turkish email end to end with a test customer.
-7. Then the domain switch.
+### How Mo wants the work done (2026-12-04, replaces the task-by-task order)
+- Only a handful of customers order from the website, so the risk is a site that does not sell. The website must become the best sales manager; B2B is the channel.
+- Work in large batches; each batch must make the site sell more.
+- Decide technical steps yourself, test them on staging, and report what you did.
+- Ask Mo only for what is his: promises to customers, prices, wording on legal pages, anything that costs money, DNS and payment-provider changes.
+- Mo merges each finished batch to `main` after a backup, never between 19:30 and 22:30.
+- Still fixed: nothing may disturb POS, kitchen display, printing or WhatsApp; never uninstall `cz_website`; no secrets, customer names or internal numbers in the repository.
+- Batch 1 "Open the door":
+  - Task 3 fixes.
+  - Brand homepage on, with "İşletmeler için" strongest.
+  - Homepage to tasting box in under three taps on a phone.
+  - List of products without a photo.
+  - Visitor measurement (Mo's yes).
+  - Domain switch (Mo's written yes on the day).
+- Batch 2 "Convince":
+  - A proof section from real facts only.
+  - "Why Choco Zuma" in concrete terms (Mo approves the promises).
+  - Landing pages per customer type.
+  - Funnel view in Odoo.
+  - Wording conflicts; shelf lives only with Mo's confirmation.
+- Batch 3 "Make ordering easy":
+  - PayTR next to bank transfer (test mode first; recommend module vs own).
+  - Repeat the last order in one tap.
+  - Order rules on the server.
+  - Every Turkish email checked end to end.
+- Batch 4 "Bring visitors":
+  - District and business-type pages.
+  - Share links with source tracking.
+  - Anything else that brings qualified café owners.
 - Branches are records staff edit in Website > Configuration > Choco Zuma > Şubeler.
 - Report which page uses each photo, and compress every image (WebP).
 
