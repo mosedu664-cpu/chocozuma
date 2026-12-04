@@ -1,10 +1,11 @@
 /* Choco Zuma website pages from cz_website (brand homepage, branches).
    Design system of the live B2B site: tokens of .hp / .dk, Playfair Display
-   headings from the theme, Jost body text served from this module.
+   headings from the theme, Jost body text served from this module under the
+   name 'CZ Jost', so the live pages (which ask for 'Jost') are not changed.
    Every rule is scoped under .czw, so no other page changes. */
 
 @font-face {
-    font-family: 'Jost';
+    font-family: 'CZ Jost';
     font-style: normal;
     font-weight: 400 700;
     font-display: swap;
@@ -12,7 +13,7 @@
     unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-    font-family: 'Jost';
+    font-family: 'CZ Jost';
     font-style: normal;
     font-weight: 400 700;
     font-display: swap;
@@ -31,7 +32,7 @@
     --bg2: #FCE4CB;
     --card: #FFFDF9;
     --line: rgba(199, 126, 30, .2);
-    font-family: 'Jost', system-ui, sans-serif;
+    font-family: 'CZ Jost', system-ui, sans-serif;
     color: var(--ink);
     background: var(--bg1);
     overflow: hidden;
