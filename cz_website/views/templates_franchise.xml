@@ -99,13 +99,14 @@
                 <li>Sistem güvenliği ve yasal yükümlülüklerin yerine getirilmesi</li>
             </ul>
             <h2>4. Toplama Yöntemi ve Hukuki Sebep</h2>
-            <p>Kişisel verileriniz, internet sitemizde yer alan formlar aracılığıyla ve sitenin çalışması için zorunlu çerezlerle elektronik ortamda toplanmaktadır. Verileriniz; açık rızanız, sözleşmenin kurulması veya ifası ve veri sorumlusunun meşru menfaatleri kapsamında işlenmektedir.</p>
+            <p>Kişisel verileriniz, internet sitemizde yer alan formlar aracılığıyla ve 5. bölümde sayılan çerezlerle elektronik ortamda toplanmaktadır. Verileriniz; açık rızanız, sözleşmenin kurulması veya ifası ve veri sorumlusunun meşru menfaatleri kapsamında işlenmektedir.</p>
             <h2>5. Çerezler ve Analitik Araçlar</h2>
-            <p>İnternet sitemiz yalnızca çalışması için zorunlu olan şu çerezleri kullanır:</p>
+            <p>İnternet sitemiz yalnızca şu çerezleri kullanır:</p>
             <ul>
                 <li><strong>session_id</strong>: oturum çerezi; sitede gezinmenizi, sepetinizi ve üye girişinizi sürdürür.</li>
                 <li><strong>frontend_lang</strong>: sitenin hangi dilde gösterileceğini hatırlar.</li>
                 <li><strong>tz</strong>: tarih ve saatlerin doğru gösterilmesi için tarayıcınızın saat dilimini hatırlar.</li>
+                <li><strong>odoo_utm_source, odoo_utm_medium, odoo_utm_campaign</strong>: siteye kaynak bilgisi (UTM) taşıyan bir bağlantıyla geldiyseniz, hangi kaynaktan, kanaldan ve kampanyadan geldiğinizi 31 gün süreyle hatırlar; formla gönderdiğiniz başvuruya eklenir.</li>
             </ul>
             <p>Reklam veya pazarlama çerezi kullanılmaz. Site performansını ölçmek için kullanılan Plausible Analytics çerez kullanmaz, kişisel veri toplamaz ve Avrupa Birliği’ndeki sunucularda çalışır; yalnızca anonim ve toplu ziyaret istatistikleri üretir.</p>
             <h2>6. Yurt İçi ve Yurt Dışı Aktarım</h2>
