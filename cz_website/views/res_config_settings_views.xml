@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.cz_website</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="website.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block id="website_info_settings" position="after">
+                <block title="Choco Zuma" id="cz_website_settings" invisible="not website_id">
+                    <setting id="cz_new_home_setting" string="Yeni ana sayfa"
+                             help="Açık: '/' marka ana sayfasını gösterir, bugünkü B2B ana sayfası /b2b adresinde açılır. Kapalı: her şey bugünkü gibi.">
+                        <field name="cz_new_home"/>
+                    </setting>
+                    <setting id="cz_whatsapp_setting" string="WhatsApp numarası"
+                             help="Sitedeki tüm WhatsApp bağlantıları ve telefon yazısı. Ülke koduyla, sadece rakam: 905xxxxxxxxx. Kaydedince site hemen güncellenir.">
+                        <field name="cz_whatsapp" placeholder="905xxxxxxxxx"/>
+                    </setting>
+                    <setting id="cz_iban_setting" string="Banka IBAN"
+                             help="Havale ile ödemede sipariş onay sayfasında gösterilir. Kaydedince site hemen güncellenir.">
+                        <field name="cz_iban" placeholder="TR.."/>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>

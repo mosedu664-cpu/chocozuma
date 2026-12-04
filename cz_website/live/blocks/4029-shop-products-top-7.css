@@ -1,0 +1,42 @@
+
+.czmer-bar{
+  position:fixed; left:14px; right:14px; bottom:14px; z-index:70;
+  font-family:'Jost',sans-serif; color:#231A11;
+  background:rgba(255,253,249,.96);
+  border:1.5px solid #E8A33D; border-radius:22px;
+  box-shadow:0 18px 46px rgba(199,126,30,.24);
+  padding:12px 18px; display:none;
+  transform:translateY(140%); transition:transform .4s cubic-bezier(.2,.9,.3,1.2);
+}
+.czmer-bar.on{display:block; transform:none}
+.czmer-ic{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.czmer-sol{flex:1 1 260px; min-width:0}
+.czmer-ust{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:7px}
+.czmer-tut{font-family:'Playfair Display',Georgia,serif; font-weight:800;
+  font-size:1.16rem; color:#231A11; white-space:nowrap}
+.czmer-msg{font-size:.88rem; color:#8A7460; line-height:1.4}
+.czmer-msg b{color:#C77E1E; font-weight:700}
+.czmer-msg.tamam b{color:#2F6E6A}
+.czmer-yol{position:relative; height:8px; border-radius:999px; background:#F1E2CB; overflow:visible}
+.czmer-dolu{position:absolute; left:0; top:0; bottom:0; width:0; border-radius:999px;
+  background:linear-gradient(90deg,#E8A33D,#C77E1E); transition:width .45s cubic-bezier(.2,.7,.3,1)}
+.czmer-nok{position:absolute; top:50%; width:9px; height:9px; margin:-4.5px 0 0 -4.5px;
+  border-radius:50%; background:#fff; border:2px solid #D9C4A3}
+.czmer-nok.gecti{background:#C77E1E; border-color:#C77E1E}
+.czmer-git{flex:0 0 auto; text-decoration:none; white-space:nowrap;
+  background:linear-gradient(120deg,#E8A33D,#C77E1E); color:#fff !important;
+  font-weight:700; font-size:.8rem; letter-spacing:.05em; text-transform:uppercase;
+  padding:12px 24px; border-radius:999px; box-shadow:0 10px 24px rgba(199,126,30,.3);
+  transition:transform .2s}
+.czmer-git:hover{transform:translateY(-2px); color:#fff !important}
+.czmer-git:focus-visible{outline:3px solid #2F6E6A; outline-offset:3px}
+.czmer-yuk{opacity:.5}
+@media(max-width:640px){
+  .czmer-bar{left:10px; right:10px; bottom:10px; padding:11px 14px; border-radius:18px}
+  .czmer-tut{font-size:1.04rem}
+  .czmer-msg{font-size:.82rem}
+  .czmer-git{width:100%; text-align:center; padding:11px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .czmer-bar,.czmer-dolu,.czmer-git{transition:none !important}
+}

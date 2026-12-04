@@ -1,0 +1,76 @@
+<data><xpath expr="//*[hasclass('oe_structure')][@id='oe_structure_website_sale_products_1']" position="replace"><div class="oe_structure oe_empty oe_structure_not_nearest" id="oe_structure_website_sale_products_1" data-editor-message-default="true" data-editor-message="DRAG BUILDING BLOCKS HERE"><section class="s_embed_code pt64 pb64 o_colored_level text-center" data-snippet="s_embed_code" data-name="Embed Code">
+        <template class="s_embed_code_saved"><!-- CHOCO ZUMA · CZSHOP v3.1 — mağaza (/shop) kartları
+     Değişiklik: kutu fiyatının altına "… ₺ / adet|dilim|kg" satırı (yalnızca üyeye; ziyaretçide fiyat zaten gizli).
+     Kurulum: /shop → Edit → mevcut czshop Embed Code bloğu → Edit Code → TAMAMINI bu dosyayla değiştir → Save → Ctrl+Shift+R
+     v3.1: alt boşluk 130px (sabit çubuk sayfalamayı örtmez).
+     v3: standart açıklama satırı ızgarada gizlenir (chip'ler aynı bilgiyi taşır); Mini gramajları chip'te.
+     Yeni ürün eklenince: BIRIM tablosuna şablon id'sini ekle (ürün linkinin sonundaki sayı). -->
+<div class="czshop-wrap" lang="tr" style="display:none"/>
+
+<style>{{cz:block:4029-shop-products-top-1.css}}</style>
+
+<link rel="stylesheet" href="/web/content/cz_website.live_asset_cz_shop_m_css/cz-shop-m.css?v=3"/>
+<script>{{cz:block:4029-shop-products-top-2.js}}</script></template>
+        <div class="s_embed_code_embedded o_not_editable container"><div class="czshop-wrap" lang="tr" style="display:none"/><style>{{cz:block:4029-shop-products-top-1.css}}</style><link rel="stylesheet" href="/web/content/cz_website.live_asset_cz_shop_m_css/cz-shop-m.css?v=3"/>
+<script>{{cz:block:4029-shop-products-top-3.js}}</script></div>
+    </section><section class="s_embed_code text-center pt64 pb64 o_colored_level" data-snippet="s_embed_code" data-name="Embed Code">
+        <template class="s_embed_code_saved">
+<style id="cz-bosluk">{{cz:block:4029-shop-products-top-4.css}}</style></template>
+        <div class="s_embed_code_embedded container o_not_editable"><style id="cz-bosluk">{{cz:block:4029-shop-products-top-4.css}}</style></div>
+    </section><section class="s_embed_code pt64 pb64 o_colored_level text-center" data-snippet="s_embed_code" data-name="Embed Code">
+        <template class="s_embed_code_saved">
+<div class="czsep-root" lang="tr" style="display:none"/>
+<style>{{cz:block:4029-shop-products-top-5.css}}</style>
+<script>{{cz:block:4029-shop-products-top-6.js}}</script></template>
+        <div class="s_embed_code_embedded container o_not_editable"><div class="czsep-root" lang="tr" style="display:none"/><style>{{cz:block:4029-shop-products-top-5.css}}</style><script>{{cz:block:4029-shop-products-top-6.js}}</script></div>
+    </section><section class="s_embed_code pt64 pb64 o_colored_level text-center" data-snippet="s_embed_code" data-name="Embed Code">
+        <template class="s_embed_code_saved">
+<div class="czmer-root" lang="tr">
+<style>{{cz:block:4029-shop-products-top-7.css}}</style>
+
+<div class="czmer-bar" id="czmerBar">
+  <div class="czmer-ic">
+    <div class="czmer-sol">
+      <div class="czmer-ust">
+        <span class="czmer-tut" id="czmerTut">0 ₺</span>
+        <span class="czmer-msg" id="czmerMsg"/>
+      </div>
+      <div class="czmer-yol">
+        <span class="czmer-dolu" id="czmerDolu"/>
+        <span class="czmer-nok" id="czmerN0"/>
+        <span class="czmer-nok" id="czmerN1"/>
+        <span class="czmer-nok" id="czmerN2"/>
+        <span class="czmer-nok" id="czmerN3"/>
+      </div>
+    </div>
+    <a class="czmer-git" href="/shop/cart" id="czmerGit">Sepete Git →</a>
+  </div>
+</div>
+
+<script>{{cz:block:4029-shop-products-top-8.js}}</script>
+</div></template>
+        <div class="s_embed_code_embedded container o_not_editable"><div class="czmer-root" lang="tr">
+<style>{{cz:block:4029-shop-products-top-7.css}}</style>
+
+<div class="czmer-bar" id="czmerBar">
+  <div class="czmer-ic">
+    <div class="czmer-sol">
+      <div class="czmer-ust">
+        <span class="czmer-tut" id="czmerTut">0 ₺</span>
+        <span class="czmer-msg" id="czmerMsg"/>
+      </div>
+      <div class="czmer-yol">
+        <span class="czmer-dolu" id="czmerDolu"/>
+        <span class="czmer-nok" id="czmerN0"/>
+        <span class="czmer-nok" id="czmerN1"/>
+        <span class="czmer-nok" id="czmerN2"/>
+        <span class="czmer-nok" id="czmerN3"/>
+      </div>
+    </div>
+    <a class="czmer-git" href="/shop/cart" id="czmerGit">Sepete Git →</a>
+  </div>
+</div>
+
+<script>{{cz:block:4029-shop-products-top-8.js}}</script>
+</div></div>
+    </section></div></xpath></data>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live B2B site (cz_website/live). The CSS/JS files are attachments owned by
+     this module; their content is written from live/assets on every upgrade. -->
+<odoo>
+    <data noupdate="1">
+    <record id="live_asset_cz_home_css" model="ir.attachment">
+        <field name="name">cz-home.css</field>
+        <field name="mimetype">text/css</field>
+        <field name="type">binary</field>
+        <field name="public" eval="True"/>
+    </record>
+    <record id="live_asset_cz_home_js" model="ir.attachment">
+        <field name="name">cz-home.js</field>
+        <field name="mimetype">application/javascript</field>
+        <field name="type">binary</field>
+        <field name="public" eval="True"/>
+    </record>
+    <record id="live_asset_cz_shop_m_css" model="ir.attachment">
+        <field name="name">cz-shop-m.css</field>
+        <field name="mimetype">text/css</field>
+        <field name="type">binary</field>
+        <field name="public" eval="True"/>
+    </record>
+    <record id="live_asset_cz_deneme_kutusu_v3_js" model="ir.attachment">
+        <field name="name">cz-deneme-kutusu-v3.js</field>
+        <field name="mimetype">application/javascript</field>
+        <field name="type">binary</field>
+        <field name="public" eval="True"/>
+    </record>
+    <record id="live_asset_cz_deneme_kutusu_v3_css" model="ir.attachment">
+        <field name="name">cz-deneme-kutusu-v3.css</field>
+        <field name="mimetype">text/css</field>
+        <field name="type">binary</field>
+        <field name="public" eval="True"/>
+    </record>
+    </data>
+    <data>
+        <function model="cz.website.live" name="_cz_apply_live_site"/>
+    </data>
+</odoo>

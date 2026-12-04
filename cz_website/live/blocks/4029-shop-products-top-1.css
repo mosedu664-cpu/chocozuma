@@ -1,0 +1,43 @@
+
+/* ---------- sabit alt çubuk (czmer) sayfalama/footer'ı örtmesin ---------- */
+#wrap{padding-bottom:130px}
+#wrap .products_pager{margin-bottom:0}
+/* ---------- ürün kartı künyesi ---------- */
+#wrap .czshop-spec{
+  font-family:'Jost',system-ui,sans-serif; margin:6px 0 2px;
+  display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+}
+#wrap .czshop-pill{
+  font-size:11.5px; line-height:1; padding:6px 10px; border-radius:999px;
+  background:#FBEFD9; color:#231A11; border:1px solid rgba(199,126,30,.22);
+  white-space:nowrap;
+}
+#wrap .czshop-pill.b{background:#231A11;color:#fff;border-color:#231A11}
+#wrap .czshop-pill.c{background:#2F6E6A;color:#fff;border-color:#2F6E6A}
+#wrap .czshop-pill.o{background:#C77E1E;color:#fff;border-color:#C77E1E}
+#wrap .czshop-prep{font-size:12px;color:#8A7460;margin:4px 0 2px;display:block}
+#wrap .czshop-alg{font-size:11px;color:#A08A72;margin:2px 0 0;display:block;line-height:1.35}
+#wrap .czshop-alg b{color:#8A7460;font-weight:600}
+/* ---------- birim fiyat satırı (kutu fiyatının altı) ---------- */
+#wrap .czshop-adet{display:block;font-family:'Jost',system-ui,sans-serif;font-size:12.5px;
+  color:#8A7460;margin:2px 0 0;line-height:1.3;letter-spacing:.01em}
+#wrap .czshop-adet b{color:#231A11;font-weight:600}
+#wrap .oe_product_cart .css_not_available_msg{
+  display:inline-block;font-size:12.5px;font-weight:600;margin-top:8px;
+  color:#C77E1E !important;background:#FBEFD9;border:1px solid rgba(199,126,30,.25);
+  border-radius:999px;padding:6px 13px;text-decoration:none;
+}
+#wrap .oe_product_cart .css_not_available_msg:hover{background:#F6E3C2}
+#wrap .czshop-cta{display:inline-block;font-size:12.5px;font-weight:600;
+  color:#C77E1E !important;background:#FBEFD9;border:1px solid rgba(199,126,30,.25);
+  border-radius:999px;padding:6px 13px;text-decoration:none;margin-top:6px}
+#wrap .czshop-cta:hover{background:#F6E3C2}
+/* kartları eşit yükseklikte ve nefes alan hale getir */
+#wrap .oe_product_cart{display:flex;flex-direction:column;height:100%}
+#wrap .oe_product_cart .o_wsale_product_information{padding-top:10px}
+#wrap .o_wsale_products_main_row{overflow-x:hidden}
+@media (max-width:767px){
+  #wrap .oe_product_cart h6,#wrap .o_wsale_products_item_title{font-size:14.5px;line-height:1.3}
+  #wrap .czshop-pill{font-size:11px;padding:5px 9px}
+}
+@media (prefers-reduced-motion:reduce){#wrap .oe_product_cart *{transition:none!important}}

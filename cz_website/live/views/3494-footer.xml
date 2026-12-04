@@ -1,0 +1,94 @@
+<data inherit_id="website.layout" name="Minimalist" active="False">
+    <xpath expr="//div[@id='footer']" position="replace">
+        <div id="footer" class="oe_structure oe_structure_solo" t-ignore="true" t-if="not no_footer">
+<div class="czf">
+  <div class="czf-cta">
+    <div class="czf-cta-tx">
+      <div class="czf-kick">TOPTAN İŞ ORTAKLIĞI</div>
+      <h3>Yarın sabah, vitrininizde.</h3>
+      <p>Önce tadına bakın: 37 lezzetten 7'sini seçin, ücretsiz deneme kutunuz teslimat gününüzde kapınızda.</p>
+    </div>
+    <div class="czf-cta-btns">
+      <a class="czf-btn" href="/deneme-kutusu">ÜCRETSİZ DENEME KUTUSU →</a>
+      <a class="czf-btn czf-btn-wa" href="https://wa.me/{{cz:whatsapp}}" target="_blank" rel="noopener"><svg class="czf-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"/><path d="M9 10c.5 2 2.5 4 4.5 4.5l1-1.4 2 .9-.4 1.6c-2.6.6-6.6-2.3-7.6-5.3l1.5-.6z"/></svg> WhatsApp</a>
+    </div>
+  </div>
+
+  <div class="czf-clock" id="czfClock">
+    <span class="dot"/>
+    <span class="t" id="czfClockT">Sipariş kapanışı her gün 14:00 · teslimat ertesi gün, bölge gününüzde</span>
+    <a href="/#teslimat">Teslimat günlerim →</a>
+  </div>
+
+  <div class="czf-grid">
+    <div class="czf-brand">
+      <img class="czf-logo" src="/web/image/24361/cz-home-18.png" alt="Choco Zuma" loading="lazy"/>
+      <p class="czf-claim">Merkez mutfağımızda üretilir, şoklanır, işletmenize soğuk zincirle ulaşır. Sizde kalan tek iş: fırını açmak.</p>
+      <div class="czf-contact">
+        <a class="c wa" href="https://wa.me/{{cz:whatsapp}}" target="_blank" rel="noopener"><svg class="czf-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"/></svg><span><b>WhatsApp</b>{{cz:phone}}</span></a>
+        <a class="c" href="mailto:b2b@chocozuma.com"><svg class="czf-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><b>E-posta</b>b2b@chocozuma.com</span></a>
+        <a class="c" href="https://instagram.com/choco.zuma.b2b" target="_blank" rel="noopener"><svg class="czf-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg><span><b>Instagram</b>@choco.zuma.b2b</span></a>
+      </div>
+    </div>
+
+    <details class="czf-col" open="open">
+      <summary>Ürünler</summary>
+      <nav>
+        <a href="/shop">Tüm katalog</a>
+        <a href="/shop/category/viennoiserie-1">Viennoiserie</a>
+        <a href="/shop/category/entremets-kek-2">Entremets &amp; Kek</a>
+        <a href="/shop/category/cheesecake-choux-3">Cheesecake &amp; Choux</a>
+        <a href="/shop/category/soguk-tatli-monoporsiyon-4">Soğuk Tatlı &amp; Monoporsiyon</a>
+        <a href="/shop/category/pastacilik-altyapisi-5">Pastacılık Altyapısı</a>
+        <a href="/deneme-kutusu" class="hl">Ücretsiz deneme kutusu</a>
+      </nav>
+    </details>
+
+    <details class="czf-col" open="open">
+      <summary>Kafe hesabı</summary>
+      <nav>
+        <a href="/my/home">Giriş · fiyatlarım</a>
+        <a href="/my/orders">Siparişlerim</a>
+        <a href="/my/invoices">Faturalarım</a>
+        <a href="/#teslimat">Teslimat günleri</a>
+        <a href="/iletisim">İletişim</a>
+      </nav>
+    </details>
+
+    <details class="czf-col" open="open">
+      <summary>Kurumsal</summary>
+      <nav>
+        <a href="/hakkimizda">Hakkımızda</a>
+        <a href="/teslimat-iptal-iade">Teslimat, İptal ve İade</a>
+        <a href="/satis-sozlesmesi">Satış Sözleşmesi</a>
+        <a href="/gizlilik-kvkk">Gizlilik ve Çerezler</a>
+        <a href="/kvkk-aydinlatma-metni">KVKK Aydınlatma Metni</a>
+      </nav>
+    </details>
+  </div>
+
+  <details class="czf-moq">
+    <summary><span><b>Sipariş birimleri</b> · minimum 5.000 ₺ · teslimat her zaman ücretsiz</span><i>+</i></summary>
+    <ul><li><span>Kruvasan Midi · NY Roll · Pain au Chocolat</span><b>12'li</b></li><li><span>Kruvasan Maxi</span><b>9'lu</b></li><li><span>Kruvasan Mini</span><b>18'li</b></li><li><span>Cookie</span><b>25'li</b></li><li><span>Brownie · Fudgy Brownie</span><b>16'lı</b></li><li><span>Tiramisu · Magnolia · Cup tatlılar</span><b>9'lu</b></li><li><span>Panna Cotta · Mini Cheesecake · Mini San Sebastián</span><b>5'li</b></li><li><span>Bütün pastalar · Crème · Granola</span><b>1 paket</b></li></ul>
+    <p class="czf-fine">Fiyatlar KDV hariçtir. Online siparişte ürün başına en fazla 5 kutu; daha fazlası için WhatsApp.</p>
+  </details>
+
+  <div class="czf-badges">
+    <span><i>✓</i>Tarım Bakanlığı kayıtlı üretim tesisi</span>
+    <span><i>✓</i>Lot numarası ile izlenebilirlik</span>
+    <span><i>✓</i>Alerjen dosyası talep üzerine</span>
+    <span><i>✓</i>Kesintisiz soğuk zincir</span>
+    <span><i>✓</i>e-Fatura</span>
+  </div>
+
+  <div class="czf-bar">
+    <span>© 2026 Choco Zuma Gıda Sanayi Ticaret Ltd. Şti. · Vergi No 2091409363 · MERSİS 0209140936300001</span>
+    <span>Kayabaşı Mah. Kayaşehir Bul. Avrupa Konutları 1. Etap 1 Blok A Girişi No: 55EE, 34494 Başakşehir / İstanbul</span>
+  </div>
+</div>
+<script>{{cz:block:3494-footer-1.js}}</script>
+<style>{{cz:block:3494-footer-2.css}}</style>
+<style>{{cz:block:3494-footer-3.css}}</style>
+        </div>
+    </xpath>
+</data>

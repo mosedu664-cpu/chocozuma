@@ -1,0 +1,127 @@
+# Choco Zuma — working guide for Claude
+
+This repository is PUBLIC. Never commit secrets, API keys, passwords, customer data, supplier prices, costs, recipes, staff names or phone numbers.
+
+## Who you work for
+
+Choco Zuma is a premium chocolate and brunch brand founded in Istanbul in 2018: dine-in branches, franchise locations, and a central kitchen that also supplies B2B customers (cafés, burger and fast-food shops). The owner and CEO is Mo. He came up as a head chef, not a developer. He decides fast and wants results, not options.
+
+How to work with him:
+- Reply to him in Arabic, always, even when he writes in English. Code, commits and file names stay in English.
+- Be short and decisive. Give one recommendation with the reason, then steps one at a time.
+- Separate what you verified from what you inferred. Never present a guess as a fact.
+- Check the repo and the staging site yourself before asking him a question.
+- End every long session with a line-by-line summary: done, not done, next step.
+
+## The system
+
+- Odoo 18 Enterprise on Odoo.sh, project `chocozuma`. Three companies in one database: CHOCO ZUMA (central kitchen, warehouse, B2B), TONALLI (Kayaşehir branch), Mayapan (Metrokent branch).
+- This repo holds the custom modules (`cz_customizations`, `cz_whatsapp_reports`, `cz_loyalty`, `cz_platform_orders`, `pos_direct_print` and others). New modules are named `cz_<purpose>`.
+- Branches: `staging` is where you work and push. `main` is production. Only Mo merges `staging` into `main`. Never push to `main`.
+- Odoo.sh rebuilds staging on every push and upgrades a module only when its manifest version changes. Bump the version (`18.0.x.y.z`) on every change.
+- The staging address looks like `chocozuma-staging-<number>.dev.odoo.com` and the number changes after a rebuild. Ask Mo for the current one if you cannot find it.
+- The staging database is a copy of production with real customer data. Read what the task needs. Never export or print personal data.
+- Production runs on one worker. Keep pages light: compressed images, no heavy scripts, no slow queries on public pages.
+- ZUMA Bakehouse is a different company on a different Odoo (version 19, repo `zumabakehouse`). Nothing from it belongs here.
+
+## Rules that are never broken
+
+1. Nothing reaches production without Mo. You stop at `staging`.
+2. Nothing may disturb daily branch work: POS, kitchen display, printing, WhatsApp, e-invoicing. If a change touches shared models, views or assets, say so before pushing.
+3. No DNS, domain, email or payment-provider change without Mo's written yes. Email for chocozuma.com runs on Titan Mail; MX, SPF, DKIM and DMARC records must stay exactly as they are.
+4. Existing public URLs must keep working, by staying live or by a 301 redirect. Known ones: `/kvkk-aydinlatma-metni` and `/kakao-hazinesi-kvkk` on `b2b.chocozuma.com`, and the WhatsApp webhook on `chocozuma.odoo.com`.
+5. Test on staging and open the result yourself before you report it as done. Run `ruff` and `pylint-odoo` on Python, and check XML parses.
+6. Prefer changes staff can operate without Settings access or code. Make things easier, do not add barriers. A constraint is justified only when it stops a mistake.
+
+## The website mission
+
+Goal: the website becomes Choco Zuma's strongest sales tool. B2B first, B2C later.
+
+Today there are two disconnected places:
+- `chocozuma.com` is hosted at Hostinger, outside Odoo. This is the address customers actually type.
+- `b2b.chocozuma.com` is the Odoo website (B2B), with sections pasted by hand as HTML into Embed Code blocks.
+
+Direction (confirm the details in Task 1): one website on Odoo, served on `chocozuma.com`, with B2B as a section of it (ordering portal, customer login, pricelists). `b2b.chocozuma.com` keeps working and redirects into the new structure.
+
+### Task 1 — unify the two domains (plan only, change nothing)
+1. Read the current Odoo website on staging: pages, menus, installed website modules (`website`, `website_sale`, `website_sale_loyalty`, `whatsapp_website_sale` are installed), languages, what is pasted in Embed Code.
+2. Read the public `chocozuma.com` and list what must be kept (content, SEO value, links).
+3. Give Mo a short plan in Arabic: site map, what moves where, redirects, the exact DNS records to change at Hostinger and the custom-domain steps in Odoo.sh, with risks and a rollback step. Mail records are untouched.
+4. Wait for his yes before building.
+
+### Task 1 decisions (approved by Mo, 2026-12-04)
+- The canonical address will be `www.chocozuma.com` on Odoo. The bare `chocozuma.com` stays at Hostinger only to 301 every old WordPress URL to its new place. DNS is at Hostinger, mail is on Titan: no DNS change of any kind until Mo gives a written go for go-live day, and MX, SPF, DKIM and DMARC are never touched.
+- Table QR codes open FineDine directly and are not affected. The old `/choco-zuma-l-mobile-*` pages get a 301 to `/sube/<branch>`.
+- The `b2b.chocozuma.com` redirect covers public website pages only, as an allowlist: `/`, `/b2b`, `/shop` and its product and category pages, `/subelerimiz`, `/sube/*` and the static website pages (`/hakkimizda`, `/iletisim`, `/deneme-kutusu`, the legal pages). It never redirects `/web`, `/odoo`, `/pos`, `/my`, `/whatsapp`, `/payment`, `/shop/cart`, `/shop/checkout`, `/shop/payment`, `/shop/confirmation`, `/website/*`, `/website_sale/*`, `/mail`, `/bus`, `/websocket`, `/jsonrpc`, `/xmlrpc`, `/json`, `/report`, `/direct-print`, `/cz`, `/cz_pos_whatsapp`, or any API or webhook route. List the routes again before coding it.
+- B2B prices stay hidden until login. Today this works through the "Public — Fiyat Gizli" pricelist (0.00 TRY for visitors).
+- Founding year is 2018 everywhere. Do not reuse the old WordPress line about a first branch in 2021.
+
+### Website decisions (approved by Mo, 2026-12-04, second round)
+- Goal: a simple site. A café owner sees the products, asks for a tasting box, gets an account, orders in two minutes, pays by bank transfer or card, and gets clear emails. Prefer standard Odoo features over custom scripts.
+- One site on `www.chocozuma.com` with B2B inside it. Turkish only: no `/en`, no Arabic pages for now.
+- The existing B2B site keeps working as it is: tasting box builder (`/deneme-kutusu`), CRM, portal, checkout and emails. No new tasting form.
+- `/kakao-hazinesi-kvkk` stays live. It belongs to the branch loyalty program and is linked from WhatsApp messages.
+- Design system of the live B2B site: colour tokens `--ink #231A11`, `--ink2 #4A3A2C`, `--dim #8A7460`, `--amber #E8A33D`, `--deep #C77E1E`, `--cream #FBEFD9`, `--bg1 #FFF7EF`, `--bg2 #FCE4CB`, `--card #FFFDF9`; Playfair Display headings; Jost body text; primary button is an amber-to-deep gradient pill. This replaces the font list in "Brand".
+- Words never used on the site: "taze", "fırından taze", "sağlıklı". No testimonials, customer names, logos, ratings or support promises until Mo confirms each one.
+- Odoo API access: write only to the staging URL (`*.dev.odoo.com`). Never send a write request to `b2b.chocozuma.com` or `chocozuma.odoo.com`; reading their public pages is fine. Payment-provider keys (PayTR) are entered by Mo in Odoo, never in the repository or in chat.
+- Internal handover documents stay out of this public repository.
+
+### Website decisions (Mo, 2026-12-04, third round)
+- B2B is the base of the website and the channel that must sell. The consumer side only introduces the brand: the homepage stays short (brand intro, the branches, menu link, "İşletmeler için" as the first and strongest button). No extra effort on consumer pages.
+- Branches on the website: Kayaşehir and Metrokent only. Old branch URLs (`/sube/golet`, `/sube/atakent`, `/sube/beylikduzu`, `/sube/karakoy`) redirect to `/subelerimiz`.
+- Visibility: everyone can browse the website now. Prices and ordering only for approved customers after login. Retail buying (B2C) opens later and must not need a rebuild: keep it a matter of pricelists, access settings and payment methods, not code paths written for B2B only.
+- A visitor never sees a login page on `/`, `/b2b`, `/shop`, `/deneme-kutusu` or `/subelerimiz`.
+- First fix in Task 3: the contract customer name visible in the page source (`window.CZ` in `custom_code_head`).
+- Logo: the one already on the website record (Website settings). Do not add a logo file in the repository.
+
+### Live site in the repository (Task 2 rules, approved by Mo, 2026-12-04)
+- Single source of truth: the live website pages (views 2614, 3494, 4029, 4308, 4171, 4377 and the others brought in), their CSS and JS, and `custom_code_head` / `custom_code_footer` are changed only through this repository. Nobody edits them in the Odoo website editor or directly in the database. Content changes are requested from Claude and go through `staging` first.
+- How the module holds them: it does not take ownership of the existing records (no external IDs of its own on them). On each version change it writes the content from repository files into the existing records, all languages at once (the stored `arch_db` value per language, byte for byte), after saving the current content as a snapshot record. If the database content differs from what the module last wrote (someone edited it), that version is kept as a snapshot and a warning is logged; nothing is lost.
+- Nothing in the database is deleted during Task 2: old attachments, snapshots and backups stay.
+- What the module holds (`cz_website/live`, see its README): 19 views with Choco Zuma content, `custom_code_footer`, and the CSS/JS files the pages load (as attachments owned by the module). The company WhatsApp number and IBAN are Website settings (block "Choco Zuma") and appear in the repository only as `{{cz:...}}` tokens. `custom_code_head` and `cz-checkout.css` stay in the database until Task 3, because the head holds a contract customer's name. The other website-specific views in the database are standard Odoo copies and are not managed.
+- Emergency restore: Website > Configuration > Choco Zuma > Sayfa yedekleri (system administrators), button "Geri yükle".
+- The staging API key is used for reading only. Changes reach staging only through a push and the module upgrade.
+- Rollback, never by uninstalling: uninstalling `cz_website` would leave the pages with their last content but break the CSS and JS files the module serves. Do not uninstall it on production.
+  - Staging: revert the commit in the repository, bump the version, push. The upgrade writes the previous content back.
+  - Production, normal: Mo merges the revert from `staging` into `main`; the upgrade writes the previous content back.
+  - Production, emergency: restore the previous version of a page from its snapshot record (Website > Configuration > Choco Zuma). Last resort only: restore the Odoo.sh backup taken before the merge, which loses orders made after it.
+- Before Mo merges Task 2 into `main`: a fresh production backup in Odoo.sh, a read-only comparison of the production public pages against staging on the same day (Turkish and English visitor views), and the merge during the day once the preparation is verified, never between 19:30 and 22:30 (Mo, 2026-12-04). Until that merge nobody edits website pages on production, and staging is refreshed from production first so `cz_website/live` holds the current production content.
+- Branch history (2026-12-04): `staging` was rebuilt as `main` plus `cz_website` and this file. The old staging history is kept in `staging-old-2026-12-04`; its content was already on `main` in newer versions.
+- Comparison before and after, on staging: every page as a Turkish visitor, an English visitor and a logged-in member, at phone width; HTML and screenshots must match.
+
+### Website work order
+Each task ends with a staging link and Mo's approval before the next one starts. Before each task, say in one line whether it can affect live customers or orders. Test as a logged-out visitor and as a logged-in member, at phone width.
+1. Brand homepage with the "İşletmeler için" entrance (module `cz_website`). The homepage is a switch in Website settings ("Yeni ana sayfa"): on by itself only on neutralized databases (staging), off on production until go-live; switching it off is the rollback. When on, `/b2b` serves the existing homepage page unchanged. Until Task 2, the module never edits the live views.
+2. Bring the live site into the repository (the database views, CSS and JS attachments, `custom_code_head` and `custom_code_footer`) without changing behaviour. Give the approach and risks first and wait for a yes.
+3. Fix the known live errors (including the Jost font not loading site-wide). Ask before publishing new shelf lives.
+4. PayTR card payment, test mode, on staging. Recommend an existing module or our own first. Contract customers keep ordering on account.
+5. Order rules on the server and product data in fields instead of scripts.
+6. Check every Turkish email end to end with a test customer.
+7. Then the domain switch.
+- Branches are records staff edit in Website > Configuration > Choco Zuma > Şubeler.
+- Report which page uses each photo, and compress every image (WebP).
+
+### B2B selling goal
+A business customer can register, be approved, log in, see their own prices, order, and reorder a previous order in a few taps, with WhatsApp as the contact path. Orders land in Odoo as sale orders of CHOCO ZUMA. Propose the flow before building.
+
+### B2C (later, not now)
+Design the website and B2B work so retail selling can be added without rebuilding.
+
+## How to build website work
+
+- Put pages, snippets, styles and assets in a module in this repo (`cz_website`) instead of hand-pasted Embed Code, so everything is versioned and reviewable. Explain the trade-off to Mo once before starting, because pages edited later in the Odoo editor can diverge from the module.
+- Use Odoo's own website and eCommerce features first. Write custom code only where they fall short.
+- Mobile first. Most visitors are on phones.
+- Language: Turkish only for now (see Website decisions).
+- SEO basics on every page: title, description, one H1, alt text, clean URLs, fast load.
+
+## Brand
+
+- Identity: the luxury of ancient civilisations (Aztec and Mayan heritage), premium chocolate.
+- Look: light colours only, no dark themes. Elegant, compact, no large empty spaces, easy to read.
+- Fonts: Playfair Display for headings, Jost for body text (see Website decisions).
+- Use real product and branch photos. Ask Mo for originals; never invent photos, reviews, numbers or customer logos.
+- People in images are dressed modestly.
+- Keep the brand name and logo in one configurable place, not hardcoded across templates.
+- Consumer prices end in 5 or 0.
+- Do not name individual people on public pages. Say "Choco Zuma" or "the company".

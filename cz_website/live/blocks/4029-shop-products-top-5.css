@@ -1,0 +1,22 @@
+
+.czsep-btn{
+  display:flex !important; width:100%; align-items:center; justify-content:center; gap:8px;
+  margin:10px 0 2px !important; padding:11px 16px !important;
+  border:0 !important; cursor:pointer;
+  background:linear-gradient(120deg,#E8A33D,#C77E1E) !important; color:#fff !important;
+  font-family:'Jost',sans-serif !important; font-weight:700 !important;
+  font-size:.82rem !important; letter-spacing:.04em; line-height:1.2;
+  border-radius:999px !important; box-shadow:0 8px 20px rgba(199,126,30,.28);
+  transition:transform .18s, box-shadow .18s;
+}
+.czsep-btn:hover{transform:translateY(-2px); box-shadow:0 12px 26px rgba(199,126,30,.38); color:#fff !important}
+.czsep-btn:focus-visible{outline:3px solid #2F6E6A; outline-offset:3px}
+.czsep-btn svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.czsep-btn.ok{background:#2F6E6A !important; box-shadow:0 8px 20px rgba(47,110,106,.3)}
+.czsep-btn.hata{background:#B23A2E !important}
+.czsep-btn[disabled]{opacity:.7; cursor:wait}
+@media(max-width:767.98px){
+  .czsep-btn{font-size:.74rem !important;padding:9px 10px !important;margin:8px 0 2px !important}
+  .czsep-btn svg{width:13px;height:13px}
+}
+@media(prefers-reduced-motion:reduce){.czsep-btn{transition:none}.czsep-btn:hover{transform:none}}

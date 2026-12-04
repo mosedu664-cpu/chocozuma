@@ -1,0 +1,7 @@
+<data inherit_id="website_sale.navigation_buttons" name="CZ ödeme butonu: Siparişi Onayla">
+    <xpath expr="//t[@t-elif='not hide_payment_button']" position="replace">
+        <t t-elif="not hide_payment_button" t-call="payment.submit_button">
+            <t t-set="submit_button_label">Siparişi Onayla</t>
+        </t>
+    </xpath>
+</data>

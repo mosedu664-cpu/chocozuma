@@ -1,0 +1,814 @@
+<!-- CZ · Anlaşmalı müşteri: teslimat satırını "Ücretsiz" göster -->
+<script>
+(function(){
+"use strict";
+/* Liste <head> içindeki window.CZ.ANLASMALI'dan okunur — burada değişiklik YOK */
+var MUAF_UID = (window.CZ && window.CZ.ANLASMALI) || [];
+
+if(location.pathname.indexOf('/shop') !== 0) return;
+try{
+  var s = window.odoo && window.odoo.__session_info__;
+  var u = s ? ((s.uid !== undefined) ? s.uid : s.user_id) : 0;
+  if(Array.isArray(u)) u = u[0];
+  if(MUAF_UID.indexOf(Number(u)) < 0) return;
+}catch(e){ return; }
+
+var ETIKET = '<b style="color:#2F6E6A;font-weight:700">Ücretsiz</b>';
+
+function isim(el){ return (el.textContent||'').replace(/\s+/g,' ').trim(); }
+
+function tutar(el){
+  if(!el || el.getAttribute('data-czfree')) return;
+  if(!/\d/.test(el.textContent)) return;
+  el.setAttribute('data-czfree','1');
+  el.innerHTML = '<s style="opacity:.5;font-weight:400;margin-right:6px">'+
+                 el.innerHTML+'</s>'+ETIKET;
+}
+
+function isle(){
+  var i, j;
+  try{ adresGizle(); }catch(e){}
+
+  /* 1 · Sipariş özeti: "Teslimat" satırı */
+  var rows = document.querySelectorAll('#order_delivery, tr, .d-flex, .row');
+  for(i=0;i<rows.length;i++){
+    var r = rows[i], k = r.children;
+    if(r.id !== 'order_delivery'){
+      if(k.length < 2 || k.length > 3) continue;
+      if(!/^Teslimat:?$/i.test(isim(k[0]))) continue;
+    }
+    if(r.querySelector('input[type=radio]')) continue;   /* yöntem kartı değil */
+    tutar(r.children[r.children.length-1]);
+  }
+
+  /* 2 · Teslimat yöntemi kartı: fiyat + açıklama */
+  var radios = document.querySelectorAll('input[type=radio][name*="delivery"], input[type=radio][name*="carrier"], input[type=radio][data-delivery-method-id], input[type=radio][data-dm-id]');
+  for(i=0;i<radios.length;i++){
+    var kart = radios[i].closest('li, label, .list-group-item, .card, div');
+    for(j=0; j<4 && kart && !/₺|TL|\d{2,},\d{2}/.test(kart.textContent); j++){
+      kart = kart.parentElement;
+    }
+    if(!kart) continue;
+    var fiyat = kart.querySelectorAll('.o_wsale_delivery_price, .o_wsale_delivery_badge_price, [name="price"], .monetary_field, .oe_currency_value');
+    if(fiyat.length){
+      var hedef = fiyat[0].closest('.o_wsale_delivery_price, .o_wsale_delivery_badge_price, [name="price"], .monetary_field') || fiyat[0];
+      tutar(hedef);
+    }
+    var yaz = kart.querySelectorAll('*');
+    for(j=0;j<yaz.length;j++){
+      var t = yaz[j];
+      if(t.children.length === 0 && /5\.000.?8\.000/.test(t.textContent) && !t.getAttribute('data-czfree')){
+        t.setAttribute('data-czfree','1');
+        t.textContent = 'Anlaşmalı müşteri — teslimat ücretsiz';
+      }
+    }
+  }
+}
+
+/* 3 · Teslimat adresi listesinde ana şirket kartını gizle
+       (şube kartları "ŞİRKET, ŞUBE" formatındadır; ana kart virgülsüzdür) */
+function adresGizle(){
+  var kartlar = document.querySelectorAll('[data-address-type="delivery"][data-partner-id], [data-address-type="shipping"][data-partner-id]');
+  if(!kartlar.length){
+    var basliklar = document.querySelectorAll('h1,h2,h3,h4,h5,h6,.h4,.h5,.h6,strong,b');
+    for(var i=0;i<basliklar.length;i++){
+      if(/TESL[İI]MAT ADRES/i.test(basliklar[i].textContent)){
+        var kap = basliklar[i].parentElement;
+        for(var j=0;j<3 && kap && !kap.querySelector('[data-partner-id]');j++) kap = kap.parentElement;
+        if(kap) kartlar = kap.querySelectorAll('[data-partner-id]');
+        break;
+      }
+    }
+  }
+  if(kartlar.length < 2) return;
+  var ana = [], sube = [];
+  for(var k=0;k<kartlar.length;k++){
+    var ad = (kartlar[k].querySelector('b,strong,h5,h6,.fw-bold') || kartlar[k]).textContent.replace(/\s+/g,' ').trim();
+    (ad.indexOf(',') > -1 ? sube : ana).push(kartlar[k]);
+  }
+  if(!sube.length) return;
+  for(var m=0;m<ana.length;m++){
+    var kart = ana[m];
+    var kutu = kart.closest('.col, [class*="col-"]') || kart;
+    if(kutu.getAttribute('data-czgizli')) continue;
+    kutu.setAttribute('data-czgizli','1');
+    kutu.style.display = 'none';
+    var secili = /bg-primary|border-primary|o_selected|active/.test(kart.className) ||
+                 (kart.querySelector('input[type=radio]') && kart.querySelector('input[type=radio]').checked);
+    if(secili){ sube[0].click(); }
+  }
+}
+
+function basla(){
+  isle();
+  if(window.MutationObserver){
+    var mesgul = false;
+    new MutationObserver(function(){
+      if(mesgul) return; mesgul = true;
+      window.requestAnimationFrame(function(){ isle(); mesgul = false; });
+    }).observe(document.body, {childList:true, subtree:true});
+  }
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla);
+else basla();
+})();
+</script>
+
+<!-- CZ · Portal faturalar: varsayılan olarak SADECE ödenmemiş faturaları göster -->
+<script>
+(function(){
+"use strict";
+if(location.pathname.indexOf('/my/invoices') !== 0) return;
+
+function sayi(s){
+  s=String(s||'').replace(/\s/g,'').replace(/[^\d.,-]/g,'');
+  var m=s.match(/[.,](\d{1,2})$/);
+  if(m){ return parseFloat((s.slice(0,s.length-m[0].length).replace(/[.,]/g,'')||'0')+'.'+m[1]); }
+  return parseFloat(s.replace(/[.,]/g,''))||0;
+}
+function tl(n){ return n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺'; }
+
+function kur(){
+  var tablo=document.querySelector('table.o_portal_my_doc_table, .o_portal_wrap table, table');
+  if(!tablo || tablo.getAttribute('data-czfat')) return;
+  var satirlar=tablo.querySelectorAll('tbody tr');
+  if(!satirlar.length) return;
+  tablo.setAttribute('data-czfat','1');
+
+  /* "Ödenecek Tutar" sütununu bul */
+  var bas=tablo.querySelectorAll('thead th'), col=-1;
+  for(var i=0;i<bas.length;i++){ if(/[ÖO]denecek|Amount Due|Tutar/i.test(bas[i].textContent)){ col=i; break; } }
+
+  var odenmis=[], acikSay=0, acikTop=0;
+  for(var j=0;j<satirlar.length;j++){
+    var tr=satirlar[j], txt=tr.textContent;
+    if(/[ÖO]dend[iı]|\bPaid\b|Reversed|İptal/i.test(txt)){ odenmis.push(tr); tr.style.display='none'; }
+    else{
+      acikSay++;
+      if(col>-1 && tr.children[col]) acikTop+=sayi(tr.children[col].textContent);
+    }
+  }
+
+  var sayfali=!!document.querySelector('.pagination li:nth-child(3)');
+  var kutu=document.createElement('div');
+  kutu.style.cssText='display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;'+
+    'margin:0 0 14px;padding:14px 18px;border:1.5px solid #E8A33D;border-radius:18px;'+
+    'background:linear-gradient(135deg,#FFF7EF,#FCE4CB);font-family:Jost,sans-serif;color:#231A11';
+  kutu.innerHTML='<div><b style="font-family:\'Playfair Display\',Georgia,serif;font-size:1.05rem">'+
+    'Açık faturalar: '+acikSay+(col>-1?' · '+tl(acikTop):'')+'</b>'+
+    (sayfali?'<div style="font-size:.85rem;color:#8A7460">Bu sayfadaki faturalar</div>':'')+'</div>';
+  if(odenmis.length){
+    var btn=document.createElement('a'); btn.href='#';
+    btn.style.cssText='font-size:.92rem;color:#8A5A12;text-decoration:underline;cursor:pointer';
+    var acik=false;
+    btn.textContent='Ödenmiş faturaları göster ('+odenmis.length+')';
+    btn.onclick=function(e){
+      e.preventDefault(); acik=!acik;
+      for(var k=0;k<odenmis.length;k++) odenmis[k].style.display=acik?'':'none';
+      btn.textContent=(acik?'Ödenmiş faturaları gizle':'Ödenmiş faturaları göster')+' ('+odenmis.length+')';
+    };
+    kutu.appendChild(btn);
+  }
+  var hedef=tablo.closest('.table-responsive')||tablo;
+  hedef.parentNode.insertBefore(kutu,hedef);
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',kur); else kur();
+})();
+</script>
+
+<!-- CHOCO ZUMA · CZURUN ULTRA v6.2 — ürün sayfası için TEK blok
+     ===========================================================
+     v6.2: adet kutusu + Sepete ekle aynı satırda, eşit yükseklik (masaüstü ve mobil).
+     v6.1: sıra = başlık → fiyat paneli → künye → açıklama (fiyat yukarıda).
+     v6 (2026-10): 38 ürün (yeni Maxi, Brioche, Cup, Sos, Krep dâhil) · gramajlar aralık ·
+       standart veri ile birebir · yasaklı kelime yok · ziyaretçi butonu BAŞVURU formuna gider
+       (giriş sayfasına değil) · künye bloğun yerine bakmaksızın açıklamanın hemen altına yerleşir ·
+       "… ₺ / adet" satırı fiyat panelinin içine taşınır.
+     KURULUM (SİTE GENELİ): Website ‣ Edit ‣ THEME ‣ Advanced ‣ Code Injection ‣ </body> alanının
+       EN SONUNA yapıştır → Save. Ürün sayfalarındaki eski czurun Embed Code bloklarını SİL.
+     ODOO AYARI (bir kez): Website ‣ Configuration ‣ Settings ‣ Shop - Checkout ‣
+       "Prevent Sale of Zero Priced Product" altındaki "Contact Us" URL alanına  /#c4-basvuru  yaz → Save.
+     Yeni ürün eklenince: SPEC tablosuna şablon id'sini ekle (ürün linkinin sonundaki sayı).
+     =========================================================== -->
+<div class="czu-root" lang="tr" style="display:none"></div>
+<style id="czu-style">
+#wrap .s_embed_code{margin:0 !important;padding:0 !important}
+#wrap .s_embed_code_embedded:empty{display:none !important}
+
+.czu{font-family:'Jost',system-ui,sans-serif;color:#231A11;margin:14px 0 22px;box-sizing:border-box}
+.czu *,.czu *::before{box-sizing:border-box}
+
+.czu-hook{font-size:clamp(14px,1.7vw,16.5px);line-height:1.6;color:#4A3A2C;
+  border-left:3px solid #E8A33D;padding:2px 0 2px 14px;margin:0 0 16px}
+
+.czu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.czu-cell{background:#FFFDF9;border:1px solid rgba(199,126,30,.18);border-radius:16px;padding:12px 14px}
+.czu-cell .k{display:block;font-size:10.5px;letter-spacing:.16em;color:#C77E1E;font-weight:600;margin-bottom:5px}
+.czu-cell .v{display:block;font-size:14.5px;font-weight:600;line-height:1.35}
+.czu-cell.temp{border:0;color:#fff}
+.czu-cell.temp.D{background:#231A11}
+.czu-cell.temp.S{background:#2F6E6A}
+.czu-cell.temp.O{background:#C77E1E}
+.czu-cell.temp .k{color:rgba(255,255,255,.75)}
+
+.czu-moq{display:flex;gap:10px;align-items:center;background:#FBEFD9;
+  border:1px solid rgba(199,126,30,.25);border-radius:14px;padding:11px 14px;
+  font-size:13.5px;font-weight:600;color:#4A3A2C;margin-bottom:14px}
+.czu-moq i{width:22px;height:22px;border-radius:50%;background:#C77E1E;color:#fff;
+  display:grid;place-items:center;font-size:12px;font-style:normal;flex:0 0 auto}
+
+.czu-alg{font-size:12.5px;line-height:1.6;color:#8A7460;margin-bottom:16px}
+.czu-alg b{color:#231A11}
+.czu-alg span{color:#B04A2F;font-weight:600}
+
+.czu-strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.czu-tag{background:#FFFDF9;border:1px solid rgba(199,126,30,.22);border-radius:999px;
+  padding:7px 13px;font-size:12px;color:#4A3A2C}
+.czu-tag b{color:#C77E1E}
+
+/* başvuru kutusu — künyenin en üstünde, fiyatın yerinde */
+.czu-cta-box{background:linear-gradient(135deg,#FFF7EF,#FBEFD9);
+  border:1.5px solid rgba(199,126,30,.3);border-radius:22px;
+  padding:18px 20px;margin:0 0 18px;text-align:center;
+  box-shadow:0 10px 30px rgba(199,126,30,.12)}
+.czu-cta-box .kx{display:block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  color:#C77E1E;font-weight:700;margin-bottom:8px}
+.czu-cta-box .sx{display:block;font-size:.9rem;color:#8A7460;line-height:1.5;margin-top:10px}
+.czu-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  margin:0;padding:15px 32px;border-radius:999px;text-decoration:none !important;
+  background:linear-gradient(120deg,#E8A33D,#C77E1E);color:#fff !important;
+  font-weight:700;font-size:.94rem;letter-spacing:.03em;
+  box-shadow:0 12px 28px rgba(199,126,30,.32);transition:transform .2s,box-shadow .2s}
+
+/* ---------- üye: satın alma paneli ---------- */
+.czu-panel{background:#FFFDF9;border:1.5px solid rgba(199,126,30,.28);
+  border-radius:24px;padding:22px 22px 18px;margin:0 0 20px;
+  box-shadow:0 14px 36px rgba(199,126,30,.14)}
+.czu-panel .czu-pk{display:block;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;
+  color:#C77E1E;font-weight:700;margin-bottom:10px}
+.czu-panel .product_price{margin:0 0 4px !important}
+.czu-panel .product_price .oe_currency_value,
+.czu-panel .product_price span{font-family:'Playfair Display',Georgia,serif !important;
+  font-weight:800 !important}
+.czu-panel .css_quantity input{min-width:70px;text-align:center;font-weight:700;font-size:1.02rem}
+.czu-panel .czu-alt{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;
+  padding-top:14px;border-top:1px dashed rgba(199,126,30,.3)}
+.czu-panel .czu-alt span{font-size:12px;color:#4A3A2C;background:#FBEFD9;
+  border:1px solid rgba(199,126,30,.22);border-radius:999px;padding:6px 12px}
+.czu-panel .czu-alt span b{color:#C77E1E}
+.czu-cta:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(199,126,30,.42);color:#fff !important}
+.czu-cta:focus-visible{outline:3px solid #2F6E6A;outline-offset:3px}
+.czu-not{font-size:11.5px;color:#A08A72;margin-top:8px;line-height:1.5}
+
+.czu-esik{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.czu-esik span{background:#FBEFD9;border:1px solid rgba(199,126,30,.24);border-radius:999px;
+  padding:7px 13px;font-size:12px;color:#4A3A2C}
+.czu-esik span b{color:#C77E1E;font-weight:700}
+
+.czu-limit{display:block;width:100%;clear:both;font-size:12px;color:#8A7460;margin:10px 0 0}
+.czu-limit b{color:#C77E1E}
+
+.czu-gizli{display:none !important}
+
+@media(max-width:767.98px){
+  .czu{margin:10px 0 96px}
+  .czu-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .czu-cell{padding:10px 12px;border-radius:14px}
+  .czu-cell .k{font-size:9.5px;letter-spacing:.12em}
+  .czu-cell .v{font-size:13px}
+  .czu-hook{font-size:14px;padding-left:12px;margin-bottom:12px}
+  .czu-moq{font-size:12.5px;padding:10px 12px}
+  .czu-alg{font-size:11.5px}
+  .czu-tag,.czu-esik span{font-size:11px;padding:6px 11px}
+  .czu-cta-box{padding:16px 14px;border-radius:18px;margin-bottom:14px}
+  .czu-cta{width:100%;padding:15px 18px;font-size:.9rem}
+
+  /* üye: panel mobilde tam genişlik */
+  .czu-panel{padding:18px 16px 16px;border-radius:20px}
+  #wrap #product_details .product_price{font-size:1.5rem !important;font-weight:800 !important}
+  #wrap #product_details h1{font-size:1.4rem !important;line-height:1.25}
+  #wrap #o-carousel-product,#wrap .o_wsale_product_images{margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){.czu-cta{transition:none}.czu-cta:hover{transform:none}}
+
+/* ---------- v6.2 · satın alma satırı: adet + buton tek hizada ---------- */
+.czu-panel form{width:100%;margin:0}
+.czu-panel .o_base_unit_price_wrapper{display:block !important;margin:4px 0 0;font-size:.95rem;color:#8A7460}
+.czu-panel #o_wsale_cta_wrapper,
+.czu-panel .o_wsale_product_btn_wrapper{display:flex !important;flex-wrap:nowrap !important;align-items:stretch !important;
+  gap:12px;width:100%;margin:18px 0 0 !important;padding:0 !important}
+.czu-panel .css_quantity{flex:0 0 150px !important;width:150px !important;height:56px;margin:0 !important;
+  display:flex !important;align-items:stretch;border:1.5px solid rgba(199,126,30,.3);border-radius:999px;overflow:hidden;background:#fff}
+.czu-panel .css_quantity .btn,.czu-panel .css_quantity a{flex:0 0 44px;display:flex !important;align-items:center;justify-content:center;
+  border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;padding:0 !important}
+.czu-panel .css_quantity input{flex:1 1 auto;min-width:0 !important;width:100%;height:100%;border:0 !important;
+  text-align:center;font-weight:700;font-size:1.05rem;background:#FFF7EF;padding:0}
+.czu-panel #add_to_cart_wrap{flex:1 1 auto !important;display:flex !important;margin:0 !important;width:auto !important}
+.czu-panel #add_to_cart,.czu-panel #add_to_cart_wrap .btn{flex:1 1 auto;width:100%;height:56px;margin:0 !important;
+  display:flex !important;align-items:center;justify-content:center;gap:8px;border-radius:999px !important;padding:0 24px !important;
+  font-weight:700 !important;font-size:1rem !important;letter-spacing:.03em;white-space:nowrap;
+  background:linear-gradient(120deg,#E8A33D,#C77E1E) !important;color:#fff !important;border:0 !important;
+  box-shadow:0 12px 28px rgba(199,126,30,.3)}
+.czu-panel form > div:empty,.czu-panel form > p:empty{display:none !important}
+.czu-limit{margin:12px 0 0 !important}
+@media(max-width:767.98px){
+  .czu-panel .css_quantity{flex-basis:128px !important;width:128px !important;height:52px}
+  .czu-panel #add_to_cart,.czu-panel #add_to_cart_wrap .btn{height:52px;font-size:.95rem !important;padding:0 14px !important}
+}
+</style>
+<script>
+(function(){
+"use strict";
+
+/* ==================== AYAR ==================== */
+var MAKS   = 5;                                   /* ürün başına en fazla kutu */
+var FORM   = "/deneme-kutusu";
+var CTA    = "\u00dccretsiz deneme kutusu iste \u2192";
+var ESIK1  = "8.000 \u20ba";                      /* ücretsiz teslimat eşiği */
+/* ============================================== */
+
+var SPEC = {"15529":["12'li Kutu","85–95 g","D","140 °C · 8 dk","Gluten·Süt·Yumurta","Sabah vitrininin omurgası — kahvaltı tabağı ve sandviç tabanı olarak da satar.","Sipariş 12 adet ve katları hâlinde alınır."],"15530":["12'li Kutu","95–105 g","D","140 °C · 8 dk","Gluten·Süt·Yumurta","Tuzlu tarafın en hızlı satanı; öğle saatlerinde kahveyle birlikte önerilir.","Sipariş 12 adet ve katları hâlinde alınır."],"15531":["12'li Kutu","95–105 g","D","140 °C · 8 dk","Gluten·Süt·Yumurta","Zeytinli iç dolgu; tuzlu vitrin çeşitliliği için sade kruvasanın yanına.","Sipariş 12 adet ve katları hâlinde alınır."],"15609":["18'li Kutu","30–40 g","D","140 °C · 8 dk","Gluten·Süt·Yumurta","Kokteyl, kahvaltı tabağı ve ikram konseptleri için tek elde biten porsiyon.","Sipariş 18 adet ve katları hâlinde alınır."],"15610":["18'li Kutu","35–45 g","D","140 °C · 8 dk","Gluten·Süt·Yumurta","Mini seride tuzlu alternatif; ikram tabaklarında sade mini ile ikili çalışır.","Sipariş 18 adet ve katları hâlinde alınır."],"15611":["18'li Kutu","35–45 g","D","140 °C · 8 dk","Gluten·Süt·Yumurta","Mini seride zeytinli alternatif; brunch tabağını üç çeşide çıkarır.","Sipariş 18 adet ve katları hâlinde alınır."],"15535":["12'li Kutu","65–75 g","D","140 °C · 8 dk","Gluten·Süt·Yumurta","Spiral laminasyon — kesitte teknik konuşur, vitrinde dikkat çeker.","Sipariş 12 adet ve katları hâlinde alınır."],"15536":["12'li Kutu","85–95 g","D","140 °C · 8 dk","Gluten·Süt·Yumurta·Soya","Belçika çikolatalı stick; çocuklu masaların ve ikindi kahvesinin klasiği.","Sipariş 12 adet ve katları hâlinde alınır."],"15935":["9'lu Kutu","110–130 g","D","140 °C · 8 dk","Gluten·Süt·Yumurta","Vitrinin büyük boyu — tek başına doyuran porsiyon, sandviç için geniş iç hacim.","Sipariş 9 adet ve katları hâlinde alınır."],"15933":["9'lu Kutu","110–130 g","D","140 °C · 8 dk","Gluten·Süt·Yumurta","Tuzlu seride büyük boy; öğle menüsünün sandviç tabanı.","Sipariş 9 adet ve katları hâlinde alınır."],"16145":["9'lu Kutu","110–130 g","D","140 °C · 8 dk","Gluten·Süt·Yumurta","Zeytinli büyük boy; tuzlu vitrine üçüncü çeşit.","Sipariş 9 adet ve katları hâlinde alınır."],"15937":["3'lü Kutu","470–510 g · 12 dilim","D","Çözdür · 160 °C 5 dk","Gluten·Süt·Yumurta","Somun hâlinde gelir, somun başına 12 dilim — tost, French toast ve kahvaltı tabağı için.","Sipariş 3 somun (36 dilim) ve katları hâlinde alınır."],"15612":["12'li Kutu","120–140 g / dilim","D","Çözdürerek servis","Gluten·Süt·Yumurta·Soya","Dilim başına yüksek algılanan değer; pasta vitrininin ana rolü.","Sipariş 12 adet ve katları hâlinde alınır."],"15613":["12'li Kutu","110–130 g / dilim","D","Çözdürerek servis","Gluten·Süt·Yumurta·Soya·Fındık·Badem·Yer fıstığı","Fındık, badem ve yer fıstığı derinliği ile premium fiyat noktasını taşır.","Sipariş 12 adet ve katları hâlinde alınır."],"15614":["9'lu Kutu","210–230 g / kap","D","Çözdürerek servis","Gluten·Süt·Yumurta·Soya","Kaptan servis — tabak, bıçak, sunum derdi yok.","Sipariş 9 adet ve katları hâlinde alınır."],"15540":["Bütün · 8 Dilim","850–900 g","D","Çözdürerek servis","Gluten·Süt·Yumurta·Soya","Bütün gelir, siz dilimlersiniz — vitrinde bütün duruşu güçlü.","Sipariş bütün pasta bazında alınır."],"15541":["500 g Paket","500 g · dilimli","D","Oda / ılık servis","Gluten·Süt·Yumurta·Soya","Bütün paket — kendi porsiyonunuzu siz belirlersiniz.","Sipariş paket bazında alınır."],"15615":["25'li Kutu","65–75 g","D","Fırında kısa ısıtma","Gluten·Süt·Yumurta·Soya","Fırında 2–3 dakika ısıtıldığında kahve yanının en yüksek marjlı ürünü.","Sipariş 25 adet ve katları hâlinde alınır."],"15616":["16'lı Kutu","90–105 g","D","Oda / ılık servis","Gluten·Süt·Yumurta·Soya","Bölmeli tepside gelir; ılık servis edildiğinde satış hızı artar.","Sipariş 16 adet ve katları hâlinde alınır."],"15920":["9'lu Kutu","175–195 g / kap","D","Çözdürerek servis","Gluten·Süt·Yumurta·Ceviz","Kapta servise hazır havuçlu kek; ceviz ve tarçınla kahve yanının klasiği.","Sipariş 9 adet ve katları hâlinde alınır."],"15922":["9'lu Kutu","175–195 g / kap","D","Çözdürerek servis","Gluten·Süt·Yumurta·Soya·Badem·Antep fıstığı","Antep fıstığı ve çikolata dolgu — kapta premium sunum.","Sipariş 9 adet ve katları hâlinde alınır."],"15621":["5'li Kutu","140–160 g","D","Çözdürerek servis","Gluten·Süt·Yumurta·Badem","Gevrek taban, ipeksi krema; meyve dokunuşu şefe bırakılmıştır.","Sipariş 5 adet ve katları hâlinde alınır."],"15622":["9'lu Kutu","190–210 g","S","Servise hazır","Gluten·Süt·Yumurta","Meyvesiz üretilir, serviste dilimlenmiş çilek eklenir — kararma ve sulanma yok.","Sipariş 9 adet ve katları hâlinde alınır."],"15580":["9'lu Kutu","190–210 g","S","Servise hazır","Gluten·Süt·Yumurta","Meyvesiz üretilir, serviste dilimlenmiş muz eklenir — raf ömrü korunur.","Sipariş 9 adet ve katları hâlinde alınır."],"15544":["Bütün · 8 Dilim","1,45–1,55 kg","D","Çözdürerek servis","Gluten·Süt·Yumurta","Karamelize Lotus aroması her dilimde tutarlı; en tanıdık cheesecake talebi.","Sipariş bütün pasta bazında alınır."],"15545":["Bütün · 10 Dilim","1,15–1,25 kg","D","Çözdürerek servis","Süt·Yumurta","Yanık kabuk, akışkan iç — kaşık değdiği anda çöker.","Sipariş bütün pasta bazında alınır."],"15617":["5'li Kutu","215–235 g","D","Çözdürerek servis","Gluten·Süt·Yumurta·Fındık","Fındıklı choux — vitrinde farklılaşmak isteyen kafeler için.","Sipariş 5 adet ve katları hâlinde alınır."],"15618":["5'li Kutu","215–235 g","D","Çözdürerek servis","Gluten·Süt·Yumurta·Antep fıstığı","Antep fıstıklı choux; en yüksek algılanan değere sahip choux.","Sipariş 5 adet ve katları hâlinde alınır."],"15548":["1 kg Sıkma Torbası","1 kg","S","Kullanıma hazır","Gluten·Süt·Yumurta","Kendi mutfağınızda dolgu ve sunum için kullanıma hazır sıkma torbası.","Sipariş torba bazında alınır."],"15734":["500 g Sıkma Torbası","500 g","S","Kullanıma hazır","Gluten·Süt·Yumurta","Daha küçük hacim ihtiyacı için 500 g sıkma torbası.","Sipariş torba bazında alınır."],"15619":["5'li Kutu","140–160 g","D","Çözdürerek servis","Süt","Sossuz temel; sosu siz seçer, menünüzü siz kurarsınız.","Sipariş 5 adet ve katları hâlinde alınır."],"15578":["5'li Kutu","140–160 g","D","Çözdürerek servis","Gluten·Süt·Yumurta·Badem","Porsiyonlama derdi yok; mini form, tek kişilik premium sunum.","Sipariş 5 adet ve katları hâlinde alınır."],"15579":["5'li Kutu","140–160 g","D","Çözdürerek servis","Gluten·Süt·Yumurta·Soya·Badem","Çikolatalı mini form; sade mini ile yan yana vitrinde ikili anlatım.","Sipariş 5 adet ve katları hâlinde alınır."],"15733":["50'li Poşet","Boş kabuk","D","Kafede doldurulur","Gluten·Süt·Yumurta","Boş kabuk gelir — dolguyu ve sosu siz belirlersiniz, menünüz size özel kalır.","Sipariş 50 adet ve katları hâlinde alınır."],"15620":["1 kg Kavanoz","1 kg","O","Servise hazır","Gluten (yulaf)·Fındık·Badem·Kaju·Yer fıstığı·Sülfit","Kahvaltı ve parfait sunumları için; oda sıcaklığında sevk edilir.","Sipariş kavanoz bazında alınır."],"15940":["1 kg Kap","1 kg","S","Servise hazır","Yumurta","Sandviç ve brunch tabakları için servise hazır soğuk sos.","Sipariş kap bazında alınır."],"15941":["1 kg Kap","1 kg","S","Servise hazır","Gluten·Yumurta·Soya","Sandviç ve brunch tabakları için servise hazır acı sos.","Sipariş kap bazında alınır."],"15956":["1 kg Poşet","1 kg","O","Kullanıma hazır","Beklemede","Tatlı, pasta ve dondurma sunumları için çıtır krep kırığı.","Sipariş poşet bazında alınır."]};
+var TEMP = {D:["D","Donuk","\u221218 \u00b0C"], S:["S","So\u011fuk","0 / +4 \u00b0C"], O:["O","Oda","20\u201325 \u00b0C"]};
+
+function q1(s,r){ try{ return (r||document).querySelector(s); }catch(e){ return null; } }
+function qA(s,r){ try{ return (r||document).querySelectorAll(s); }catch(e){ return []; } }
+function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+function gizle(el){ if(el) el.style.setProperty('display','none','important'); }
+
+function ziyaretci(){
+  /* üye = oturum açık (çıkış bağlantısı var). Giriş linkleri sayfanın her yerinde olabilir, ölçüt değildir. */
+  return !q1('a[href*="/web/session/logout"]');
+}
+
+function idFromPath(){
+  var m=location.pathname.match(/-(\d+)\/?$/);
+  return m?m[1]:null;
+}
+
+function el(tag,cls,html){
+  var e=document.createElement(tag);
+  if(cls) e.className=cls;
+  if(html!=null) e.innerHTML=html;
+  return e;
+}
+
+/* ---------- künye ---------- */
+function kunye(sp,uye){
+  var box=el('div','czu');
+
+  /* ziyaretci: basvuru kutusu EN USTTE — fiyatin olmasi gereken yerde */
+  if(!uye){
+    var kutu=el('div','czu-cta-box',
+      '<span class="kx">Fiyat \u00fcye kafelere \u00f6zeldir</span>');
+    var a=el('a','czu-cta',CTA);
+    a.setAttribute('href',FORM);
+    kutu.appendChild(a);
+    kutu.appendChild(el('span','sx',
+      '\u00d6nce tad\u0131na bak\u0131n: 6 \u00fcr\u00fcnl\u00fck deneme kutusu \u00fccretsiz. Onaydan sonra kutu fiyat\u0131n\u0131z hesab\u0131n\u0131zda g\u00f6r\u00fcn\u00fcr.'));
+    box.appendChild(kutu);
+  }
+
+  if(sp[5]) box.appendChild(el('p','czu-hook',esc(sp[5])));
+
+  var g=el('div','czu-grid');
+  g.appendChild(el('div','czu-cell','<span class="k">KUTU</span><span class="v">'+esc(sp[0])+'</span>'));
+  if(sp[1]) g.appendChild(el('div','czu-cell','<span class="k">GRAMAJ</span><span class="v">'+esc(sp[1])+'</span>'));
+  var t=TEMP[sp[2]]||TEMP.D;
+  g.appendChild(el('div','czu-cell temp '+t[0],'<span class="k">SAKLAMA</span><span class="v">'+t[1]+' &middot; '+t[2]+'</span>'));
+  g.appendChild(el('div','czu-cell','<span class="k">HAZIRLIK</span><span class="v">'+esc(sp[3])+'</span>'));
+  box.appendChild(g);
+
+  box.appendChild(el('div','czu-moq','<i>!</i><span>'+esc(sp[6])+'</span>'));
+  box.appendChild(el('p','czu-alg','<b>Alerjen:</b> <span>'+esc(sp[4])+'</span><br>'+
+    '\u00dcretim tesisimizde gluten, s\u00fct, yumurta, sert kabuklu meyveler, yer f\u0131st\u0131\u011f\u0131 ve soya i\u015flenmektedir.'));
+
+  var strip=el('div','czu-strip');
+  ['<b>Lot + SKT</b> her kutuda','<b>e-Fatura</b> ile teslim',
+   '<b>Kesintisiz</b> so\u011fuk zincir','<b>7/24</b> portal sipari\u015fi'].forEach(function(h){
+    strip.appendChild(el('span','czu-tag',h));
+  });
+  box.appendChild(strip);
+
+  if(!uye){
+    box.appendChild(el('p','czu-not',
+      'Alerjen dosyas\u0131 ve i\u00e7indekiler listesi talep \u00fczerine sunulur.'));
+  }else{
+    /* üyede eşik satırı satın alma panelinde gösterilir */
+  }
+  return box;
+}
+
+/* ---------- tekrar eden satırları ve eski uyarıları temizle ---------- */
+function temizle(sp,uye){
+  var kok=q1('#product_details')||q1('#wrap')||document.body;
+  var hepsi=qA('h1,h2,h3,h4,h5,span,div,p,a,button',kok);
+  var hook=sp?String(sp[5]||'').trim():'';
+  for(var i=0;i<hepsi.length;i++){
+    var e=hepsi[i];
+    if(e.getAttribute&&e.getAttribute('data-czu')) continue;
+    if(e.closest&&e.closest('.czu')) continue;
+    if(e.children&&e.children.length>0) continue;
+    var t=(e.textContent||'').trim();
+    if(!t) continue;
+
+    if(hook && (t===hook || (t.length>25 && hook.indexOf(t)>-1) || (hook.length>25 && t.indexOf(hook)>-1))){
+      e.setAttribute('data-czu','1'); gizle(e); continue;   /* tekrar eden satış cümlesi */
+    }
+    if(t==='Not Available For Sale'||t==='Sat\u0131l\u0131k De\u011fil'||t==='Sat\u0131\u015fa Uygun De\u011fil'){
+      e.setAttribute('data-czu','1'); gizle(e); continue;
+    }
+    if(t==='Bize Ula\u015f\u0131n'||t==='Contact Us'){
+      e.setAttribute('data-czu','1');
+      var btn=e.closest?(e.closest('a,.btn')||e):e;
+      if(btn.tagName==='A'){ btn.setAttribute('href',FORM); btn.textContent=CTA; }   /* giriş sayfasına değil, başvuruya */
+      if(q1('.czu-cta-box')) gizle(btn);                                             /* kutu varsa tekrar etmesin */
+      continue;
+    }
+    if(t.indexOf('Hen\u00fcz \u00fcye de\u011filseniz')>-1){
+      e.setAttribute('data-czu','1'); gizle(e); continue;
+    }
+  }
+}
+
+/* ---------- ziyaretçi: fiyat ve sepeti gizle ---------- */
+function basvuruyaYonlendir(){
+  var n=qA('#product_details a[href*="/contactus"], #product_details a[href*="/web/login"]');
+  for(var i=0;i<n.length;i++){ n[i].setAttribute('href',FORM); if((n[i].textContent||'').trim().length<30) n[i].textContent=CTA; }
+}
+function ziyaretciGizle(){
+  basvuruyaYonlendir();
+  var sel=['.product_price','.o_wsale_product_price','#add_to_cart','.js_check_product',
+           '#product_details .css_quantity','.o_we_buy_now','#o_wsale_reorder_btn'];
+  for(var i=0;i<sel.length;i++){
+    var n=qA(sel[i]);
+    for(var j=0;j<n.length;j++) gizle(n[j]);
+  }
+}
+
+/* ---------- üye: satın alma panelini kur ---------- */
+var panelKuruldu=false;
+function panel(){
+  if(panelKuruldu) return;
+  try{
+    var kok=q1('#product_details')||q1('#wrap');
+    if(!kok) return;
+    var fiyat=q1('.product_price',kok)||q1('.o_wsale_product_price',kok);
+    var form =q1('form[action*="/shop/cart/update"]',kok)||q1('.js_main_product',kok);
+    if(!fiyat||!form) return;
+    if(fiyat.closest&&fiyat.closest('.czu-panel')) { panelKuruldu=true; return; }
+
+    var p=el('div','czu-panel');
+    p.appendChild(el('span','czu-pk','Kafe fiyat\u0131n\u0131z'));
+    var h1=q1('h1',kok);
+    if(h1&&h1.parentNode) h1.parentNode.insertBefore(p,h1.nextSibling);      /* fiyat paneli başlığın hemen altında */
+    else if(fiyat.parentNode) fiyat.parentNode.insertBefore(p,fiyat);
+    p.appendChild(fiyat);
+    var bu=q1('.o_base_unit_price_wrapper',kok)||q1('[class*="base_unit_price"]',kok);
+    if(bu){ bu.classList.remove('d-none'); bu.style.cssText='margin:2px 0 0;font-size:.92rem;color:#8A7460'; p.appendChild(bu); }
+    p.appendChild(form);
+    p.appendChild(el('div','czu-alt',
+      '<span><b>Teslimat</b> her sipari\u015fte \u00fccretsiz</span>'+
+      '<span>B\u00f6lge g\u00fcn\u00fcn\u00fczde, a\u00e7\u0131l\u0131\u015ftan \u00f6nce teslim</span>'+
+      '<span><b>Lot + SKT</b> her kutuda</span>'));
+    panelKuruldu=true;
+  }catch(e){}
+}
+
+/* ---------- üye: adet sınırı ---------- */
+function limit(){
+  var inp=q1('input[name="add_qty"]')||q1('.css_quantity input');
+  if(!inp) return;
+  if(!inp.getAttribute('data-czu')){
+    inp.setAttribute('data-czu','1');
+    inp.setAttribute('max',String(MAKS));
+    var uyari=el('small','czu-limit','Bu \u00fcr\u00fcnden sipari\u015f ba\u015f\u0131na en fazla <b>'+MAKS+' kutu</b> al\u0131nabilir. Daha fazlas\u0131 i\u00e7in <a href="https://wa.me/{{cz:whatsapp}}" target="_blank" rel="noopener">WhatsApp\u2019tan yaz\u0131n</a>.');
+    var kap=inp.closest?(inp.closest('.css_quantity')||inp.parentNode):inp.parentNode;
+    var satir=(kap&&kap.closest)
+      ? (kap.closest('.js_main_product')||kap.closest('form')||kap.parentNode)
+      : kap;
+    if(satir&&satir.parentNode) satir.parentNode.insertBefore(uyari,satir.nextSibling);
+    else if(kap&&kap.parentNode) kap.parentNode.insertBefore(uyari,kap.nextSibling);
+    inp.addEventListener('change',kis);
+    inp.addEventListener('input',kis);
+  }
+  kis();
+  function kis(){
+    var v=parseInt(inp.value,10);
+    if(isNaN(v)||v<1) return;
+    if(v>MAKS){ inp.value=MAKS; }
+  }
+}
+
+/* ---------- çalıştır ---------- */
+var basildi=false;
+function calis(){
+  var uye=!ziyaretci();
+  var id=idFromPath();
+  var sp=id?SPEC[id]:null;
+
+  if(sp&&!basildi){
+    var hedef=q1('#product_details .czu-panel')||q1('#product_details h1')||q1('.czu-root');   /* başlık → fiyat → künye → açıklama */
+    if(hedef&&hedef.parentNode){
+      hedef.parentNode.insertBefore(kunye(sp,uye),hedef.nextSibling);
+      basildi=true;
+    }
+  }
+  temizle(sp,uye);
+  if(!uye) ziyaretciGizle(); else { panel(); limit(); }
+}
+
+function boot(){
+  if(!document.getElementById('product_details')) return;   /* yalnızca ürün sayfası */
+  if(window.__czu6) return; window.__czu6=1;                 /* çift kurulum koruması */
+  calis();
+  var t0=Date.now();
+  (function tick(){
+    calis();
+    if(Date.now()-t0<5000) (window.requestAnimationFrame||function(f){setTimeout(f,16);})(function(){ setTimeout(tick,250); });
+  })();
+  var root=q1('#wrap')||document.body;
+  if(root&&window.MutationObserver){
+    var busy=false;
+    new MutationObserver(function(){
+      if(busy) return; busy=true;
+      window.requestAnimationFrame(function(){ calis(); busy=false; });
+    }).observe(root,{childList:true,subtree:true});
+  }
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+else boot();
+})();
+</script>
+
+<!-- CHOCO ZUMA · CZMENU v1 — mobil menü (hamburger) yeniden tasarımı
+     Ziyaretçi: Başvuru (ana buton) + Üye girişi + Katalog + İletişim
+     Üye:       Katalog · Sepetim · Siparişlerim · Faturalarım · Çıkış
+     Masaüstünü etkilemez. Odoo'nun kendi menüsü gizlenmez, yalnızca üzerine bu panel kurulur. -->
+<style id="czm-style">
+@media (max-width:991.98px){
+  .czm-on.offcanvas, .czm-on .offcanvas-body{background:#FFF7EF !important;color:#231A11}
+  .czm-on .offcanvas-header{background:#955F12;padding:14px 18px}
+  .czm-on .offcanvas-body > *:not(.czm){display:none !important}
+  .czm{font-family:'Jost',system-ui,sans-serif;display:flex;flex-direction:column;gap:14px;padding:18px 4px 28px;min-height:100%}
+  .czm-hi{font-family:'Playfair Display',Georgia,serif;font-size:1.45rem;font-weight:700;line-height:1.25;margin:0}
+  .czm-sub{font-size:.92rem;color:#8A7460;margin:-6px 0 4px;line-height:1.45}
+  .czm-a{display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:18px;text-decoration:none !important;
+    background:#FFFDF9;border:1px solid rgba(199,126,30,.22);color:#231A11 !important}
+  .czm-a:active{transform:scale(.99)}
+  .czm-a i{flex:0 0 40px;height:40px;border-radius:12px;background:#FBEFD9;display:grid;place-items:center;font-style:normal;font-size:1.15rem}
+  .czm-a b{display:block;font-size:1.02rem;font-weight:600}
+  .czm-a small{display:block;font-size:.8rem;color:#8A7460;margin-top:2px}
+  .czm-a .czm-ok{margin-left:auto;color:#C77E1E;font-size:1.1rem}
+  .czm-a.on{border-color:#C77E1E;box-shadow:0 0 0 2px rgba(199,126,30,.15)}
+  .czm-cta{display:flex;align-items:center;justify-content:center;gap:8px;padding:17px 18px;border-radius:999px;
+    background:linear-gradient(120deg,#E8A33D,#C77E1E);color:#fff !important;font-weight:700;letter-spacing:.04em;
+    text-decoration:none !important;box-shadow:0 12px 28px rgba(199,126,30,.3);font-size:.98rem}
+  .czm-ghost{display:flex;align-items:center;justify-content:center;padding:15px 18px;border-radius:999px;
+    border:1.5px solid #C77E1E;color:#8A5A12 !important;font-weight:600;text-decoration:none !important}
+  .czm-sep{font-size:.7rem;letter-spacing:.2em;color:#C77E1E;font-weight:700;margin:8px 4px -4px}
+  .czm-foot{margin-top:auto;padding:14px 16px;border-radius:18px;background:#231A11;color:#F1E2CB;font-size:.88rem;line-height:1.55}
+  .czm-foot a{color:#E8A33D !important;font-weight:700;text-decoration:none !important}
+  .czm-out{color:#B04A2F !important}
+}
+</style>
+<script>
+(function(){
+"use strict";
+var TEL='{{cz:phone}}', WA='{{cz:whatsapp}}';
+function q(s,r){try{return (r||document).querySelector(s);}catch(e){return null;}}
+function uye(){ return !!q('a[href*="/web/session/logout"]'); }
+function link(href,ikon,baslik,alt,cls){
+  var on=(location.pathname===href||(href!=='/'&&href.length>1&&location.pathname.indexOf(href)===0))?' on':'';
+  return '<a class="czm-a'+on+(cls?' '+cls:'')+'" href="'+href+'"><i>'+ikon+'</i><span><b>'+baslik+'</b>'+(alt?'<small>'+alt+'</small>':'')+'</span>'+(on?'<span class="czm-ok">●</span>':'')+'</a>';
+}
+function sepetAdet(){ var e=q('.my_cart_quantity, .o_wsale_my_cart .badge'); var n=e?parseInt(e.textContent,10):0; return isNaN(n)?0:n; }
+function kur(){
+  var oc=q('header .offcanvas, .o_header_mobile .offcanvas, #top_menu_collapse_mobile');
+  if(!oc) return;
+  var body=q('.offcanvas-body',oc)||oc;
+  if(q('.czm',body)) return;
+  var h=''; var m=uye();
+  if(m){
+    var n=sepetAdet();
+    h+='<p class="czm-hi">Hoş geldiniz</p><p class="czm-sub">Siparişinizi verin, teslimatınızı ve faturalarınızı buradan takip edin.</p>';
+    h+=link('/shop','🥐','Toptan Katalog','38 ürün · kafe fiyatınızla');
+    h+=link('/shop/cart','🛒','Sepetim',n?(n+' kalem · siparişi tamamla'):'Sepetiniz boş');
+    h+='<div class="czm-sep">HESABIM</div>';
+    h+=link('/my/orders','📦','Siparişlerim','Durum, teslimat ve tekrar sipariş');
+    h+=link('/my/invoices','🧾','Faturalarım','Açık bakiye ve ödemeler');
+    var fire=q('a[href*="fire"]',body); if(fire) h+=link(fire.getAttribute('href'),'📊','Fire Hesabı','Ürün başı maliyet ve fire');
+    h+=link('/web/session/logout?redirect=/','↩','Çıkış yap','','czm-out');
+  }else{
+    h+='<p class="czm-hi">Kafeniz için toptan tedarik</p><p class="czm-sub">Fiyatlar ve sipariş, onaylı kafe hesaplarına açıktır.</p>';
+    h+='<a class="czm-cta" href="/deneme-kutusu">ÜCRETSİZ DENEME KUTUSU →</a>';
+    h+='<a class="czm-ghost" href="/web/login">Üye kafe girişi</a>';
+    h+='<div class="czm-sep">KEŞFET</div>';
+    h+=link('/shop','🥐','Toptan Katalog','Ürünler, gramajlar, alerjenler');
+    var fire2=q('a[href*="fire"]',body); if(fire2) h+=link(fire2.getAttribute('href'),'📊','Fire Hesabı','Ürün başı maliyet ve fire');
+  }
+  h+='<div class="czm-foot">Sorunuz mu var?<br><a href="https://wa.me/'+WA+'">WhatsApp</a> · <a href="tel:+90'+TEL.replace(/\D/g,'').replace(/^0/,'')+'">'+TEL+'</a></div>';
+  var d=document.createElement('div'); d.className='czm'; d.innerHTML=h;
+  body.insertBefore(d,body.firstChild);
+  oc.classList.add('czm-on');
+}
+function boot(){
+  kur();
+  document.addEventListener('show.bs.offcanvas',function(){ var x=q('.czm'); if(x) x.remove(); kur(); },true);
+  if(window.MutationObserver){ var b=false; new MutationObserver(function(){ if(b)return; b=true; setTimeout(function(){kur(); b=false;},120); }).observe(document.body,{childList:true,subtree:true}); }
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+<!-- CZ · ÜYE MODU v1 — giriş yapmış kafe: ana sayfada kendi fiyatları, başvuru yerine sipariş çağrıları (site geneli footer CTA dahil) -->
+<style id="czuye-style">
+.czuye-price{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:#7A5230;background:#F7EFDC;border-radius:999px;padding:5px 10px}
+.czuye-price small{font-weight:400;color:#9C8B7A;margin-left:4px}
+.czuye-hide{display:none!important}
+</style>
+<script>
+(function(){
+"use strict";
+function uye(){ return !!document.querySelector('a[href*="/web/session/logout"]'); }
+var ID={"Kruvasan Midi":15529,"Pain au Chocolat":15536,"New York Roll":15535,"Kruvasan Mini":15609,"Black Forest Cake":15612,"San Sebastián Cheesecake":15545,"Lotus Cheesecake":15544,"Cookie":15615,"Brownie Cake":15616,"Granola Parfait":15620};
+function tl(n){ return Number(n).toLocaleString('tr-TR',{minimumFractionDigits:0,maximumFractionDigits:2})+' ₺'; }
+function fiyat(id){
+  return fetch('/website_sale/get_combination_info',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
+    body:JSON.stringify({jsonrpc:'2.0',method:'call',params:{product_template_id:id,product_id:false,combination:[],add_qty:1,parent_combination:[]}})})
+    .then(function(r){return r.json();}).then(function(j){ return j&&j.result; }).catch(function(){ return null; });
+}
+function link(a,href,txt){ if(!a) return; var c=a.cloneNode(true); if(a.parentNode) a.parentNode.replaceChild(c,a); c.setAttribute('href',href); c.removeAttribute('target'); c.removeAttribute('data-czlink'); if(txt) c.textContent=txt; c.setAttribute('data-czuye','1'); }
+var yapildi=false;
+function uygula(){
+  if(!uye()) return;
+  /* site geneli: footer CTA */
+  var fc=document.querySelector('.czf-cta');
+  if(fc && !fc.getAttribute('data-czuye')){
+    fc.setAttribute('data-czuye','1');
+    var h=fc.querySelector('h3'), p=fc.querySelector('p'), k=fc.querySelector('.czf-kick');
+    if(k) k.textContent='HESABINIZ AÇIK';
+    if(h) h.textContent='Siparişiniz 2 dakikada hazır';
+    if(p) p.textContent='Fiyatlarınız katalogda; siparişinizi verin, bölge gününüzde açılıştan önce teslim edelim.';
+    var b=fc.querySelector('.czf-btn:not(.czf-btn-wa)'); link(b,'/shop','SİPARİŞ VER →');
+  }
+  if(location.pathname!=='/' || yapildi) return;
+  yapildi=true;
+  /* hero */
+  var hb=document.querySelectorAll('.c4-hero .c4-btn');
+  if(hb[0]) link(hb[0],'/shop','SİPARİŞ VER →');
+  if(hb[1]) link(hb[1],'/my/orders','SİPARİŞLERİM');
+  /* katalog kartları: gerçek fiyat */
+  var kartlar=document.querySelectorAll('.czpc-card');
+  for(var i=0;i<kartlar.length;i++){
+    (function(c){
+      var ad=(c.querySelector('.czpc-name')||{}).textContent||''; ad=ad.trim();
+      var id=ID[ad]; var kilit=c.querySelector('.czpc-lock');
+      if(!id){ if(kilit) kilit.classList.add('czuye-hide'); return; }
+      c.setAttribute('href','/shop/p-'+id);
+      if(kilit){ kilit.textContent='Fiyatınız yükleniyor…'; }
+      fiyat(id).then(function(r){
+        if(!kilit) return;
+        if(r && r.price){ kilit.className='czuye-price'; kilit.innerHTML=tl(r.price)+'<small>/ kutu · KDV hariç</small>'; }
+        else { kilit.textContent='Fiyatı görün →'; }
+      });
+    })(kartlar[i]);
+  }
+  var gl=document.querySelector('.czpc-link'); if(gl) gl.classList.add('czuye-hide');
+  var ts=document.querySelector('.cz-tease-sec'); if(ts) ts.classList.add('czuye-hide');
+  var gb=document.querySelector('.czpc-btn'); link(gb,'/shop','KATALOG VE FİYATLARIM →');
+  /* başvuru formu bölümü: üyeye gerekmez */
+  var bs=document.getElementById('c4-basvuru'); if(bs){ var sec=bs.closest('section')||bs; sec.classList.add('czuye-hide'); }
+  /* teslimat takvimi ve fire CTA */
+  link(document.getElementById('czBCta'),'/shop','SİPARİŞ VER →');
+  var fz=document.querySelectorAll('#czCta'); for(var f=0;f<fz.length;f++) link(fz[f],'/shop','SİPARİŞ VER →');
+  var not=document.querySelectorAll('.c4-fire p'); for(var n=0;n<not.length;n++){ if(/başvuru formuna/i.test(not[n].textContent)) not[n].classList.add('czuye-hide'); }
+  /* yapışkan çubuk */
+  var bar=document.getElementById('c4Bar');
+  if(bar){ var m=bar.querySelector('.m'); if(m) m.innerHTML='<b>Hoş geldiniz.</b> <span>Siparişiniz 2 dakikada hazır —</span>'; link(bar.querySelector('a.b'),'/shop','Sipariş ver →'); }
+}
+function boot(){ uygula(); setTimeout(uygula,600); setTimeout(uygula,1600); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+<!-- CZ · SEPET ÜRÜN SINIRI v1 — ürün başına en fazla 5 kutu (anlaşmalı müşteriler hariç). Fazlası WhatsApp üzerinden. -->
+<style id="czcap-style">
+.czcap{font-family:'Jost',sans-serif;margin:0 0 16px;background:linear-gradient(135deg,#FFF7EF,#FCE4CB);border:1.5px solid #C0392B;border-radius:20px;padding:16px 18px;color:#231A11}
+.czcap b.t{display:block;font-family:'Playfair Display',Georgia,serif;font-size:1.08rem;margin-bottom:4px}
+.czcap p{margin:0 0 10px;font-size:.92rem;color:#5A4636;line-height:1.5}
+.czcap .a{display:flex;flex-wrap:wrap;gap:8px}
+.czcap button,.czcap a{font:inherit;font-weight:700;font-size:.86rem;border-radius:999px;padding:10px 16px;text-decoration:none!important;cursor:pointer;border:0}
+.czcap button{background:linear-gradient(120deg,#E8A33D,#C77E1E);color:#fff}
+.czcap a{background:#1F8A55;color:#fff!important}
+.czcap-line{display:block;font-size:.78rem;color:#C0392B;margin-top:2px;text-align:right}
+.czcap-max{opacity:.35;pointer-events:none}
+.czcap-lock{opacity:.45!important;cursor:not-allowed!important;filter:grayscale(.4)}
+</style>
+<script>
+(function(){
+"use strict";
+var MAKS=5, WA='{{cz:whatsapp}}';
+var p=location.pathname;
+if(!/^\/shop\/(cart|checkout|payment)/.test(p)) return;
+try{
+  var s=window.odoo&&window.odoo.__session_info__, u=s?Number(s.uid!==undefined?s.uid:s.user_id):0;
+  if(u && ((window.CZ&&window.CZ.ANLASMALI)||[]).indexOf(u)>-1) return;
+}catch(e){}
+function satirlar(root){
+  var r=[], ins=(root||document).querySelectorAll('input.js_quantity[data-product-id]');
+  for(var i=0;i<ins.length;i++){
+    var v=parseInt(ins[i].value,10)||0, kap=ins[i].closest('.o_cart_product');
+    var ad=kap?((kap.querySelector('h6, .h6, a strong, strong, a')||{}).textContent||'').replace(/\s+/g,' ').trim():'';
+    r.push({inp:ins[i],v:v,ad:ad});
+  }
+  return r;
+}
+if(p.indexOf('/shop/cart')!==0){
+  fetch('/shop/cart',{credentials:'same-origin'}).then(function(r){return r.text();}).then(function(h){
+    var d=new DOMParser().parseFromString(h,'text/html');
+    if(satirlar(d).some(function(x){return x.v>MAKS;})) location.replace('/shop/cart');
+  }).catch(function(){});
+  return;
+}
+var asimVar=false;
+function wa(list){
+  var m='Merhaba, web sitesinden sipariş vermek istiyorum. 5 kutu sınırını aşan ürünler:\n';
+  list.forEach(function(x){ m+='- '+x.ad+': '+x.v+' kutu\n'; });
+  m+='Teslimat için onayınızı bekliyorum.';
+  return 'https://wa.me/'+WA+'?text='+encodeURIComponent(m);
+}
+function ciz(){
+  var r=satirlar(), asan=r.filter(function(x){return x.v>MAKS;});
+  asimVar=asan.length>0;
+  r.forEach(function(x){
+    var grp=x.inp.closest('.css_quantity'), plus=grp?grp.querySelectorAll('.js_add_cart_json'):[];
+    var art=plus.length?plus[plus.length-1]:null;
+    if(art) art.classList.toggle('czcap-max', x.v>=MAKS);
+    var not=grp&&grp.parentNode.querySelector('.czcap-line');
+    if(x.v>MAKS){ if(!not){ not=document.createElement('small'); not.className='czcap-line'; grp.parentNode.appendChild(not);} not.textContent='En fazla '+MAKS+' kutu'; }
+    else if(not){ not.remove(); }
+  });
+  var box=document.getElementById('czcapBox'), hedef=document.querySelector('.js_cart_lines');
+  if(asimVar){
+    if(!box){ box=document.createElement('div'); box.id='czcapBox'; box.className='czcap'; if(hedef&&hedef.parentNode) hedef.parentNode.insertBefore(box,hedef); }
+    var html='<b class="t">Ürün başına en fazla '+MAKS+' kutu</b><p>Online siparişte her üründen en fazla '+MAKS+' kutu alınabilir. Daha fazlası için WhatsApp’tan yazın; üretim planına göre teslimat 1–2 gün uzayabilir.</p><div class="a"><button type="button" id="czcapFix">'+MAKS+' kutuya düşür</button><a target="_blank" rel="noopener" href="'+wa(asan)+'">WhatsApp’tan sipariş ver</a></div>';
+    if(box.getAttribute('data-h')!==html){ box.innerHTML=html; box.setAttribute('data-h',html);
+      document.getElementById('czcapFix').onclick=function(){ satirlar().forEach(function(x){ if(x.v>MAKS){ x.inp.value=MAKS; x.inp.dispatchEvent(new Event('change',{bubbles:true})); } }); };
+    }
+  }else if(box){ box.remove(); }
+  var btn=document.querySelectorAll('a[name="website_sale_main_button"], a[href*="/shop/checkout"]');
+  for(var i=0;i<btn.length;i++){ if(btn[i].classList.contains('czcap-lock')!==asimVar) btn[i].classList.toggle('czcap-lock',asimVar); }
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a');
+  if(!a) return;
+  if(a.classList.contains('czcap-max')){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if(asimVar && (a.getAttribute('name')==='website_sale_main_button' || (a.getAttribute('href')||'').indexOf('/shop/checkout')>-1)){
+    e.preventDefault(); e.stopImmediatePropagation();
+    var b=document.getElementById('czcapBox'); if(b&&b.scrollIntoView) b.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+},true);
+function boot(){
+  ciz();
+  if(window.MutationObserver){ var b=false; new MutationObserver(function(){ if(b) return; b=true; requestAnimationFrame(function(){ ciz(); b=false; }); }).observe(document.querySelector('#wrap')||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['value']}); }
+  document.addEventListener('change',function(){ setTimeout(ciz,60); },true);
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+<!-- CZ · HEADER CTA v2 — ziyaretçi: sepet gizli, "Ücretsiz Deneme Kutusu" butonu (tüm sayfalar, /deneme-kutusu hariç) -->
+<style id="czhd2-style">
+.czhd-btn{display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;background:linear-gradient(135deg,#E8A33D,#C77E1E);color:#fff!important;text-decoration:none!important;font-weight:700;font-size:.82rem;letter-spacing:.04em;padding:10px 18px;border-radius:999px;box-shadow:0 8px 20px rgba(199,126,30,.28);margin:0 8px}
+.czhd-hide{display:none!important}
+@media(max-width:991.98px){.czhd-btn{display:none!important}}
+</style>
+<script>
+(function(){
+"use strict";
+function apply(){
+  if(document.querySelector('a[href*="/web/session/logout"]')) return;
+  var h=document.querySelector('header'); if(!h) return;
+  var carts=h.querySelectorAll('.o_wsale_my_cart, a[href*="/shop/cart"]');
+  for(var i=0;i<carts.length;i++){ var li=carts[i].closest('li')||carts[i]; li.classList.add('czhd-hide'); }
+  if(location.pathname.indexOf('/deneme-kutusu')===0) return;
+  if(h.querySelector('.czhd-btn')) return;
+  var signin=h.querySelector('a[href*="/web/login"]');
+  var b=document.createElement('a'); b.className='czhd-btn'; b.href='/deneme-kutusu'; b.textContent='Ücretsiz Deneme Kutusu';
+  if(signin){ var host=signin.closest('li')||signin; host.parentNode.insertBefore(b,host); var t=(signin.textContent||'').trim(); if(/^(Sign in|Giriş yap|Oturum aç)$/i.test(t)) signin.textContent='Kafe Girişi'; }
+  else { var nav=h.querySelector('#top_menu')||h.querySelector('nav'); if(nav) nav.appendChild(b); }
+}
+function boot(){ apply(); setTimeout(apply,500); setTimeout(apply,1500); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+<!-- CZ · Teslimat her zaman ücretsiz: 0,00 ₺ yerine "Ücretsiz" (24.10.2026) -->
+<style>.cz-tfree .monetary_field{display:none!important}.cz-tfree:after{content:"Ücretsiz";font-weight:700;color:#2F6E6A}</style>
+<script>
+(function(){
+  if(!/^\/(shop|my)/.test(location.pathname))return;
+  function f(){
+    var tds=document.querySelectorAll('#order_delivery td:last-child');
+    for(var i=0;i<tds.length;i++){var v=tds[i].querySelector('.oe_currency_value');var z=v&&/^\s*0([,.]0+)?\s*$/.test(v.textContent);tds[i].classList[z?'add':'remove']('cz-tfree');}
+  }
+  f();var n=0,t=setInterval(function(){f();if(++n>20)clearInterval(t)},250);
+  if(window.MutationObserver)new MutationObserver(f).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
