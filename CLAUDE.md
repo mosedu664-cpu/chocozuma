@@ -1,25 +1,54 @@
 # Choco Zuma — working guide for Claude
 
 ## Status (update at the end of every session; start every summary to Mo from here)
-Last update: 2026-12-04.
+Last update: 2026-12-04 (end of session).
 - Done:
   - Tasks 1 and 2: `cz_website` merged to production (5499b10). The live B2B site lives in the repository; production matched staging after the merge.
-  - Staging = `main` + Batch 1 work.
-- In progress, Batch 1 "Open the door", on staging (`cz_website` 18.0.1.5.x):
-  - Done on staging:
-    - `/terms` → `/satis-sozlesmesi` (301).
-    - Contract customers by the "Anlaşmalı müşteri" box; no list and no name in the page source.
+  - Batch 1, on staging (`cz_website` 18.0.1.5.2, upgraded and checked as visitor and as TEST Kafe at phone width, no JS errors):
+    - `/terms` → `/satis-sozlesmesi` (301), needed for the PayTR review.
+    - Contract customers by the "Anlaşmalı müşteri" box (customer card, Sales tab); the old head list is ticked automatically on upgrade (tested locally); no list and no name in the page source.
     - Head and checkout CSS/JS in the repository.
-    - Jost site-wide.
-    - "Giriş" label, skip-link spelling, `/b2b#teslimat` links.
-    - Brand homepage on, with a one-tap tasting box link.
-    - `b2b.chocozuma.com` → `www` redirect code, inactive until the website address is set.
-  - Open: visitor measurement (needs Mo's yes), domain switch (needs Mo's written yes on the day).
-- Next: Mo merges Batch 1, then Batch 2 "Convince".
-- Waiting on Mo:
-  - Yes on measurement and the privacy text.
-  - Photos for 22 products.
-  - The list of facts and decisions sent on 2026-12-04.
+    - Jost site-wide (body and shop/checkout CSS); headings stay Playfair.
+    - "Giriş" label, "İçeriğe Atla" skip link, `/b2b#teslimat` links.
+    - Brand homepage on (also switches on by itself on production at merge); tasting box in 1 tap (link under the hero buttons) or 2 taps via "İşletmeler için".
+    - `b2b.chocozuma.com` → `www` 301 code for public pages only, inactive until the website domain is set (tested locally).
+- In progress: nothing half-built. Branches `staging` and `claude/kind-wright-buina4` are identical and pushed.
+- Next:
+  1. Mo checks staging on his phone, then merges Batch 1 (backup first; never 19:30–22:30). The merge adds the `cz_contract` column on `res_partner` and restarts the server briefly. After the merge: read-only comparison of production.
+  2. Batch 2, starting with tasting box follow-up (CRM task + WhatsApp alert on each request, reminder 3 days after delivery) and the funnel view in Odoo.
+  3. Small fixes left: `/shop` has no H1 and og:title "Products"; `/forum` and profile pages in the sitemap; "DK-0000" placeholder; stray "*+".
+- Open in Batch 1, waiting on Mo: visitor measurement (proposal: Search Console + Plausible, about $9/month, no cookies; Turkish privacy text drafted and sent 2026-12-04), domain switch (written yes on the day).
+- Proposed to Mo (no answer yet): a "starting from" price or automatic approval with a tax number (prices are the main barrier); Google Business Profile for the central kitchen moved into Batch 1.
+- Waiting on Mo — everything, by batch:
+  - Batch 1:
+    - Yes/no on measurement and the privacy text (Plausible costs money).
+    - Search Console verification code from his Google account (goes in Website settings, no DNS change).
+    - Google Business Profile for the central kitchen.
+    - Photos for the 22 products below.
+    - Domain day: a date and his written yes.
+    - Is the croissant photo he sent (`6.webp`) a real Choco Zuma product photo? If yes, it goes on the homepage. The logos he sent stay in Website settings, not in the repository.
+  - Batch 2:
+    - Real numbers he agrees to publish: businesses supplied today, deliveries per week, years of the central kitchen, districts served.
+    - 1–3 customer references with written permission (name, logo or quote).
+    - Photos: central kitchen and production (people dressed modestly), packaging and boxes, delivery vehicle, products in a café showcase.
+    - Promises: tasting box delivery time, confirmation of the 5,000 ₺ minimum and free delivery, what is guaranteed when a product has a problem.
+    - Certificates, only those that exist (food safety, halal).
+    - Sales example for "what the café earns": wholesale price and suggested shelf price for 2–3 products.
+    - Per customer type (café, restaurant, hotel, pastry shop): the 5–7 best-suited products.
+    - Shelf life of each product, confirmed.
+    - Decision on showing prices before approval.
+  - Batch 3:
+    - PayTR account approval; he enters the test keys himself in Odoo.
+    - Who pays the card commission.
+    - Cancellation and refund wording for card payments.
+  - Batch 4:
+    - Priority districts.
+    - Instagram link.
+    - Ad budget, if any.
+- Products without a real photo (22):
+  - Empty Odoo image: Kruvasan Maxi (9'lu).
+  - Text card only: Peynirli Kruvasan Maxi, Zeytinli Kruvasan Maxi, Brioche Somun, Pistachio Cake Cup, Carrot Cake Cup, Lotus Cup, Brownie Mousse Cup, Mini Classic Cheesecake, Mini Blueberry Cheesecake, Mini Raspberry Cheesecake, Mini Oreo Cheesecake, Kalp Cookie Pie, Fudgy Brownie, Vişneli Fudgy Brownie, Acı Sos, Soğuk Sos, Gouda Peynir Sos, Diploma Kreması, Chocolate Mousse, Lotus Kreması, Orman Meyveli Komposto.
+- Staging address: `https://chocozuma-staging-43328372.dev.odoo.com` (changes after a rebuild).
 
 This repository is PUBLIC. Never commit secrets, API keys, passwords, customer data, supplier prices, costs, recipes, staff names or phone numbers.
 
