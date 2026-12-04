@@ -256,6 +256,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 .czu-panel .czu-alt span{font-size:12px;color:#4A3A2C;background:#FBEFD9;
   border:1px solid rgba(199,126,30,.22);border-radius:999px;padding:6px 12px}
 .czu-panel .czu-alt span b{color:#C77E1E}
+.czu-panel.czu-v .product_price h3 > .h6.text-muted{display:none}
 .czu-panel .czu-kdv{display:block;margin-top:4px;font-size:12px;color:#8A7460;letter-spacing:.02em}
 .czu-panel .czu-vcta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .czu-panel .czu-giris{font-size:.9rem;font-weight:600;color:#C77E1E;text-decoration:underline;text-underline-offset:3px}
@@ -439,7 +440,7 @@ function temizle(sp,uye){
 /* ---------- ziyaretçi: fiyat ve sepeti gizle ---------- */
 function basvuruyaYonlendir(){
   var n=qA('#product_details a[href*="/contactus"], #product_details a[href*="/web/login"]');
-  for(var i=0;i<n.length;i++){ n[i].setAttribute('href',FORM); if((n[i].textContent||'').trim().length<30) n[i].textContent=CTA; }
+  for(var i=0;i<n.length;i++){ if(n[i].classList.contains('czu-giris')) continue; n[i].setAttribute('href',FORM); if((n[i].textContent||'').trim().length<30) n[i].textContent=CTA; }
 }
 function ziyaretciGizle(){
   basvuruyaYonlendir();
@@ -472,6 +473,7 @@ function panel(uye){
     var bu=q1('.o_base_unit_price_wrapper',kok)||q1('[class*="base_unit_price"]',kok);
     if(bu){ bu.classList.remove('d-none'); bu.style.cssText='margin:2px 0 0;font-size:.92rem;color:#8A7460'; p.appendChild(bu); }
     if(!uye){
+      p.classList.add('czu-v');
       p.appendChild(el('small','czu-kdv','KDV hari\u00e7 \u00b7 toptan fiyat'));
       var cta=el('div','czu-vcta');
       var a1=el('a','czu-cta',CTA); a1.setAttribute('href',FORM); cta.appendChild(a1);

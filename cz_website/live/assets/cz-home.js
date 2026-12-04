@@ -23,9 +23,9 @@
   /* "1.164 ₺ / kutu · 97 ₺ / adet" + KDV notu */
   function fiyatYaz(el, id, v) {
     if (!v) { el.textContent = "Fiyatı gör →"; return; }
-    var b = BIRIM[id], h = "<b>" + tl(v) + "</b> / kutu";
-    if (b && b[0] > 1) h += " · " + tl(Math.round(v / b[0] * 100) / 100) + " / " + b[1];
-    el.innerHTML = h + '<small>' + (UYE ? "KDV hariç · kafe fiyatınız" : "KDV hariç · toptan fiyat") + "</small>";
+    var b = BIRIM[id], ad = "";
+    if (b && b[0] > 1) ad = tl(Math.round(v / b[0] * 100) / 100) + " / " + b[1] + " · ";
+    el.innerHTML = "<b>" + tl(v) + "</b> / kutu" + '<small>' + ad + (UYE ? "KDV hariç · kafe fiyatınız" : "KDV hariç · toptan fiyat") + "</small>";
   }
   var fiyatlar = {};
   function fiyat(id) {
@@ -35,7 +35,7 @@
       .then(function (r) { return r.json(); }).then(function (j) { return j && j.result && j.result.price; }).catch(function () { return null; });
     return fiyatlar[id];
   }
-  if (ACIK) root.classList.add("fa");
+  if (ACIK) root.classList.add("fiyat-acik");
   if (UYE) {
     root.classList.add("uye");
     var sw = root.querySelectorAll("[data-m]");
