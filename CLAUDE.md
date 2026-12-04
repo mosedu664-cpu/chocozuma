@@ -19,8 +19,9 @@ Last update: 2026-12-04 21:30 (second session).
     - Contacts filter "Anlaşmalı müşteri" (to check the tick after the merge).
   - Croissant photo: the cheese croissant photo is already the hero of the brand homepage and the B2B landing.
 - Legal texts, nothing live until Mo writes "approved" for each:
-  - KVKK transfer-abroad wording pending lawyer review (Açık Rıza section 2; Aydınlatma section 6 also names the transfer). KVKK texts: second draft on `domain-prep` (7be7cfd), sent to Mo 2026-12-04, not approved yet.
-  - Teslimat, İptal ve İade (view 4303): draft approved with Mo's two changes (section 7 "vadeli ödeme talebiniz ... talebiniz değerlendirilir"; "kendi soğutmalı aracımızla" stays); goes into `delivery-v1` only after his written "approved".
+  - KVKK transfer-abroad wording pending lawyer review: Açık Rıza section 2 and Aydınlatma section 6 stay as they are. Note for the lawyer: both name Plausible as a transfer abroad, while Aydınlatma section 5 says Plausible collects no personal data.
+  - KVKK texts (`/basvuru-kvkk`, `/basvuru-acik-riza`): draft 2 approved by Mo 2026-12-04 for `domain-prep` (aeee11a). Section 5 names the cookies seen on staging: session_id, frontend_lang, tz, and with a UTM link odoo_utm_source/medium/campaign (31 days).
+  - Teslimat, İptal ve İade (view 4303): approved by Mo 2026-12-04 (section 7 "vadeli ödeme talebiniz ... talebiniz değerlendirilir"; "kendi soğutmalı aracımızla" stays). Goes to staging with `delivery-v1`.
 - Tonight 2026-12-04: Mo merges Batch 1 (`staging` = `cz_website` 18.0.1.6.5) after 22:30, backup first. Mo checked staging on his phone as visitor and TEST Kafe and approved Batch 1. The merge carries Batch 1 only, plus:
   - Search Console meta tag (in `live/website/custom_code_head.html`; the same value verifies www later).
   - Plausible: ONLY Odoo's own setting (Website settings > SEO > Plausible Analytics, shared link of site `chocozuma.com`) adds the script. The module has no Plausible script (removed in 18.0.1.6.5) so a visit is never counted twice. In Plausible, Shields > Hostnames: allow b2b.chocozuma.com and www.chocozuma.com only (keeps staging out). Privacy page 4304 mentions Plausible (no cookies).
