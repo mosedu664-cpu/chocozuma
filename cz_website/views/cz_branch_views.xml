@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cz_website_branch_view_list" model="ir.ui.view">
+        <field name="name">cz.website.branch.list</field>
+        <field name="model">cz.website.branch</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="slug"/>
+                <field name="district"/>
+                <field name="address"/>
+                <field name="hours"/>
+                <field name="phone"/>
+                <field name="menu_url" widget="url"/>
+                <field name="maps_url" widget="url"/>
+                <field name="review_url" widget="url"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cz_website_branch_action" model="ir.actions.act_window">
+        <field name="name">Şubeler</field>
+        <field name="res_model">cz.website.branch</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <record id="cz_website_zone_view_list" model="ir.ui.view">
+        <field name="name">cz.website.zone.list</field>
+        <field name="model">cz.website.zone</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="days"/>
+                <field name="cutoffs"/>
+                <field name="districts"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cz_website_zone_action" model="ir.actions.act_window">
+        <field name="name">Teslimat Bölgeleri</field>
+        <field name="res_model">cz.website.zone</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <menuitem id="cz_website_menu_root" name="Choco Zuma" parent="website.menu_website_global_configuration" sequence="90"/>
+    <menuitem id="cz_website_branch_menu" name="Şubeler" parent="cz_website_menu_root" action="cz_website_branch_action" sequence="10"/>
+    <menuitem id="cz_website_zone_menu" name="Teslimat Bölgeleri" parent="cz_website_menu_root" action="cz_website_zone_action" sequence="20"/>
+</odoo>

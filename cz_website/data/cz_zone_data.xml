@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Initial delivery zones, copied from the live B2B page. Edit them later in
+     Website > Configuration > Teslimat Bolgeleri; updates never overwrite edits. -->
+<odoo noupdate="1">
+    <record id="zone_a" model="cz.website.zone">
+        <field name="name">Bölge A</field>
+        <field name="sequence">10</field>
+        <field name="days">Çarşamba, Cuma</field>
+        <field name="cutoffs">Salı 14:00, Perşembe 14:00</field>
+        <field name="districts">Başakşehir, Bağcılar, Küçükçekmece, Esenler, Sultangazi, Gaziosmanpaşa, Bayrampaşa, Arnavutköy</field>
+    </record>
+    <record id="zone_b" model="cz.website.zone">
+        <field name="name">Bölge B</field>
+        <field name="sequence">20</field>
+        <field name="days">Salı, Cumartesi</field>
+        <field name="cutoffs">Pazartesi 14:00, Cuma 14:00</field>
+        <field name="districts">Esenyurt, Beylikdüzü, Büyükçekmece, Avcılar</field>
+    </record>
+    <record id="zone_c" model="cz.website.zone">
+        <field name="name">Bölge C</field>
+        <field name="sequence">30</field>
+        <field name="days">Pazartesi, Cuma</field>
+        <field name="cutoffs">Cumartesi 14:00, Perşembe 14:00</field>
+        <field name="districts">Şişli, Beşiktaş, Kağıthane, Beyoğlu, Fatih, Eyüpsultan, Sarıyer</field>
+    </record>
+    <record id="zone_d" model="cz.website.zone">
+        <field name="name">Bölge D</field>
+        <field name="sequence">40</field>
+        <field name="days">Perşembe, Cumartesi</field>
+        <field name="cutoffs">Çarşamba 14:00, Cuma 14:00</field>
+        <field name="districts">Bakırköy, Bahçelievler, Güngören, Zeytinburnu, Ataköy, Yeşilköy, Florya</field>
+    </record>
+</odoo>

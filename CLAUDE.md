@@ -49,6 +49,20 @@ Direction (confirm the details in Task 1): one website on Odoo, served on `choco
 3. Give Mo a short plan in Arabic: site map, what moves where, redirects, the exact DNS records to change at Hostinger and the custom-domain steps in Odoo.sh, with risks and a rollback step. Mail records are untouched.
 4. Wait for his yes before building.
 
+### Task 1 decisions (approved by Mo, 2026-12-04)
+- The canonical address will be `www.chocozuma.com` on Odoo. The bare `chocozuma.com` stays at Hostinger only to 301 every old WordPress URL to its new place. DNS is at Hostinger, mail is on Titan: no DNS change of any kind until Mo gives a written go for go-live day, and MX, SPF, DKIM and DMARC are never touched.
+- Table QR codes open FineDine directly and are not affected. The old `/choco-zuma-l-mobile-*` pages get a 301 to `/sube/<branch>`.
+- The `b2b.chocozuma.com` redirect covers public website pages only, as an allowlist: `/`, `/b2b`, `/shop` and its product and category pages, `/subelerimiz`, `/sube/*` and the static website pages (`/hakkimizda`, `/iletisim`, `/deneme-kutusu`, the legal pages). It never redirects `/web`, `/odoo`, `/pos`, `/my`, `/whatsapp`, `/payment`, `/shop/cart`, `/shop/checkout`, `/shop/payment`, `/shop/confirmation`, `/website/*`, `/website_sale/*`, `/mail`, `/bus`, `/websocket`, `/jsonrpc`, `/xmlrpc`, `/json`, `/report`, `/direct-print`, `/cz`, `/cz_pos_whatsapp`, or any API or webhook route. List the routes again before coding it.
+- B2B prices stay hidden until login. Today this works through the "Public — Fiyat Gizli" pricelist (0.00 TRY for visitors).
+- Founding year is 2018 everywhere. Do not reuse the old WordPress line about a first branch in 2021.
+
+### Website build (module `cz_website`)
+- Order: A. new brand homepage with a strong "İşletmeler için" entrance; B. B2B landing moved to `/b2b`, content kept, defects fixed; C. short tasting-box form that creates a CRM opportunity in CHOCO ZUMA, WhatsApp button kept; D. proof section with real facts only; E. concrete "Why Choco Zuma".
+- Customer names, logos, Google ratings and every support promise (for example WhatsApp reply time, what happens with a faulty product) are shown only after Mo confirms each one. Never invent them.
+- The new homepage is a switch in Website settings ("Yeni ana sayfa"). It turns on by itself only on neutralized databases (staging). On production it stays off until go-live day; switching it off is the rollback.
+- Branches and delivery zones are records staff edit in Website > Configuration > Choco Zuma. The WhatsApp number is a Website setting, never in the repository.
+- Report which page uses each photo, and compress every image (WebP).
+
 ### Task 2 — B2B selling
 A business customer can register, be approved, log in, see their own prices, order, and reorder a previous order in a few taps, with WhatsApp as the contact path. Orders land in Odoo as sale orders of CHOCO ZUMA. Propose the flow before building.
 

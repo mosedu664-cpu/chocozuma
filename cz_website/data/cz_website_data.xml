@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="crm_tag_tasting_box" model="crm.tag">
+        <field name="name">Deneme Kutusu</field>
+    </record>
+    <record id="utm_source_tasting_box" model="utm.source">
+        <field name="name">Web sitesi - Deneme kutusu</field>
+    </record>
+</odoo>

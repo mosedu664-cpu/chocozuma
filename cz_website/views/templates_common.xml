@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Brand fonts, loaded only on cz_website pages. -->
+    <template id="fonts" name="Choco Zuma fonts">
+        <link rel="preconnect" href="https://fonts.googleapis.com"/>
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&amp;family=Montserrat:wght@400;600;700&amp;family=Playfair+Display:ital,wght@0,600;1,600&amp;display=swap"/>
+    </template>
+
+    <!-- WhatsApp button. Hidden when no number is set in Website settings. -->
+    <template id="whatsapp_button" name="Choco Zuma WhatsApp button">
+        <t t-set="wa_url" t-value="website.cz_whatsapp_url(wa_text)"/>
+        <a t-if="wa_url" t-att-href="wa_url" target="_blank" rel="noopener"
+           t-attf-class="czw-btn czw-btn-wa #{wa_class or ''}">
+            <t t-out="wa_label or 'WhatsApp\'tan yazın'"/>
+        </a>
+    </template>
+
+    <!-- One branch card, used on the homepage and on /subelerimiz. -->
+    <template id="branch_card" name="Choco Zuma branch card">
+        <article class="czw-branch">
+            <h3><a t-att-href="branch.website_url">Choco Zuma <t t-out="branch.name"/></a></h3>
+            <p class="czw-branch-district" t-if="branch.district" t-out="branch.district"/>
+            <p class="czw-branch-addr" t-if="branch.address" t-out="branch.address"/>
+            <p class="czw-branch-hours" t-if="branch.hours" t-out="branch.hours"/>
+            <div class="czw-branch-actions">
+                <a t-if="branch.menu_url" t-att-href="branch.menu_url" class="czw-btn czw-btn-p" target="_blank" rel="noopener">Menü</a>
+                <a t-if="branch.maps_url" t-att-href="branch.maps_url" class="czw-btn czw-btn-s" target="_blank" rel="noopener">Yol tarifi</a>
+                <a t-if="branch.phone" t-attf-href="tel:#{branch.phone}" class="czw-btn czw-btn-s">Ara</a>
+            </div>
+        </article>
+    </template>
+</odoo>
