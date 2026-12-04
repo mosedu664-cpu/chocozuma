@@ -314,6 +314,9 @@ class CzLoyaltyInbound(models.Model):
                 asked += 1
                 rec = by_uid.get(m.msg_uid)
                 who = normalize_phone(m.mobile_number) or "?"
+                if not rec and code and self.search_count([("code", "=", code), ("result", "=like", "credited%")]) \
+                        + self.search_count([("code", "=", code), ("result", "=like", "gift%")]):
+                    continue  # the guest sent it again elsewhere (e.g. the program number) and was credited there
                 if not rec:
                     problems.append("%s · %s: «%s» — programa ulaşmadı" % (account.name, who, text[:40]))
                 elif rec.state not in ("done", "ignored"):
