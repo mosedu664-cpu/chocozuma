@@ -88,9 +88,9 @@ class PosOrder(models.Model):
         """wa.me link printed as QR on the receipt (Increment 2)."""
         self.ensure_one()
         cfg = self.env["cz.loyalty.config"].get()
-        if not (self.cz_loyalty_code and cfg.shop_number):
+        number = "".join(c for c in (self.config_id.cz_loyalty_number or cfg.shop_number or "") if c.isdigit())
+        if not (self.cz_loyalty_code and number):
             return False
-        number = "".join(c for c in cfg.shop_number if c.isdigit())
         return f"https://wa.me/{number}?text=Kakao%20Hazinesi%20%E2%9C%A6%20ZUMA-{self.cz_loyalty_code}"
 
 

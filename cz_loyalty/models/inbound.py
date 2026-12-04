@@ -278,6 +278,67 @@ class CzLoyaltyInbound(models.Model):
                 cfg.message_post(body=Markup("<b>Kakao Hazinesi uyarı</b><br/>") + Markup("<br/>").join(escape(p) for p in problems),
                                  partner_ids=cfg.alert_partner_ids.ids, message_type="comment", subtype_xmlid="mail.mt_comment")
 
+    @api.model
+    def _cron_daily_check(self):
+        """Every morning: did every code and every «kese»/«kod» of the last 24 h get its answer?
+
+        Looks at the WhatsApp messages themselves (all program and branch numbers), not only at the
+        queue, so a message the program never saw is found too. Sent to the alert recipients."""
+        cfg = self.env["cz.loyalty.config"].get()
+        if cfg.mode == "off" or not cfg.alert_partner_ids:
+            return
+        body = self._daily_check_report(cfg)
+        cfg.message_post(body=body, partner_ids=cfg.alert_partner_ids.ids,
+                         message_type="comment", subtype_xmlid="mail.mt_comment")
+
+    @api.model
+    def _daily_check_report(self, cfg, hours=24):
+        now = fields.Datetime.now()
+        since = now - timedelta(hours=hours)
+        accounts = cfg.wa_account_ids | cfg.branch_wa_account_ids
+        WA = self.env["whatsapp.message"].sudo()
+        msgs = WA.search([("wa_account_id", "in", accounts.ids), ("message_type", "=", "inbound"),
+                          ("create_date", ">=", since), ("create_date", "<", now - timedelta(minutes=5))])
+        by_uid = {r.msg_uid: r for r in self.search([("msg_uid", "in", [m.msg_uid for m in msgs if m.msg_uid])])}
+        lines, problems = [], []
+        for account in accounts:
+            mine = msgs.filtered(lambda m, a=account: m.wa_account_id == a)
+            asked = 0
+            for m in mine:
+                text = html2plaintext(m.body or "").strip()
+                code, bare = extract_code_ex(text)
+                if bare and not self.env["pos.order"].sudo().search_count([("cz_loyalty_code", "=", code)]):
+                    code = False
+                if not code and keyword_intent(text) not in ("balance", "code"):
+                    continue
+                asked += 1
+                rec = by_uid.get(m.msg_uid)
+                who = normalize_phone(m.mobile_number) or "?"
+                if not rec and code and self.search_count([("code", "=", code), ("result", "=like", "credited%")]) \
+                        + self.search_count([("code", "=", code), ("result", "=like", "gift%")]):
+                    continue  # the guest sent it again elsewhere (e.g. the program number) and was credited there
+                if not rec:
+                    problems.append("%s · %s: «%s» — programa ulaşmadı" % (account.name, who, text[:40]))
+                elif rec.state not in ("done", "ignored"):
+                    problems.append("%s · %s: «%s» — %s %s" % (account.name, who, text[:40], rec.state, (rec.error or "")[:60]))
+                elif rec.state == "ignored" and rec.result not in ("staff", "conversation"):
+                    problems.append("%s · %s: «%s» — cevapsız (%s)" % (account.name, who, text[:40], rec.result))
+            lines.append("%s: %s kod/kese mesajı" % (account.name, asked))
+        recs = self.search([("received_at", ">=", since)])
+        earned = len(recs.filtered(lambda r: (r.result or "").startswith(("credited", "gift"))))
+        failed_out = WA.search_count([("wa_account_id", "in", accounts.ids), ("message_type", "=", "outbound"),
+                                      ("state", "=", "error"), ("wa_template_id", "=", False),
+                                      ("create_date", ">=", since)])
+        if failed_out:
+            problems.append("%s giden mesaj gönderilemedi (tüm numaralar)" % failed_out)
+        head = Markup("<b>Kakao Hazinesi günlük kontrol</b> — son %s saat<br/>") % hours
+        summary = escape(" · ".join(lines)) + Markup("<br/>") + escape("Kesesine tane eklenen tarama: %s" % earned)
+        if problems:
+            status = Markup("<br/><b>⚠ Kontrol edin (%s):</b><br/>") % len(problems) + Markup("<br/>").join(escape(p) for p in problems)
+        else:
+            status = Markup("<br/><b>✓ Her mesaj cevaplandı.</b>")
+        return head + summary + status
+
     def _schedule_retry(self, error):
         self.ensure_one()
         attempts = self.attempts + 1
@@ -437,7 +498,7 @@ class CzLoyaltyInbound(models.Model):
             result = "gift_big"
         else:
             key = "welcome" if first_ever else "credit"
-            texts.append(MESSAGES[key].format(name="", contact=cfg._contact_line() if key == "welcome" else "",
+            texts.append(MESSAGES[key].format(name="", contact=cfg._contact_line() if key == "welcome" and not self.via_branch else "",
                                               **self._progress(cfg, after)))
         if cfg._is_prelaunch():
             texts.insert(0, MESSAGES["prelaunch"].format(day=self._fmt_launch(cfg.launch_date)))

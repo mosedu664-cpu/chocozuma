@@ -14,17 +14,22 @@ class PosConfig(models.Model):
     cz_loyalty_valid_hours = fields.Integer(compute="_compute_cz_loyalty")
     cz_loyalty_excluded_partners = fields.Char(compute="_compute_cz_loyalty")
     cz_loyalty_launch = fields.Char(compute="_compute_cz_loyalty")
+    cz_loyalty_number = fields.Char(
+        string="Kakao Hazinesi WhatsApp number",
+        help="The branch's own WhatsApp number printed as QR on its receipts (e.g. +905392231801). "
+             "Empty: the program number of the Kakao Hazinesi settings.")
 
     def _compute_cz_loyalty(self):
         cfg = self.env["cz.loyalty.config"].get()
         number = "".join(c for c in (cfg.shop_number or "") if c.isdigit())
         excluded = ",".join(str(i) for i in cfg._platform_partner_ids())
         for config in self:
+            own = "".join(c for c in (config.cz_loyalty_number or "") if c.isdigit())
             config.cz_loyalty_receipt = bool(
-                cfg.mode != "off" and cfg.print_on_receipt and number and config in cfg.pos_config_ids)
+                cfg.mode != "off" and cfg.print_on_receipt and (own or number) and config in cfg.pos_config_ids)
             config.cz_loyalty_hint = bool(cfg.cashier_hint)
             config.cz_loyalty_redeem = bool(cfg.mode != "off" and config in cfg.pos_config_ids)
-            config.cz_loyalty_wa_number = number
+            config.cz_loyalty_wa_number = own or number
             config.cz_loyalty_min_amount = cfg.min_order_amount
             config.cz_loyalty_valid_hours = cfg.code_valid_hours
             config.cz_loyalty_excluded_partners = excluded

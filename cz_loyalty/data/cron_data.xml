@@ -19,6 +19,16 @@
             <field name="interval_type">minutes</field>
             <field name="active">True</field>
         </record>
+        <record id="ir_cron_cz_loyalty_daily_check" model="ir.cron">
+            <field name="name">Kakao Hazinesi: daily check (11:00)</field>
+            <field name="model_id" ref="model_cz_loyalty_inbound"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_daily_check()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now().replace(hour=8, minute=0, second=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="active">True</field>
+        </record>
         <record id="ir_cron_cz_loyalty_expire" model="ir.cron">
             <field name="name">Kakao Hazinesi: expire old rewards</field>
             <field name="model_id" ref="model_cz_loyalty_reward"/>
