@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="home" name="Choco Zuma homepage">
+        <t t-call="website.layout">
+            <div id="wrap" class="czw czw-home">
+
+                <section class="czw-hero">
+                    <div class="czw-w czw-hero-g">
+                        <div class="czw-hero-tx">
+                            <span class="czw-kick"><i></i> Choco Zuma · İstanbul · 2018</span>
+                            <h1>Çikolata, kahvaltı ve tatlı <em>2018'den beri.</em></h1>
+                            <p class="czw-lead">Eritilmiş çikolatalar, kruvasan kahvaltıları ve tatlılar: Kayaşehir ve
+                                Metrokent şubelerimizde. Aynı ürünleri merkez mutfağımızdan kafe, restoran ve otellere de ulaştırıyoruz.</p>
+                            <div class="czw-cta">
+                                <a href="/b2b" class="czw-btn czw-btn-p czw-btn-lg">İşletmeler için →</a>
+                                <a href="#subeler" class="czw-btn czw-btn-s">Menüyü gör</a>
+                            </div>
+                        </div>
+                        <div class="czw-hero-img">
+                            <img src="/cz_website/static/img/b2b-hero-kruvasan-midi.webp" width="720" height="848"
+                                 alt="Choco Zuma şubesinde servis edilen peynirli kruvasan" fetchpriority="high"/>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="czw-pro" aria-labelledby="czw-pro-h">
+                    <div class="czw-w">
+                        <div class="czw-pro-card">
+                            <div class="czw-pro-tx">
+                                <span class="czw-kick"><i></i> İşletmeler için</span>
+                                <h2 id="czw-pro-h">Kafe, restoran ve otellere <em>toptan viennoiserie ve tatlı</em></h2>
+                                <p>Şubelerimizde her gün servis ettiğimiz ürünler, merkez mutfağımızdan vitrininize.
+                                    Fırına verin, 8 dakikada servise hazır.</p>
+                                <ul class="czw-facts">
+                                    <li><b>%100</b> tereyağı</li>
+                                    <li><b>8 dk</b> fırından vitrine</li>
+                                    <li><b>Haftada 2</b> sabit teslimat</li>
+                                </ul>
+                            </div>
+                            <div class="czw-pro-cta">
+                                <a href="/b2b" class="czw-btn czw-btn-p czw-btn-lg">İşletmeler için →</a>
+                                <a href="/deneme-kutusu" class="czw-btn czw-btn-s">Ücretsiz deneme kutusu</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="czw-sec" id="subeler" aria-labelledby="czw-br-h">
+                    <div class="czw-w">
+                        <div class="czw-hd">
+                            <span class="czw-kick"><i></i> Şubelerimiz</span>
+                            <h2 id="czw-br-h">Menü için <em>şubenizi seçin</em></h2>
+                        </div>
+                        <div class="czw-branches">
+                            <t t-foreach="branches" t-as="branch">
+                                <t t-call="cz_website.branch_card"/>
+                            </t>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </t>
+    </template>
+</odoo>

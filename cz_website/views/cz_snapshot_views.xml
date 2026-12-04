@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cz_website_snapshot_view_list" model="ir.ui.view">
+        <field name="name">cz.website.snapshot.list</field>
+        <field name="model">cz.website.snapshot</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-warning="kind == 'edited'" decoration-muted="kind == 'written'">
+                <field name="create_date" string="Tarih"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="module_version"/>
+                <button name="action_restore" type="object" string="Geri yükle" icon="fa-undo"
+                        invisible="kind == 'written'"
+                        confirm="Bu sürüm siteye geri yüklenecek. Bir sonraki modül güncellemesi depodaki sürümü tekrar yazar. Devam edilsin mi?"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cz_website_snapshot_view_form" model="ir.ui.view">
+        <field name="name">cz.website.snapshot.form</field>
+        <field name="model">cz.website.snapshot</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_restore" type="object" string="Geri yükle" invisible="kind == 'written'"
+                            confirm="Bu sürüm siteye geri yüklenecek. Bir sonraki modül güncellemesi depodaki sürümü tekrar yazar. Devam edilsin mi?"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="kind"/>
+                        <field name="create_date" string="Tarih"/>
+                        <field name="module_version"/>
+                        <field name="target_model"/>
+                        <field name="target_id"/>
+                        <field name="target_field"/>
+                        <field name="checksum"/>
+                    </group>
+                    <field name="content" widget="ace" options="{'mode': 'xml'}"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cz_website_snapshot_action" model="ir.actions.act_window">
+        <field name="name">Sayfa yedekleri</field>
+        <field name="res_model">cz.website.snapshot</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p>Modül canlı sitenin sayfalarını her güncellemede depodan yazar. Yazmadan önce mevcut hâli buraya kaydedilir.</p>
+        </field>
+    </record>
+
+    <menuitem id="cz_website_snapshot_menu" name="Sayfa yedekleri" parent="cz_website_menu_root"
+              action="cz_website_snapshot_action" groups="base.group_system" sequence="90"/>
+</odoo>

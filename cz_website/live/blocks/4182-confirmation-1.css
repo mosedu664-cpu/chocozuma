@@ -1,0 +1,85 @@
+
+/* --- Odoo'nun mavi bilgi kutusunu markaya çevir --- */
+.c4-onay ~ * .alert-info,
+#wrap .alert-info,
+#wrap .alert.alert-info{
+  background:linear-gradient(135deg,#FFF7EF,#FBEFD9) !important;
+  border:1px solid rgba(199,126,30,.28) !important;
+  border-left:5px solid #C77E1E !important;
+  color:#4A3A2C !important;
+  border-radius:18px !important;
+  box-shadow:0 10px 30px rgba(199,126,30,.10) !important;
+}
+#wrap .alert-info a{color:#C77E1E !important; font-weight:600}
+#wrap .alert-info h4,#wrap .alert-info h3,#wrap .alert-info strong{color:#231A11 !important}
+
+.c4-onay{--ink:#231A11;--dim:#8A7460;--amber:#E8A33D;--deep:#C77E1E;
+  --cream:#FBEFD9;--teal:#2F6E6A;--bg1:#FFF7EF;
+  font-family:'Jost',sans-serif;color:var(--ink);display:block;margin:0 0 24px;box-sizing:border-box}
+.c4-onay *,.c4-onay *::before{box-sizing:border-box}
+
+.c4-onay .kart{background:#FFFDF9;border:1px solid rgba(199,126,30,.2);
+  border-radius:26px;overflow:hidden;box-shadow:0 18px 46px rgba(199,126,30,.14)}
+
+.c4-onay .ust{background:linear-gradient(130deg,var(--ink),#3A2A18);color:#fff;
+  padding:22px 24px;position:relative;overflow:hidden;display:flex;
+  align-items:center;gap:16px;flex-wrap:wrap}
+.c4-onay .ust::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px 220px at 88% 140%,rgba(232,163,61,.42),transparent 70%)}
+.c4-onay .ust>*{position:relative;z-index:2}
+.c4-onay .tik{flex:0 0 46px;width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(135deg,var(--amber),var(--deep));display:grid;place-items:center;
+  box-shadow:0 10px 26px rgba(232,163,61,.4)}
+.c4-onay .tik svg{width:22px;height:22px;stroke:#fff;stroke-width:3.2;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.c4-onay .ust .tx{flex:1 1 240px;min-width:0}
+.c4-onay .ust .k{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:#D8C8B0}
+.c4-onay .ust h3{font-family:'Playfair Display',Georgia,serif;font-weight:800;
+  font-size:clamp(1.1rem,2.3vw,1.42rem);margin:5px 0 0;color:#fff}
+.c4-onay .sipno{flex:0 0 auto;background:rgba(255,255,255,.12);
+  border:1px solid rgba(232,163,61,.5);border-radius:14px;padding:9px 16px;
+  font-family:'Courier New',monospace;font-weight:700;font-size:1rem;color:var(--cream)}
+
+.c4-onay .govde{padding:20px 24px 6px}
+.c4-onay .lbl{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--deep);font-weight:700;margin-bottom:8px}
+.c4-onay .no{font-family:'Courier New',monospace;font-weight:700;
+  font-size:clamp(.9rem,2.1vw,1.16rem);letter-spacing:.03em;
+  background:var(--bg1);border:1.5px dashed rgba(199,126,30,.45);border-radius:14px;
+  padding:12px 15px;word-break:break-all;display:block;margin-bottom:14px}
+
+.c4-onay .alici{margin:-4px 0 14px;font-size:.9rem;line-height:1.45;color:#4A3A2C}
+.c4-onay .alici b{font-weight:600}
+.c4-onay .aksiyon{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.c4-onay .btn{flex:1 1 210px;text-align:center;border:0;cursor:pointer;text-decoration:none;
+  font-family:'Jost',sans-serif;font-weight:700;font-size:.84rem;letter-spacing:.04em;
+  padding:14px 20px;border-radius:999px;transition:transform .2s;display:inline-flex;
+  align-items:center;justify-content:center;gap:8px}
+.c4-onay .btn:hover{transform:translateY(-2px)}
+.c4-onay .btn.g{background:linear-gradient(120deg,var(--amber),var(--deep));color:#fff;
+  box-shadow:0 10px 24px rgba(199,126,30,.32)}
+.c4-onay .btn.g.ok{background:var(--teal);box-shadow:0 10px 24px rgba(47,110,106,.3)}
+.c4-onay .btn.w{background:#25D366;color:#fff;box-shadow:0 10px 24px rgba(37,211,102,.3)}
+.c4-onay .btn.w svg{width:17px;height:17px;fill:#fff}
+.c4-onay .btn:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.c4-onay .ipucu{font-size:.8rem;color:#A08A72;margin:10px 0 0;line-height:1.5}
+.c4-onay .ipucu b{color:var(--deep)}
+
+.c4-onay .adimlar{display:grid;grid-template-columns:repeat(4,1fr);
+  margin-top:18px;border-top:1px solid rgba(199,126,30,.16)}
+.c4-onay .ad{padding:16px 12px;text-align:center}
+.c4-onay .ad+.ad{border-left:1px solid rgba(199,126,30,.14)}
+.c4-onay .ad i{display:block;width:28px;height:28px;margin:0 auto 8px;border-radius:50%;
+  background:var(--cream);border:2px solid var(--amber);color:var(--deep);
+  font-style:normal;font-weight:700;font-size:.8rem;line-height:24px}
+.c4-onay .ad.on i{background:linear-gradient(135deg,var(--amber),var(--deep));color:#fff;border-color:transparent}
+.c4-onay .ad b{display:block;font-size:.86rem;font-weight:600;margin-bottom:2px}
+.c4-onay .ad span{font-size:.75rem;color:var(--dim);line-height:1.35;display:block}
+
+@media(max-width:760px){
+  .c4-onay .adimlar{grid-template-columns:1fr 1fr}
+  .c4-onay .ad:nth-child(3){border-left:0}
+  .c4-onay .ad:nth-child(n+3){border-top:1px solid rgba(199,126,30,.14)}
+  .c4-onay .govde,.c4-onay .ust{padding-left:18px;padding-right:18px}
+}
+@media(prefers-reduced-motion:reduce){.c4-onay *{transition:none!important}}

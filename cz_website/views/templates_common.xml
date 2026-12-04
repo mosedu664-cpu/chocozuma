@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One branch card, used on the homepage and on /subelerimiz. -->
+    <template id="branch_card" name="Choco Zuma branch card">
+        <article class="czw-branch">
+            <h3><a t-att-href="branch.website_url">Choco Zuma <t t-out="branch.name"/></a></h3>
+            <p class="czw-branch-district" t-if="branch.district" t-out="branch.district"/>
+            <p class="czw-branch-addr" t-if="branch.address" t-out="branch.address"/>
+            <p class="czw-branch-hours" t-if="branch.hours" t-out="branch.hours"/>
+            <div class="czw-branch-actions">
+                <a t-if="branch.menu_url" t-att-href="branch.menu_url" class="czw-btn czw-btn-p" target="_blank" rel="noopener">Menü</a>
+                <a t-if="branch.maps_url" t-att-href="branch.maps_url" class="czw-btn czw-btn-s" target="_blank" rel="noopener">Yol tarifi</a>
+                <a t-if="branch.phone" t-attf-href="tel:#{branch.phone}" class="czw-btn czw-btn-s">Ara</a>
+            </div>
+        </article>
+    </template>
+</odoo>

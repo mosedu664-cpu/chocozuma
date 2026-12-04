@@ -1,0 +1,114 @@
+/* Choco Zuma website pages from cz_website (brand homepage, branches).
+   Design system of the live B2B site: tokens of .hp / .dk, Playfair Display
+   headings from the theme, Jost body text served from this module.
+   Every rule is scoped under .czw, so no other page changes. */
+
+@font-face {
+    font-family: 'Jost';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/cz_website/static/fonts/jost-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Jost';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/cz_website/static/fonts/jost-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.czw {
+    --ink: #231A11;
+    --ink2: #4A3A2C;
+    --dim: #8A7460;
+    --amber: #E8A33D;
+    --deep: #C77E1E;
+    --cream: #FBEFD9;
+    --bg1: #FFF7EF;
+    --bg2: #FCE4CB;
+    --card: #FFFDF9;
+    --line: rgba(199, 126, 30, .2);
+    font-family: 'Jost', system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg1);
+    overflow: hidden;
+
+    *, *::before, *::after { box-sizing: border-box; }
+    h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; color: var(--ink); margin: 0; letter-spacing: -.01em; }
+    h1 em, h2 em { color: var(--deep); }
+    p { margin: 0; }
+
+    .czw-w { max-width: 1180px; margin: 0 auto; padding: 0 18px; }
+    .czw-narrow { max-width: 780px; }
+    .czw-center { text-align: center; margin-top: 22px; }
+
+    /* Kicker: same as .hp .kick */
+    .czw-kick { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: rgba(251, 239, 217, .75); border-radius: 999px; padding: 7px 16px; font-size: .72rem; letter-spacing: .2em; font-weight: 700; color: var(--deep); text-transform: uppercase; }
+    .czw-kick i { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: block; }
+
+    /* Buttons: same as .hp-btn.p / .hp-btn.s */
+    .czw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none !important; font-weight: 700; letter-spacing: .04em; font-size: .95rem; padding: 16px 28px; border-radius: 999px; transition: transform .2s, box-shadow .2s; border: 0; cursor: pointer; white-space: nowrap; }
+    .czw-btn:hover { transform: translateY(-2px); }
+    .czw-btn-p { background: linear-gradient(135deg, var(--amber), var(--deep)); color: #fff !important; box-shadow: 0 14px 30px rgba(199, 126, 30, .3); }
+    .czw-btn-s { background: transparent; color: var(--deep) !important; border: 1.6px solid rgba(199, 126, 30, .5); }
+    .czw-btn-lg { padding: 17px 30px; }
+    .czw-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+    .czw-sec { padding: clamp(48px, 6vw, 90px) 0; }
+    .czw-hd { text-align: center; max-width: 720px; margin: 0 auto 30px; }
+    .czw-hd h1, .czw-hd h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.12; margin-top: 14px; }
+    .czw-hd p { color: var(--dim); margin-top: 10px; font-size: 1.02rem; line-height: 1.6; }
+
+    /* Hero */
+    .czw-hero { background: linear-gradient(160deg, var(--bg1), var(--bg2)); padding: clamp(26px, 5vw, 70px) 0 clamp(36px, 6vw, 84px); }
+    .czw-hero-g { display: grid; gap: clamp(22px, 4vw, 56px); align-items: center; }
+    .czw-hero h1 { font-size: clamp(2.3rem, 6.2vw, 4.4rem); line-height: 1.02; margin-top: 16px; }
+    .czw-hero h1 em { display: block; }
+    .czw-lead { font-size: clamp(1rem, 1.7vw, 1.18rem); line-height: 1.62; color: var(--ink2); margin-top: 16px; max-width: 34em; }
+    .czw-hero-img { max-width: 420px; width: 100%; margin: 0 auto; }
+    .czw-hero-img img { width: 100%; height: auto; aspect-ratio: 720 / 848; object-fit: cover; display: block; border-radius: 50% 50% 28px 28px / 38% 38% 28px 28px; box-shadow: 0 30px 70px rgba(122, 82, 48, .28); background: var(--cream); }
+
+    /* "Isletmeler icin" entrance */
+    .czw-pro { padding: clamp(24px, 4vw, 48px) 0 0; }
+    .czw-pro-card { display: grid; gap: 20px; align-items: center; background: linear-gradient(160deg, #FFFDF9, #FBEFD9); border: 2px solid var(--amber); border-radius: 26px; padding: 24px 20px; box-shadow: 0 18px 40px rgba(199, 126, 30, .18); }
+    .czw-pro h2 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); line-height: 1.15; margin-top: 14px; }
+    .czw-pro p { color: var(--ink2); line-height: 1.6; margin-top: 10px; font-size: 1rem; }
+    .czw-facts { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .czw-facts li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: .84rem; color: var(--ink2); }
+    .czw-facts b { color: var(--deep); }
+    .czw-pro-cta { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Branches */
+    .czw-branches { display: grid; gap: 14px; grid-template-columns: 1fr; max-width: 900px; margin: 0 auto; }
+    .czw-branch { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+    .czw-branch h3 { font-size: 1.2rem; }
+    .czw-branch h3 a { color: var(--ink) !important; text-decoration: none !important; }
+    .czw-branch p { margin-top: 6px; font-size: .92rem; line-height: 1.5; color: var(--ink2); }
+    .czw-branch-district { color: var(--deep) !important; font-weight: 600; }
+    .czw-branch-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .czw-branch-actions .czw-btn { padding: 11px 18px; font-size: .88rem; }
+    .czw-branch-page h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.08; margin: 14px 0 10px; }
+    .czw-branch-page .czw-branch-addr, .czw-branch-page .czw-branch-hours { font-size: 1.02rem; color: var(--ink2); margin-top: 6px; }
+    .czw-branch-big { display: grid; gap: 12px; margin-top: 24px; }
+
+    @media (min-width: 700px) {
+        .czw-branches { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 900px) {
+        .czw-pro-card { grid-template-columns: 1.4fr .6fr; padding: 32px 36px; }
+    }
+    @media (min-width: 960px) {
+        .czw-hero-g { grid-template-columns: 1.05fr .95fr; }
+    }
+    @media (max-width: 600px) {
+        .czw-hero-img { max-width: 160px; }
+        .czw-hero .czw-cta .czw-btn { flex: 1 1 100%; }
+        .czw-pro-cta .czw-btn { white-space: normal; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; transition: none !important; }
+    }
+}

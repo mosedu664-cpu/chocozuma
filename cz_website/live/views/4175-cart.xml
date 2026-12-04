@@ -1,0 +1,20 @@
+<data><xpath expr="//*[hasclass('oe_structure')][@id='oe_structure_website_sale_cart_1']" position="replace"><div class="oe_structure" id="oe_structure_website_sale_cart_1"><section class="s_embed_code pt64 pb64 o_colored_level text-center" data-snippet="s_embed_code" data-name="Embed Code">
+        <template class="s_embed_code_saved"><div class="czmin-root" lang="tr">
+<style>{{cz:block:4175-cart-1.css}}</style>
+<div class="czmin-uyari" id="czminBox">
+  <b id="czminBas">Minimum sipariş tutarı 5.000 ₺</b>
+  <span class="t" id="czminTxt"/>
+  <span class="czmin-bar"><i id="czminBar"/></span>
+</div>
+<script>{{cz:block:4175-cart-2.js}}</script>
+</div></template>
+        <div class="s_embed_code_embedded o_not_editable container"><div class="czmin-root" lang="tr">
+<style>{{cz:block:4175-cart-1.css}}</style>
+<div class="czmin-uyari" id="czminBox">
+  <b id="czminBas">Minimum sipariş tutarı 5.000 ₺</b>
+  <span class="t" id="czminTxt"/>
+  <span class="czmin-bar"><i id="czminBar"/></span>
+</div>
+<script>{{cz:block:4175-cart-2.js}}</script>
+</div></div>
+    </section></div></xpath></data>

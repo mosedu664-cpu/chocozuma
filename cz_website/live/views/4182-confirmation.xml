@@ -1,0 +1,86 @@
+<data><xpath expr="//*[hasclass('oe_structure')][@id='oe_structure_website_sale_confirmation_1']" position="replace"><div class="oe_structure clearfix mt-3" id="oe_structure_website_sale_confirmation_1"><section class="s_embed_code o_colored_level pb0 pt0 text-center" data-snippet="s_embed_code" data-name="Embed Code">
+        <template class="s_embed_code_saved"><!-- CHOCO ZUMA · czonay v3 — Sipariş onay sayfası (teşekkür) deneyimi
+     v1'in yerine geçer (eski bloğu sil).
+     v3 farkı: buton YALNIZCA IBAN kopyalar (banka alanına temiz yapışır);
+     alıcı ünvanı ekranda görünür, ayrıca kopyalanmaz.
+     KURULUM: Bir test siparişi tamamla → onay sayfasında (/shop/confirmation) →
+              Edit → Blocks → Embed Code → "Ödeme Bilgisi" başlığının ÜSTÜNE bırak →
+              Edit Code → TAMAMINI yapıştır → Save.
+     YAPTIĞI: Odoo'nun mavi kutusunu marka rengine çevirir, sipariş numarasını
+              sayfadan okur, IBAN kopyalama ve WhatsApp'tan dekont gönderme ekler.
+     AYAR: script başındaki IBAN / WA / MAIL değerleri. -->
+<div class="c4-onay" lang="tr" id="c4-onay">
+<style>{{cz:block:4182-confirmation-1.css}}</style>
+
+<div class="kart">
+  <div class="ust">
+    <span class="tik" aria-hidden="true"><svg viewbox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>
+    <div class="tx">
+      <span class="k">Sipariş alındı</span>
+      <h3>Şimdi tek adım kaldı: havale</h3>
+    </div>
+    <span class="sipno" id="czonSip"/>
+  </div>
+
+  <div class="govde">
+    <div class="lbl">Hesap Numarası (IBAN)</div>
+    <span class="no" id="czonNo"/>
+    <p class="alici">Alıcı: <b id="czonUnvan"/></p>
+
+    <div class="aksiyon">
+      <button type="button" class="btn g" id="czonKopya">IBAN'ı Kopyala</button>
+      <a class="btn w" id="czonWa" href="#" target="_blank" rel="noopener">
+        <svg viewbox="0 0 32 32"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.6.8 5 2.3 7L4 29l7.2-2.3c1.9 1 4 1.6 6.3 1.6 6.6 0 12-5.4 12-12S22.6 3 16 3zm6.9 17c-.3.8-1.7 1.6-2.3 1.6-.6.1-1.4.1-2.2-.1-.5-.2-1.2-.4-2-.8-3.6-1.5-5.9-5.1-6.1-5.4-.2-.2-1.4-1.9-1.4-3.7s.9-2.6 1.3-3c.3-.3.7-.4 1-.4h.7c.2 0 .5-.1.8.6.3.8 1.1 2.6 1.2 2.8.1.2.2.4 0 .7-.1.2-.2.4-.4.6l-.6.7c-.2.2-.4.4-.2.8.2.3 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.1.8-.1.2-.2 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.2 1 2.6 1.2.4.2.6.3.7.5.1.1.1.9-.2 1.6z"/></svg>
+        Dekontu WhatsApp'tan Gönder</a>
+    </div>
+    <p class="ipucu">Havale açıklamasına <b id="czonSip2"/> yazmayı unutmayın. Dekont ulaştığında onayı mesai saatleri içinde <b>2 saat</b> içinde tamamlıyoruz.</p>
+  </div>
+
+  <div class="adimlar">
+    <div class="ad on"><i>1</i><b>Sipariş alındı</b><span>Tamamlandı</span></div>
+    <div class="ad"><i>2</i><b>Havale</b><span>Sizi bekliyoruz</span></div>
+    <div class="ad"><i>3</i><b>Üretim</b><span>Onay sonrası başlar</span></div>
+    <div class="ad"><i>4</i><b>Teslimat</b><span>Bölge gününüzde</span></div>
+  </div>
+</div>
+
+<script>{{cz:block:4182-confirmation-2.js}}</script>
+</div></template>
+        <div class="s_embed_code_embedded container o_not_editable"><div class="c4-onay" lang="tr" id="c4-onay">
+<style>{{cz:block:4182-confirmation-1.css}}</style>
+
+<div class="kart">
+  <div class="ust">
+    <span class="tik" aria-hidden="true"><svg viewbox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>
+    <div class="tx">
+      <span class="k">Sipariş alındı</span>
+      <h3>Şimdi tek adım kaldı: havale</h3>
+    </div>
+    <span class="sipno" id="czonSip"/>
+  </div>
+
+  <div class="govde">
+    <div class="lbl">Hesap Numarası (IBAN)</div>
+    <span class="no" id="czonNo"/>
+    <p class="alici">Alıcı: <b id="czonUnvan"/></p>
+
+    <div class="aksiyon">
+      <button type="button" class="btn g" id="czonKopya">IBAN'ı Kopyala</button>
+      <a class="btn w" id="czonWa" href="#" target="_blank" rel="noopener">
+        <svg viewbox="0 0 32 32"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.6.8 5 2.3 7L4 29l7.2-2.3c1.9 1 4 1.6 6.3 1.6 6.6 0 12-5.4 12-12S22.6 3 16 3zm6.9 17c-.3.8-1.7 1.6-2.3 1.6-.6.1-1.4.1-2.2-.1-.5-.2-1.2-.4-2-.8-3.6-1.5-5.9-5.1-6.1-5.4-.2-.2-1.4-1.9-1.4-3.7s.9-2.6 1.3-3c.3-.3.7-.4 1-.4h.7c.2 0 .5-.1.8.6.3.8 1.1 2.6 1.2 2.8.1.2.2.4 0 .7-.1.2-.2.4-.4.6l-.6.7c-.2.2-.4.4-.2.8.2.3 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.1.8-.1.2-.2 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.2 1 2.6 1.2.4.2.6.3.7.5.1.1.1.9-.2 1.6z"/></svg>
+        Dekontu WhatsApp'tan Gönder</a>
+    </div>
+    <p class="ipucu">Havale açıklamasına <b id="czonSip2"/> yazmayı unutmayın. Dekont ulaştığında onayı mesai saatleri içinde <b>2 saat</b> içinde tamamlıyoruz.</p>
+  </div>
+
+  <div class="adimlar">
+    <div class="ad on"><i>1</i><b>Sipariş alındı</b><span>Tamamlandı</span></div>
+    <div class="ad"><i>2</i><b>Havale</b><span>Sizi bekliyoruz</span></div>
+    <div class="ad"><i>3</i><b>Üretim</b><span>Onay sonrası başlar</span></div>
+    <div class="ad"><i>4</i><b>Teslimat</b><span>Bölge gününüzde</span></div>
+  </div>
+</div>
+
+<script>{{cz:block:4182-confirmation-2.js}}</script>
+</div></div>
+    </section></div></xpath></data>

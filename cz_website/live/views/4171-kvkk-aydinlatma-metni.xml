@@ -1,0 +1,216 @@
+<t t-name="website.kvkk-aydinlatma-metni">
+    <t t-call="website.layout">
+        <div id="wrap" class="oe_structure oe_empty"><section class="s_embed_code pt64 pb64 o_colored_level text-center" data-snippet="s_embed_code" data-name="Embed Code">
+        <template class="s_embed_code_saved"><div class="czkv" lang="tr" id="czkv">
+<style>{{cz:block:4171-kvkk-aydinlatma-metni-1.css}}</style>
+
+<div class="kick">KİŞİSEL VERİLERİN KORUNMASI</div>
+<h1>Aydınlatma Metni</h1>
+<p class="lead">6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, web sitemizdeki
+B2B başvuru formu aracılığıyla ilettiğiniz kişisel verilerin nasıl işlendiğini açıklamak amacıyla
+hazırlanmıştır.</p>
+
+<h2><span>1</span>Veri sorumlusu</h2>
+<table>
+  <tbody><tr><th style="width:34%">Unvan</th><th>CHOCO ZUMA GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ</th></tr>
+  <tr><td>Vergi kimlik no</td><td>2091409363 · Başakşehir Vergi Dairesi</td></tr>
+  <tr><td>Adres</td><td>Başakşehir Mah. Toros Cad. Arterium Sitesi 4. Kısım No: 1/53, 34490 Başakşehir / İstanbul</td></tr>
+  <tr><td>İletişim</td><td>b2b@chocozuma.com · {{cz:phone}}</td></tr>
+</tbody></table>
+
+<h2><span>2</span>İşlenen kişisel veriler</h2>
+<p>Başvuru formu üzerinden yalnızca aşağıdaki veriler toplanır:</p>
+<ul>
+  <li><b>Kimlik:</b> ad ve soyad</li>
+  <li><b>İletişim:</b> telefon numarası, e-posta adresi, işletmenizin bulunduğu ilçe / semt</li>
+  <li><b>İşletme bilgisi:</b> kafe / işletme adı</li>
+  <li><b>İşlem güvenliği:</b> başvurunun yapıldığı tarih ve saat, onay kaydı</li>
+  <li><b>Talep bilgisi:</b> formda tarafınızca iletilmesi hâlinde not alanı içeriği ve varsa temsilci referans kodu</li>
+</ul>
+<p>Formda özel nitelikli kişisel veri talep edilmez; bu tür verilerin form üzerinden iletilmemesini rica ederiz.</p>
+
+<h2><span>3</span>İşleme amaçları</h2>
+<ul>
+  <li>Başvurunuzun değerlendirilmesi ve tarafınıza dönüş yapılması</li>
+  <li>Toptan fiyat listesi, ürün kataloğu ve numune bilgisinin iletilmesi</li>
+  <li>Ticari teklif hazırlanması ve iş ilişkisinin kurulması sürecinin yürütülmesi</li>
+  <li>Talep ve şikâyetlerin takibi, müşteri ilişkilerinin yönetimi</li>
+  <li>İlgili mevzuattan doğan yükümlülüklerin yerine getirilmesi ve uyuşmazlık hâlinde ispat</li>
+</ul>
+
+<h2><span>4</span>Hukuki sebep</h2>
+<p>Kişisel verileriniz KVKK m.5 kapsamında şu hukuki sebeplere dayanılarak işlenir:</p>
+<ul>
+  <li><b>m.5/2-c</b> — bir sözleşmenin kurulması veya ifasıyla doğrudan doğruya ilgili olması
+  (teklif ve tedarik ilişkisinin başlatılması)</li>
+  <li><b>m.5/2-ç</b> — hukuki yükümlülüğün yerine getirilmesi</li>
+  <li><b>m.5/2-f</b> — temel hak ve özgürlüklerinize zarar vermemek kaydıyla meşru menfaat
+  (talep takibi, kayıt tutma)</li>
+  <li><b>m.5/1</b> — pazarlama amaçlı ticari elektronik ileti gönderimi bakımından
+  <b>açık rızanız</b></li>
+</ul>
+
+<h2><span>5</span>Toplama yöntemi</h2>
+<p>Verileriniz, tarafınızca doldurulan web sitesi formu üzerinden tamamen otomatik yollarla
+elektronik ortamda toplanır. Formu doldurmanız zorunlu değildir; dilerseniz telefon veya
+WhatsApp yoluyla da bize ulaşabilirsiniz.</p>
+
+<h2><span>6</span>Aktarım</h2>
+<p>Kişisel verileriniz, aşağıdaki hâller dışında üçüncü kişilerle paylaşılmaz:</p>
+<ul>
+  <li><b>Hizmet sağlayıcılar:</b> müşteri ilişkileri yönetimi (CRM) ve e-posta altyapısı
+  hizmeti aldığımız tedarikçiler; veriler yalnızca hizmetin gerektirdiği ölçüde işlenir.
+  Söz konusu sağlayıcıların sunucuları yurt dışında bulunabileceğinden, bu kapsamda
+  <b>yurt dışına aktarım</b> söz konusu olabilir; aktarım KVKK m.9 çerçevesinde ve
+  gerekli güvenlik tedbirleri alınarak gerçekleştirilir.</li>
+  <li><b>Satış ortaklarımız:</b> başvurunuzun bulunduğunuz bölgeden sorumlu temsilcimizce
+  değerlendirilmesi amacıyla, gizlilik yükümlülüğü altındaki satış ortağımızla sınırlı olarak.</li>
+  <li><b>Yetkili kurumlar:</b> mevzuattan doğan talepler hâlinde kanunen yetkili kamu kurum
+  ve kuruluşlarıyla.</li>
+</ul>
+<p>Verileriniz reklam veya veri satışı amacıyla üçüncü kişilere aktarılmaz.</p>
+
+<h2><span>7</span>Saklama süresi</h2>
+<p>Başvurunuz sonuçlanmaz ve iş ilişkisi kurulmazsa verileriniz en fazla <b>2 yıl</b> saklanır
+ve süre sonunda silinir, yok edilir veya anonim hâle getirilir. İş ilişkisi kurulması hâlinde,
+ticari ve mali mevzuat gereği ilgili belgeler <b>10 yıl</b> boyunca muhafaza edilir.</p>
+
+<h2><span>8</span>Haklarınız</h2>
+<p>KVKK m.11 uyarınca veri sorumlusuna başvurarak;</p>
+<ul>
+  <li>kişisel verinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme,</li>
+  <li>işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+  <li>yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme,</li>
+  <li>eksik veya yanlış işlenmişse düzeltilmesini isteme,</li>
+  <li>şartları oluştuğunda silinmesini veya yok edilmesini isteme,</li>
+  <li>bu işlemlerin aktarım yapılan üçüncü kişilere bildirilmesini isteme,</li>
+  <li>münhasıran otomatik sistemlerle analiz edilmesi suretiyle aleyhinize bir sonuç ortaya
+  çıkmasına itiraz etme,</li>
+  <li>kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme</li>
+</ul>
+<p>haklarına sahipsiniz.</p>
+
+<div class="box">
+  <p><b>Başvuru yolu ·</b> Taleplerinizi, “Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında
+  Tebliğ” uyarınca <b>b2b@chocozuma.com</b> adresine e-posta ile veya yukarıdaki adrese yazılı
+  olarak iletebilirsiniz. Başvurunuz en geç <b>30 gün</b> içinde sonuçlandırılır ve kural olarak
+  ücretsizdir.</p>
+</div>
+
+<h2><span>9</span>Ticari elektronik ileti</h2>
+<p>Kampanya, yeni ürün ve fiyat listesi duyurularının e-posta veya SMS ile gönderilmesi
+yalnızca ayrıca vereceğiniz açık rızaya bağlıdır. Bu rızayı dilediğiniz zaman, iletinin
+içindeki bağlantıdan veya <b>b2b@chocozuma.com</b> adresine bildirerek geri çekebilirsiniz.
+Rızanızın geri çekilmesi, başvurunuzun değerlendirilmesini etkilemez.</p>
+
+<p class="fine">Bu metin yürürlükteki mevzuata göre güncellenebilir; güncel sürüm daima bu
+sayfada yayımlanır. Son güncelleme: __ / __ / 2026.</p>
+</div></template>
+        <div class="s_embed_code_embedded o_not_editable container"><div class="czkv" lang="tr" id="czkv">
+<style>{{cz:block:4171-kvkk-aydinlatma-metni-1.css}}</style>
+
+<div class="kick">KİŞİSEL VERİLERİN KORUNMASI</div>
+<h1>Aydınlatma Metni</h1>
+<p class="lead">6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, web sitemizdeki
+B2B başvuru formu aracılığıyla ilettiğiniz kişisel verilerin nasıl işlendiğini açıklamak amacıyla
+hazırlanmıştır.</p>
+
+<h2><span>1</span>Veri sorumlusu</h2>
+<table>
+  <tbody><tr><th style="width:34%">Unvan</th><th>CHOCO ZUMA GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ</th></tr>
+  <tr><td>Vergi kimlik no</td><td>2091409363 · Başakşehir Vergi Dairesi</td></tr>
+  <tr><td>Adres</td><td>Başakşehir Mah. Toros Cad. Arterium Sitesi 4. Kısım No: 1/53, 34490 Başakşehir / İstanbul</td></tr>
+  <tr><td>İletişim</td><td>b2b@chocozuma.com · {{cz:phone}}</td></tr>
+</tbody></table>
+
+<h2><span>2</span>İşlenen kişisel veriler</h2>
+<p>Başvuru formu üzerinden yalnızca aşağıdaki veriler toplanır:</p>
+<ul>
+  <li><b>Kimlik:</b> ad ve soyad</li>
+  <li><b>İletişim:</b> telefon numarası, e-posta adresi, işletmenizin bulunduğu ilçe / semt</li>
+  <li><b>İşletme bilgisi:</b> kafe / işletme adı</li>
+  <li><b>İşlem güvenliği:</b> başvurunun yapıldığı tarih ve saat, onay kaydı</li>
+  <li><b>Talep bilgisi:</b> formda tarafınızca iletilmesi hâlinde not alanı içeriği ve varsa temsilci referans kodu</li>
+</ul>
+<p>Formda özel nitelikli kişisel veri talep edilmez; bu tür verilerin form üzerinden iletilmemesini rica ederiz.</p>
+
+<h2><span>3</span>İşleme amaçları</h2>
+<ul>
+  <li>Başvurunuzun değerlendirilmesi ve tarafınıza dönüş yapılması</li>
+  <li>Toptan fiyat listesi, ürün kataloğu ve numune bilgisinin iletilmesi</li>
+  <li>Ticari teklif hazırlanması ve iş ilişkisinin kurulması sürecinin yürütülmesi</li>
+  <li>Talep ve şikâyetlerin takibi, müşteri ilişkilerinin yönetimi</li>
+  <li>İlgili mevzuattan doğan yükümlülüklerin yerine getirilmesi ve uyuşmazlık hâlinde ispat</li>
+</ul>
+
+<h2><span>4</span>Hukuki sebep</h2>
+<p>Kişisel verileriniz KVKK m.5 kapsamında şu hukuki sebeplere dayanılarak işlenir:</p>
+<ul>
+  <li><b>m.5/2-c</b> — bir sözleşmenin kurulması veya ifasıyla doğrudan doğruya ilgili olması
+  (teklif ve tedarik ilişkisinin başlatılması)</li>
+  <li><b>m.5/2-ç</b> — hukuki yükümlülüğün yerine getirilmesi</li>
+  <li><b>m.5/2-f</b> — temel hak ve özgürlüklerinize zarar vermemek kaydıyla meşru menfaat
+  (talep takibi, kayıt tutma)</li>
+  <li><b>m.5/1</b> — pazarlama amaçlı ticari elektronik ileti gönderimi bakımından
+  <b>açık rızanız</b></li>
+</ul>
+
+<h2><span>5</span>Toplama yöntemi</h2>
+<p>Verileriniz, tarafınızca doldurulan web sitesi formu üzerinden tamamen otomatik yollarla
+elektronik ortamda toplanır. Formu doldurmanız zorunlu değildir; dilerseniz telefon veya
+WhatsApp yoluyla da bize ulaşabilirsiniz.</p>
+
+<h2><span>6</span>Aktarım</h2>
+<p>Kişisel verileriniz, aşağıdaki hâller dışında üçüncü kişilerle paylaşılmaz:</p>
+<ul>
+  <li><b>Hizmet sağlayıcılar:</b> müşteri ilişkileri yönetimi (CRM) ve e-posta altyapısı
+  hizmeti aldığımız tedarikçiler; veriler yalnızca hizmetin gerektirdiği ölçüde işlenir.
+  Söz konusu sağlayıcıların sunucuları yurt dışında bulunabileceğinden, bu kapsamda
+  <b>yurt dışına aktarım</b> söz konusu olabilir; aktarım KVKK m.9 çerçevesinde ve
+  gerekli güvenlik tedbirleri alınarak gerçekleştirilir.</li>
+  <li><b>Satış ortaklarımız:</b> başvurunuzun bulunduğunuz bölgeden sorumlu temsilcimizce
+  değerlendirilmesi amacıyla, gizlilik yükümlülüğü altındaki satış ortağımızla sınırlı olarak.</li>
+  <li><b>Yetkili kurumlar:</b> mevzuattan doğan talepler hâlinde kanunen yetkili kamu kurum
+  ve kuruluşlarıyla.</li>
+</ul>
+<p>Verileriniz reklam veya veri satışı amacıyla üçüncü kişilere aktarılmaz.</p>
+
+<h2><span>7</span>Saklama süresi</h2>
+<p>Başvurunuz sonuçlanmaz ve iş ilişkisi kurulmazsa verileriniz en fazla <b>2 yıl</b> saklanır
+ve süre sonunda silinir, yok edilir veya anonim hâle getirilir. İş ilişkisi kurulması hâlinde,
+ticari ve mali mevzuat gereği ilgili belgeler <b>10 yıl</b> boyunca muhafaza edilir.</p>
+
+<h2><span>8</span>Haklarınız</h2>
+<p>KVKK m.11 uyarınca veri sorumlusuna başvurarak;</p>
+<ul>
+  <li>kişisel verinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme,</li>
+  <li>işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+  <li>yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme,</li>
+  <li>eksik veya yanlış işlenmişse düzeltilmesini isteme,</li>
+  <li>şartları oluştuğunda silinmesini veya yok edilmesini isteme,</li>
+  <li>bu işlemlerin aktarım yapılan üçüncü kişilere bildirilmesini isteme,</li>
+  <li>münhasıran otomatik sistemlerle analiz edilmesi suretiyle aleyhinize bir sonuç ortaya
+  çıkmasına itiraz etme,</li>
+  <li>kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme</li>
+</ul>
+<p>haklarına sahipsiniz.</p>
+
+<div class="box">
+  <p><b>Başvuru yolu ·</b> Taleplerinizi, “Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında
+  Tebliğ” uyarınca <b>b2b@chocozuma.com</b> adresine e-posta ile veya yukarıdaki adrese yazılı
+  olarak iletebilirsiniz. Başvurunuz en geç <b>30 gün</b> içinde sonuçlandırılır ve kural olarak
+  ücretsizdir.</p>
+</div>
+
+<h2><span>9</span>Ticari elektronik ileti</h2>
+<p>Kampanya, yeni ürün ve fiyat listesi duyurularının e-posta veya SMS ile gönderilmesi
+yalnızca ayrıca vereceğiniz açık rızaya bağlıdır. Bu rızayı dilediğiniz zaman, iletinin
+içindeki bağlantıdan veya <b>b2b@chocozuma.com</b> adresine bildirerek geri çekebilirsiniz.
+Rızanızın geri çekilmesi, başvurunuzun değerlendirilmesini etkilemez.</p>
+
+<p class="fine">Bu metin yürürlükteki mevzuata göre güncellenebilir; güncel sürüm daima bu
+sayfada yayımlanır. Son güncelleme: __ / __ / 2026.</p>
+</div></div>
+    </section></div>
+    </t>
+</t>

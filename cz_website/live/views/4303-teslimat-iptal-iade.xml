@@ -1,0 +1,82 @@
+<t t-name="website.cz-teslimat-iptal-iade">
+  <t t-call="website.layout">
+    <t t-set="pageName" t-value="'cz-teslimat-iptal-iade'"/>
+    <div id="wrap" class="oe_structure">
+      <section class="czl">
+<style>{{cz:block:4301-hakkimizda-1.css}}</style>
+
+<header class="czl-hero">
+  <span class="czl-kick">Teslimat · İptal · İade</span>
+  <h1>Teslimat, iptal ve <em>iade</em> koşulları</h1>
+  <p>Siparişinizin ne zaman geleceğini, hangi durumda iptal edebileceğinizi ve bir sorun olduğunda nasıl çözdüğümüzü açıkça yazdık.</p>
+  <span class="czl-upd">Son güncelleme: 23.10.2026</span>
+</header>
+<div class="czl-wrap">
+  <article class="czl-card">
+    <h2><span class="n">1</span>Teslimat bölgesi ve günler</h2>
+    <ul>
+      <li>Teslimat, İstanbul Avrupa Yakası'nda yapılır. Her ilçenin <b>haftada 2 sabit teslimat günü</b> vardır. Günlerinizi <a href="/#c4-bolge">teslimat takviminden</a> görebilirsiniz.</li>
+      <li>Teslimat, seçilen günde işletmeniz açılmadan önce, kendi soğutmalı aracımızla yapılır.</li>
+      <li>Sipariş kapanışı, teslimat gününden <b>bir önceki gün saat 14:00</b>'tür. Bu saatten sonra verilen siparişler bir sonraki teslimat gününe planlanır.</li>
+      <li>Rota dışındaki ilçeler ve program dışı acil teslimatlar talep üzerine değerlendirilir.</li>
+    </ul>
+    <h2><span class="n">2</span>Minimum sipariş ve teslimat ücreti</h2>
+    <table class="czl-tbl">
+      <tr><th>Minimum sipariş</th><td>5.000 ₺ (KDV hariç)</td></tr>
+      <tr><th>Teslimat ücreti</th><td>Ücretsiz — tüm siparişlerde</td></tr>
+    </table>
+    <p>Yazılı anlaşması bulunan işletmeler için anlaşmadaki koşullar geçerlidir.</p>
+    <h2><span class="n">3</span>Teslim alırken kontrol</h2>
+    <p>Lütfen teslimatı alırken koli sayısını, ambalajların sağlamlığını ve ürünlerin donuk ya da soğuk olarak geldiğini kontrol edin. Bir sorun varsa:</p>
+    <ul>
+      <li>Teslimat evrakına not düşün ve ürünün fotoğrafını çekin,</li>
+      <li>Teslimattan itibaren <b>24 saat içinde</b> WhatsApp ({{cz:phone}}) veya <a href="mailto:b2b@chocozuma.com">b2b@chocozuma.com</a> üzerinden sipariş numaranızla bize bildirin.</li>
+    </ul>
+    <h2><span class="n">4</span>Sipariş iptali ve değişiklik</h2>
+    <ul>
+      <li>Sipariş kapanış saatine (teslimattan bir önceki gün 14:00) kadar siparişinizi ücretsiz iptal edebilir veya değiştirebilirsiniz.</li>
+      <li>Kapanış saatinden sonra siparişiniz üretim planına alındığı için iptal ve değişiklik yapılamaz.</li>
+      <li>İptal veya değişiklik için WhatsApp ya da e-posta ile sipariş numaranızı iletmeniz yeterlidir.</li>
+    </ul>
+    <h2><span class="n">5</span>İade ve değişim</h2>
+    <p>Ürünlerimiz donuk ve soğuk zincirle saklanan gıda ürünleri olduğundan, gıda güvenliği nedeniyle teslim alınmış ürünlerde <b>cayma veya keyfi iade kabul edilmez</b>. Aşağıdaki durumlarda sorunu ücretsiz çözeriz:</p>
+    <ul>
+      <li>Hasarlı, kusurlu, eksik veya yanlış gönderilen ürün,</li>
+      <li>Soğuk zinciri teslimattan önce bozulmuş ürün,</li>
+      <li>Son kullanma tarihi geçmiş ürün.</li>
+    </ul>
+    <p>Bildiriminiz incelendikten sonra ürün, bir sonraki teslimat gününüzde değiştirilir ya da bedeli iade edilir. Teslimattan sonra ürünlerin muhafazası (−18 °C donuk, 0–4 °C soğuk) alıcının sorumluluğundadır.</p>
+    <h2><span class="n">6</span>Ücret iadesi</h2>
+    <ul>
+      <li>Havale/EFT ile yapılan ödemelerin iadesi, şirketinize ait IBAN'a yapılır.</li>
+      <li>Kart ile yapılan ödemelerin iadesi, ödemenin yapıldığı karta yapılır.</li>
+      <li>İade, onaydan itibaren en geç 10 iş günü içinde başlatılır; faturanız için düzeltme belgesi düzenlenir.</li>
+    </ul>
+    <div class="czl-note">Saklama ve hazırlama bilgileri her ürünün sayfasında ve kutu etiketinde yer alır. Sorularınız için <a href="/iletisim">iletişim</a> sayfamızı kullanabilirsiniz.</div>
+  </article>
+  <aside class="czl-side">
+  <div class="czl-box">
+    <b class="t">Kurumsal</b>
+    <nav>
+      <a href="/hakkimizda" data-k="hakkimizda">Hakkımızda</a>
+      <a href="/iletisim" data-k="iletisim">İletişim</a>
+      <a href="/teslimat-iptal-iade" data-k="teslimat-iptal-iade" class="on">Teslimat, İptal ve İade</a>
+      <a href="/satis-sozlesmesi" data-k="satis-sozlesmesi">Satış Sözleşmesi</a>
+      <a href="/gizlilik-kvkk" data-k="gizlilik-kvkk">Gizlilik ve Çerezler</a>
+      <a href="/kvkk-aydinlatma-metni" data-k="kvkk">KVKK Aydınlatma Metni</a>
+    </nav>
+  </div>
+  <div class="czl-box">
+    <b class="t">Sorunuz mu var?</b>
+    <p>Mesajlarınıza 24 saat içinde dönüş yapıyoruz.</p>
+    <a class="czl-btn p" href="https://wa.me/{{cz:whatsapp}}" target="_blank" rel="noopener">WhatsApp'tan yazın</a>
+    <a class="czl-btn s" href="mailto:b2b@chocozuma.com">b2b@chocozuma.com</a>
+  </div>
+</aside>
+
+</div>
+
+      </section>
+    </div>
+  </t>
+</t>

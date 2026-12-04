@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cz_website_branch_public,cz.website.branch public,model_cz_website_branch,base.group_public,1,0,0,0
+access_cz_website_branch_portal,cz.website.branch portal,model_cz_website_branch,base.group_portal,1,0,0,0
+access_cz_website_branch_user,cz.website.branch user,model_cz_website_branch,base.group_user,1,0,0,0
+access_cz_website_branch_designer,cz.website.branch designer,model_cz_website_branch,website.group_website_designer,1,1,1,1
+access_cz_website_snapshot_system,cz.website.snapshot system,model_cz_website_snapshot,base.group_system,1,0,0,0

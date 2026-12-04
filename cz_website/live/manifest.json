@@ -1,0 +1,236 @@
+{
+  "views": [
+    {
+      "key": "website.homepage",
+      "id": 2614,
+      "file": "views/2614-homepage.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website.template_footer_minimalist",
+      "id": 3494,
+      "file": "views/3494-footer.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": [
+        "ar_SY"
+      ]
+    },
+    {
+      "key": "website_sale.products_oe_structure_website_sale_products_1",
+      "id": 4029,
+      "file": "views/4029-shop-products-top.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website.kvkk-aydinlatma-metni",
+      "id": 4171,
+      "file": "views/4171-kvkk-aydinlatma-metni.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website_sale.cart_oe_structure_website_sale_cart_1",
+      "id": 4175,
+      "file": "views/4175-cart.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website_sale.payment_oe_structure_website_sale_payment_1",
+      "id": 4180,
+      "file": "views/4180-payment-top.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website_sale.payment_oe_structure_website_sale_payment_2",
+      "id": 4181,
+      "file": "views/4181-payment-bottom.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website_sale.confirmation_oe_structure_website_sale_confirmation_1",
+      "id": 4182,
+      "file": "views/4182-confirmation.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website_sale.products_oe_structure_website_sale_products_2",
+      "id": 4184,
+      "file": "views/4184-shop-products-bottom.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website_sale.product_oe_structure_website_sale_product_1",
+      "id": 4186,
+      "file": "views/4186-product.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website.cz-hakkimizda",
+      "id": 4301,
+      "file": "views/4301-hakkimizda.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website.cz-iletisim",
+      "id": 4302,
+      "file": "views/4302-iletisim.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website.cz-teslimat-iptal-iade",
+      "id": 4303,
+      "file": "views/4303-teslimat-iptal-iade.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website.cz-gizlilik-kvkk",
+      "id": 4304,
+      "file": "views/4304-gizlilik-kvkk.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website.cz-satis-sozlesmesi",
+      "id": 4305,
+      "file": "views/4305-satis-sozlesmesi.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website.cz_tr_titles",
+      "id": 4306,
+      "file": "views/4306-tr-titles.xml",
+      "langs": [
+        "en_US"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website_sale.cz_submit_label",
+      "id": 4307,
+      "file": "views/4307-submit-label.xml",
+      "langs": [
+        "en_US"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website.cz-deneme-kutusu",
+      "id": 4308,
+      "file": "views/4308-deneme-kutusu.xml",
+      "langs": [
+        "en_US",
+        "tr_TR"
+      ],
+      "untouched_langs": []
+    },
+    {
+      "key": "website.kakao-hazinesi-kvkk",
+      "id": 4377,
+      "file": "views/4377-kakao-hazinesi-kvkk.xml",
+      "langs": [
+        "en_US"
+      ],
+      "untouched_langs": []
+    }
+  ],
+  "website_fields": [
+    {
+      "field": "custom_code_footer",
+      "file": "website/custom_code_footer.html"
+    }
+  ],
+  "assets": [
+    {
+      "xmlid": "live_asset_cz_home_css",
+      "name": "cz-home.css",
+      "mimetype": "text/css",
+      "file": "assets/cz-home.css",
+      "replaces_attachment": 24367
+    },
+    {
+      "xmlid": "live_asset_cz_home_js",
+      "name": "cz-home.js",
+      "mimetype": "application/javascript",
+      "file": "assets/cz-home.js",
+      "replaces_attachment": 24368
+    },
+    {
+      "xmlid": "live_asset_cz_shop_m_css",
+      "name": "cz-shop-m.css",
+      "mimetype": "text/css",
+      "file": "assets/cz-shop-m.css",
+      "replaces_attachment": 24370
+    },
+    {
+      "xmlid": "live_asset_cz_deneme_kutusu_v3_js",
+      "name": "cz-deneme-kutusu-v3.js",
+      "mimetype": "application/javascript",
+      "file": "assets/cz-deneme-kutusu-v3.js",
+      "replaces_attachment": 24434
+    },
+    {
+      "xmlid": "live_asset_cz_deneme_kutusu_v3_css",
+      "name": "cz-deneme-kutusu-v3.css",
+      "mimetype": "text/css",
+      "file": "assets/cz-deneme-kutusu-v3.css",
+      "replaces_attachment": 24435
+    }
+  ]
+}

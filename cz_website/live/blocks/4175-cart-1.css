@@ -1,0 +1,25 @@
+
+.czmin-uyari{
+  display:none; font-family:'Jost',sans-serif; margin:0 0 18px;
+  background:linear-gradient(135deg,#FFF7EF,#FCE4CB);
+  border:1.5px solid #E8A33D; border-radius:22px; padding:18px 22px;
+  box-shadow:0 10px 30px rgba(199,126,30,.12); color:#231A11; text-align:center;
+}
+.czmin-uyari.on{display:block}
+.czmin-uyari.bilgi{background:linear-gradient(135deg,#FFFDF9,#FBEFD9); border-color:#C77E1E}
+.czmin-uyari.tamam{background:linear-gradient(135deg,#F2F7F6,#E3EFED); border-color:#2F6E6A}
+.czmin-uyari.tamam b{color:#2F6E6A}
+.czmin-uyari.tamam .t i{color:#2F6E6A}
+.czmin-uyari.tamam .czmin-bar i{background:linear-gradient(90deg,#4E9B94,#2F6E6A)}
+.czmin-uyari b{display:block; font-family:'Playfair Display',Georgia,serif;
+  font-size:1.12rem; margin-bottom:5px}
+.czmin-uyari .t{font-size:.94rem; line-height:1.55; color:#8A7460}
+.czmin-uyari .t i{font-style:normal; font-weight:700; color:#C77E1E}
+.czmin-bar{display:block; height:9px; border-radius:999px; background:#F1E2CB;
+  overflow:hidden; margin-top:12px}
+.czmin-bar i{display:block; height:100%; width:0; border-radius:999px;
+  background:linear-gradient(90deg,#E8A33D,#C77E1E); transition:width .35s ease}
+.czmin-kilit{opacity:.45 !important; filter:grayscale(.4); cursor:not-allowed !important}
+.czmin-flash{animation:czminF .5s ease}
+@keyframes czminF{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.czmin-bar i{transition:none}.czmin-flash{animation:none}}

@@ -1,0 +1,64 @@
+<t t-name="website.cz-hakkimizda">
+  <t t-call="website.layout">
+    <t t-set="pageName" t-value="'cz-hakkimizda'"/>
+    <div id="wrap" class="oe_structure">
+      <section class="czl">
+<style>{{cz:block:4301-hakkimizda-1.css}}</style>
+
+<header class="czl-hero">
+  <span class="czl-kick">Hakkımızda</span>
+  <h1>Kafelerin vitrini için <em>her gün</em> üretiyoruz</h1>
+  <p>Choco Zuma, 2018'den bu yana İstanbul'da çikolata ve brunch alanında hizmet veren bir markadır. Kendi şubelerimizi besleyen merkez üretim mutfağımız, bugün kafe, restoran ve otellere toptan üretim yapıyor.</p>
+</header>
+<div class="czl-wrap">
+  <article class="czl-card">
+    <h2><span class="n">1</span>Ne üretiyoruz?</h2>
+    <div class="czl-grid">
+      <div class="czl-tile"><b>Viennoiserie</b><span>Gerçek tereyağıyla katlanan, yarı pişmiş ve şok dondurulmuş kruvasan çeşitleri. Fırında 8 dakikada servise hazır.</span></div>
+      <div class="czl-tile"><b>Pasta ve tatlılar</b><span>Dilim pastalar, cheesecake'ler, kap tatlılar ve monoporsiyonlar. Çözdürüp servis edilir.</span></div>
+      <div class="czl-tile"><b>Pastacılık altyapısı</b><span>Crème pâtissière, boş profiterol kabuğu ve soslar gibi mutfağınızı hızlandıran yarı mamuller.</span></div>
+    </div>
+    <h2><span class="n">2</span>Nasıl çalışıyoruz?</h2>
+    <ul>
+      <li><b>Portal üzerinden sipariş:</b> Onaylı işletmeler kendilerine özel fiyatları görür ve siparişlerini online verir.</li>
+      <li><b>Haftada 2 sabit teslimat günü:</b> Her ilçenin kendi teslimat günleri vardır; teslimat işletmeniz açılmadan önce yapılır.</li>
+      <li><b>İzlenebilirlik:</b> Her kutuda lot numarası ve son kullanma tarihi bulunur.</li>
+      <li><b>e-Fatura:</b> Teslimattan sonra faturanız elektronik olarak iletilir.</li>
+    </ul>
+    <h2><span class="n">3</span>Kalite anlayışımız</h2>
+    <p>Ürünlerimizi önce kendi şubelerimizde, kendi müşterilerimize servis ediyoruz. Tarım ve Orman Bakanlığı kayıtlı tesisimizde üretilen her ürünün içerik ve alerjen bilgisi ürün sayfasında yer alır; detaylı alerjen dosyası talep üzerine paylaşılır.</p>
+    <h2><span class="n">4</span>Şirket bilgileri</h2>
+    <table class="czl-tbl">
+      <tr><th>Ticari unvan</th><td>CHOCO ZUMA GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ</td></tr>
+      <tr><th>Vergi dairesi / VKN</th><td>Başakşehir V.D. · 2091409363</td></tr>
+      <tr><th>Adres</th><td>Başakşehir Mah. Toros Cad. Arterium Sitesi 4. Kısım No: 1/53, 34490 Başakşehir / İstanbul</td></tr>
+      <tr><th>Telefon / WhatsApp</th><td><a href="tel:+{{cz:whatsapp}}">{{cz:phone}}</a></td></tr>
+      <tr><th>E-posta</th><td><a href="mailto:b2b@chocozuma.com">b2b@chocozuma.com</a></td></tr>
+    </table>
+  </article>
+  <aside class="czl-side">
+  <div class="czl-box">
+    <b class="t">Kurumsal</b>
+    <nav>
+      <a href="/hakkimizda" data-k="hakkimizda" class="on">Hakkımızda</a>
+      <a href="/iletisim" data-k="iletisim">İletişim</a>
+      <a href="/teslimat-iptal-iade" data-k="teslimat-iptal-iade">Teslimat, İptal ve İade</a>
+      <a href="/satis-sozlesmesi" data-k="satis-sozlesmesi">Satış Sözleşmesi</a>
+      <a href="/gizlilik-kvkk" data-k="gizlilik-kvkk">Gizlilik ve Çerezler</a>
+      <a href="/kvkk-aydinlatma-metni" data-k="kvkk">KVKK Aydınlatma Metni</a>
+    </nav>
+  </div>
+  <div class="czl-box">
+    <b class="t">Sorunuz mu var?</b>
+    <p>Mesajlarınıza 24 saat içinde dönüş yapıyoruz.</p>
+    <a class="czl-btn p" href="https://wa.me/{{cz:whatsapp}}" target="_blank" rel="noopener">WhatsApp'tan yazın</a>
+    <a class="czl-btn s" href="mailto:b2b@chocozuma.com">b2b@chocozuma.com</a>
+  </div>
+</aside>
+
+</div>
+
+      </section>
+    </div>
+  </t>
+</t>

@@ -1,0 +1,75 @@
+<t t-name="website.cz-satis-sozlesmesi">
+  <t t-call="website.layout">
+    <t t-set="pageName" t-value="'cz-satis-sozlesmesi'"/>
+    <div id="wrap" class="oe_structure">
+      <section class="czl">
+<style>{{cz:block:4301-hakkimizda-1.css}}</style>
+
+<header class="czl-hero">
+  <span class="czl-kick">Toptan Satış · B2B</span>
+  <h1>Satış <em>sözleşmesi</em></h1>
+  <p>b2b.chocozuma.com üzerinden ve satış ekibimiz aracılığıyla verilen tüm toptan siparişlere uygulanan genel koşullar.</p>
+  <span class="czl-upd">Son güncelleme: 23.10.2026</span>
+</header>
+<div class="czl-wrap">
+  <article class="czl-card">
+    <h2><span class="n">1</span>Taraflar</h2>
+    <p><b>Satıcı:</b> CHOCO ZUMA GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ · Başakşehir V.D. · VKN 2091409363 · Başakşehir Mah. Toros Cad. Arterium Sitesi 4. Kısım No: 1/53, 34490 Başakşehir / İstanbul · <a href="mailto:b2b@chocozuma.com">b2b@chocozuma.com</a> · {{cz:phone}}</p>
+    <p><b>Alıcı:</b> Portal hesabı açılan veya sipariş veren ticari işletme (kafe, restoran, otel, pastane ve benzeri). Alıcının hesap ve fatura bilgileri bu sözleşmenin parçasıdır.</p>
+    <h2><span class="n">2</span>Kapsam</h2>
+    <p>Bu sözleşme, Satıcı'nın ürettiği gıda ürünlerinin Alıcı'ya toptan satışını düzenler. Satışlar yalnızca ticari işletmelere yapılır; 6502 sayılı Tüketicinin Korunması Hakkında Kanun kapsamındaki tüketici satışları bu kanal üzerinden yapılmaz. Alıcı ile yapılmış ayrı bir yazılı anlaşma varsa, o anlaşmanın hükümleri önceliklidir.</p>
+    <h2><span class="n">3</span>Sipariş ve onay</h2>
+    <ul>
+      <li>Alıcı, siparişini portal üzerinden, WhatsApp'tan veya satış ekibi aracılığıyla verir.</li>
+      <li>Sipariş, Satıcı tarafından onaylandığında kesinleşir. Stok veya kapasite nedeniyle karşılanamayan kalemler Alıcı'ya bildirilir.</li>
+      <li>Ürünler satış birimleri (kutu, paket, adet) üzerinden ve ürün sayfasında belirtilen minimum miktarlarla satılır.</li>
+    </ul>
+    <h2><span class="n">4</span>Fiyat ve ödeme</h2>
+    <ul>
+      <li>Fiyatlar Alıcı'ya tanımlı fiyat listesine göre uygulanır, Türk lirası cinsindendir ve KDV hariçtir. KDV fatura üzerinde ayrıca gösterilir.</li>
+      <li>Ödeme, sipariş sırasında sunulan yöntemlerle yapılır. Havale/EFT'de açıklama kısmına sipariş numarası yazılmalıdır.</li>
+      <li>Vadeli çalışma yalnızca yazılı anlaşma ile mümkündür. Vadesinde ödenmeyen bakiyeler için yeni siparişlerin sevkiyatı durdurulabilir.</li>
+    </ul>
+    <h2><span class="n">5</span>Teslimat</h2>
+    <p>Teslimat günleri, sipariş kapanış saati, minimum sipariş tutarı ve teslimat koşulları <a href="/teslimat-iptal-iade">Teslimat, İptal ve İade</a> sayfasında belirtilmiştir ve bu sözleşmenin parçasıdır. Ürünler, Alıcı'nın bildirdiği teslimat adresinde yetkili bir çalışana teslim edildiği anda hasar ve sorumluluk Alıcı'ya geçer.</p>
+    <h2><span class="n">6</span>Muayene ve bildirim</h2>
+    <p>Alıcı, teslimat sırasında ürünleri kontrol eder. Hasar, eksik, yanlış ürün veya soğuk zincir sorunu teslimattan itibaren 24 saat içinde fotoğrafla birlikte bildirilir. Süresinde bildirilmeyen açık ayıplar için Türk Ticaret Kanunu'nun ilgili hükümleri uygulanır.</p>
+    <h2><span class="n">7</span>İptal ve iade</h2>
+    <p>Sipariş iptali ve iade koşulları <a href="/teslimat-iptal-iade">Teslimat, İptal ve İade</a> sayfasındaki hükümlere tabidir. Gıda güvenliği nedeniyle teslim alınmış ürünlerde keyfi iade kabul edilmez.</p>
+    <h2><span class="n">8</span>Saklama ve kullanım</h2>
+    <p>Teslimattan sonra ürünlerin etiketinde belirtilen koşullarda (donuk ürünler −18 °C, soğuk ürünler 0–4 °C) saklanması ve hazırlama talimatlarına uygun kullanılması Alıcı'nın sorumluluğundadır. Çözdürülmüş ürünler tekrar dondurulmaz.</p>
+    <h2><span class="n">9</span>Gizlilik</h2>
+    <p>Taraflar, birbirlerine ait fiyat, ticari ve kişisel bilgileri gizli tutar. Kişisel veriler <a href="/gizlilik-kvkk">Gizlilik ve Çerez Politikası</a> ile KVKK mevzuatına uygun işlenir.</p>
+    <h2><span class="n">10</span>Mücbir sebep</h2>
+    <p>Doğal afet, salgın, resmi makam kararı, olağanüstü hava ve trafik koşulları gibi tarafların kontrolü dışındaki durumlarda teslimatta oluşan gecikmelerden taraflar sorumlu tutulamaz; Satıcı durumu Alıcı'ya en kısa sürede bildirir.</p>
+    <h2><span class="n">11</span>Uyuşmazlıklar</h2>
+    <p>Bu sözleşmeden doğan uyuşmazlıklarda Türk hukuku uygulanır; İstanbul Mahkemeleri ve İcra Daireleri yetkilidir. Satıcı'nın ticari defter ve kayıtları ile elektronik sipariş kayıtları delil niteliğindedir.</p>
+    <h2><span class="n">12</span>Yürürlük</h2>
+    <p>Alıcı, portalda sipariş vererek veya siparişini başka bir kanaldan onaylayarak bu sözleşmeyi kabul etmiş sayılır. Satıcı koşulları güncelleyebilir; güncel metin bu sayfada yayımlanır ve yayım tarihinden sonraki siparişlere uygulanır.</p>
+  </article>
+  <aside class="czl-side">
+  <div class="czl-box">
+    <b class="t">Kurumsal</b>
+    <nav>
+      <a href="/hakkimizda" data-k="hakkimizda">Hakkımızda</a>
+      <a href="/iletisim" data-k="iletisim">İletişim</a>
+      <a href="/teslimat-iptal-iade" data-k="teslimat-iptal-iade">Teslimat, İptal ve İade</a>
+      <a href="/satis-sozlesmesi" data-k="satis-sozlesmesi" class="on">Satış Sözleşmesi</a>
+      <a href="/gizlilik-kvkk" data-k="gizlilik-kvkk">Gizlilik ve Çerezler</a>
+      <a href="/kvkk-aydinlatma-metni" data-k="kvkk">KVKK Aydınlatma Metni</a>
+    </nav>
+  </div>
+  <div class="czl-box">
+    <b class="t">Sorunuz mu var?</b>
+    <p>Mesajlarınıza 24 saat içinde dönüş yapıyoruz.</p>
+    <a class="czl-btn p" href="https://wa.me/{{cz:whatsapp}}" target="_blank" rel="noopener">WhatsApp'tan yazın</a>
+    <a class="czl-btn s" href="mailto:b2b@chocozuma.com">b2b@chocozuma.com</a>
+  </div>
+</aside>
+
+</div>
+
+      </section>
+    </div>
+  </t>
+</t>

@@ -1,0 +1,68 @@
+<t t-name="website.cz-gizlilik-kvkk">
+  <t t-call="website.layout">
+    <t t-set="pageName" t-value="'cz-gizlilik-kvkk'"/>
+    <div id="wrap" class="oe_structure">
+      <section class="czl">
+<style>{{cz:block:4301-hakkimizda-1.css}}</style>
+
+<header class="czl-hero">
+  <span class="czl-kick">Gizlilik · KVKK · Çerezler</span>
+  <h1>Gizlilik ve <em>çerez</em> politikası</h1>
+  <p>Bu sayfa, b2b.chocozuma.com'u ziyaret ettiğinizde ve portalımızı kullandığınızda hangi bilgileri, neden ve nasıl işlediğimizi açıklar.</p>
+  <span class="czl-upd">Son güncelleme: 23.10.2026</span>
+</header>
+<div class="czl-wrap">
+  <article class="czl-card">
+    <h2><span class="n">1</span>Veri sorumlusu</h2>
+    <p>CHOCO ZUMA GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ (Başakşehir V.D. · VKN 2091409363), Başakşehir Mah. Toros Cad. Arterium Sitesi 4. Kısım No: 1/53, 34490 Başakşehir / İstanbul. İletişim: <a href="mailto:b2b@chocozuma.com">b2b@chocozuma.com</a></p>
+    <h2><span class="n">2</span>Hangi verileri işliyoruz?</h2>
+    <ul>
+      <li><b>Başvuru ve talep formları:</b> ad soyad, işletme adı, telefon, e-posta, ilçe ve formda paylaştığınız diğer bilgiler.</li>
+      <li><b>Portal hesabı ve siparişler:</b> işletme ve fatura bilgileri, teslimat adresleri, yetkili kişi bilgileri, sipariş ve fatura geçmişi.</li>
+      <li><b>Teknik veriler:</b> oturum ve güvenlik için gereken çerezler, IP adresi ve tarayıcı bilgisi.</li>
+    </ul>
+    <p>Kartla ödeme yapıldığında kart bilgileriniz sitemizde saklanmaz; ödeme, lisanslı ödeme kuruluşunun güvenli altyapısı üzerinden alınır.</p>
+    <h2><span class="n">3</span>Neden işliyoruz?</h2>
+    <ul>
+      <li>Başvurunuzu değerlendirmek ve sizinle iletişime geçmek,</li>
+      <li>Siparişlerinizi almak, üretmek, teslim etmek ve faturalandırmak,</li>
+      <li>Yasal yükümlülüklerimizi (vergi, e-Fatura, gıda izlenebilirliği) yerine getirmek,</li>
+      <li>Sitenin güvenli ve doğru çalışmasını sağlamak.</li>
+    </ul>
+    <p>Verileriniz, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 5. maddesinde yer alan sözleşmenin kurulması ve ifası, hukuki yükümlülük, meşru menfaat ve gerektiğinde açık rıza hukuki sebeplerine dayanılarak işlenir.</p>
+    <h2><span class="n">4</span>Kimlerle paylaşıyoruz?</h2>
+    <p>Verileriniz yalnızca hizmetin gerektirdiği ölçüde; e-Fatura entegratörü, ödeme kuruluşu, barındırma ve yazılım hizmet sağlayıcıları ile yetkili kamu kurumlarıyla paylaşılır. Verileriniz satılmaz ve pazarlama amacıyla üçüncü kişilere verilmez.</p>
+    <h2><span class="n">5</span>Çerezler</h2>
+    <p>Sitemiz yalnızca çalışması için gerekli çerezleri kullanır: oturumunuzu açık tutan, dil tercihinizi hatırlayan ve sepetinizi koruyan çerezler. Bu çerezler olmadan giriş yapmak ve sipariş vermek mümkün değildir. Tarayıcı ayarlarınızdan çerezleri silebilir veya engelleyebilirsiniz.</p>
+    <h2><span class="n">6</span>Saklama süresi ve güvenlik</h2>
+    <p>Verileriniz, işleme amacının gerektirdiği süre ve ilgili mevzuatta öngörülen saklama süreleri boyunca saklanır; süre dolduğunda silinir, yok edilir veya anonim hale getirilir. Verilerinizi korumak için şifreli bağlantı (HTTPS) ve yetki sınırlaması gibi teknik ve idari tedbirler uygulanır.</p>
+    <h2><span class="n">7</span>Haklarınız</h2>
+    <p>KVKK'nın 11. maddesi uyarınca verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltilmesini veya silinmesini isteme ve itiraz etme haklarına sahipsiniz. Taleplerinizi <a href="mailto:b2b@chocozuma.com">b2b@chocozuma.com</a> adresine iletebilirsiniz; en geç 30 gün içinde yanıtlanır.</p>
+    <div class="czl-note">Başvuru formu için hazırlanan ayrıntılı metne <a href="/kvkk-aydinlatma-metni">KVKK Aydınlatma Metni</a> sayfasından ulaşabilirsiniz.</div>
+  </article>
+  <aside class="czl-side">
+  <div class="czl-box">
+    <b class="t">Kurumsal</b>
+    <nav>
+      <a href="/hakkimizda" data-k="hakkimizda">Hakkımızda</a>
+      <a href="/iletisim" data-k="iletisim">İletişim</a>
+      <a href="/teslimat-iptal-iade" data-k="teslimat-iptal-iade">Teslimat, İptal ve İade</a>
+      <a href="/satis-sozlesmesi" data-k="satis-sozlesmesi">Satış Sözleşmesi</a>
+      <a href="/gizlilik-kvkk" data-k="gizlilik-kvkk" class="on">Gizlilik ve Çerezler</a>
+      <a href="/kvkk-aydinlatma-metni" data-k="kvkk">KVKK Aydınlatma Metni</a>
+    </nav>
+  </div>
+  <div class="czl-box">
+    <b class="t">Sorunuz mu var?</b>
+    <p>Mesajlarınıza 24 saat içinde dönüş yapıyoruz.</p>
+    <a class="czl-btn p" href="https://wa.me/{{cz:whatsapp}}" target="_blank" rel="noopener">WhatsApp'tan yazın</a>
+    <a class="czl-btn s" href="mailto:b2b@chocozuma.com">b2b@chocozuma.com</a>
+  </div>
+</aside>
+
+</div>
+
+      </section>
+    </div>
+  </t>
+</t>
