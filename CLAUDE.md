@@ -66,6 +66,14 @@ Direction (confirm the details in Task 1): one website on Odoo, served on `choco
 - Odoo API access: write only to the staging URL (`*.dev.odoo.com`). Never send a write request to `b2b.chocozuma.com` or `chocozuma.odoo.com`; reading their public pages is fine. Payment-provider keys (PayTR) are entered by Mo in Odoo, never in the repository or in chat.
 - Internal handover documents stay out of this public repository.
 
+### Website decisions (Mo, 2026-12-04, third round)
+- B2B is the base of the website and the channel that must sell. The consumer side only introduces the brand: the homepage stays short (brand intro, the branches, menu link, "İşletmeler için" as the first and strongest button). No extra effort on consumer pages.
+- Branches on the website: Kayaşehir and Metrokent only. Old branch URLs (`/sube/golet`, `/sube/atakent`, `/sube/beylikduzu`, `/sube/karakoy`) redirect to `/subelerimiz`.
+- Visibility: everyone can browse the website now. Prices and ordering only for approved customers after login. Retail buying (B2C) opens later and must not need a rebuild: keep it a matter of pricelists, access settings and payment methods, not code paths written for B2B only.
+- A visitor never sees a login page on `/`, `/b2b`, `/shop`, `/deneme-kutusu` or `/subelerimiz`.
+- First fix in Task 3: the contract customer name visible in the page source (`window.CZ` in `custom_code_head`).
+- Logo: the one already on the website record (Website settings). Do not add a logo file in the repository.
+
 ### Website work order
 Each task ends with a staging link and Mo's approval before the next one starts. Before each task, say in one line whether it can affect live customers or orders. Test as a logged-out visitor and as a logged-in member, at phone width.
 1. Brand homepage with the "İşletmeler için" entrance (module `cz_website`). The homepage is a switch in Website settings ("Yeni ana sayfa"): on by itself only on neutralized databases (staging), off on production until go-live; switching it off is the rollback. When on, `/b2b` serves the existing homepage page unchanged. The module never edits the live views.

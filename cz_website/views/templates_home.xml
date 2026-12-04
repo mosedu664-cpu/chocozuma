@@ -9,13 +9,12 @@
                         <div class="czw-hero-tx">
                             <span class="czw-kick"><i></i> Choco Zuma · İstanbul · 2018</span>
                             <h1>Çikolata, kahvaltı ve tatlı <em>2018'den beri.</em></h1>
-                            <p class="czw-lead">Eritilmiş çikolatalar, kruvasan kahvaltıları, tatlılar ve sıcak, soğuk
-                                içecekler. Size en yakın şubemizde sizi bekliyoruz.</p>
+                            <p class="czw-lead">Eritilmiş çikolatalar, kruvasan kahvaltıları ve tatlılar: Kayaşehir ve
+                                Metrokent şubelerimizde. Aynı ürünleri merkez mutfağımızdan kafe, restoran ve otellere de ulaştırıyoruz.</p>
                             <div class="czw-cta">
-                                <a href="#subeler" class="czw-btn czw-btn-p">Menüyü gör</a>
-                                <a href="/subelerimiz" class="czw-btn czw-btn-s">Şubelerimiz</a>
+                                <a href="/b2b" class="czw-btn czw-btn-p czw-btn-lg">İşletmeler için →</a>
+                                <a href="#subeler" class="czw-btn czw-btn-s">Menüyü gör</a>
                             </div>
-                            <a href="/b2b" class="czw-pro-link">İşletme misiniz? <b>Toptan viennoiserie ve tatlı →</b></a>
                         </div>
                         <div class="czw-hero-img">
                             <img src="/cz_website/static/img/b2b-hero-kruvasan-midi.webp" width="720" height="848"
@@ -60,19 +59,6 @@
                     </div>
                 </section>
 
-                <section class="czw-sec czw-about" aria-labelledby="czw-ab-h">
-                    <div class="czw-w czw-narrow">
-                        <span class="czw-kick"><i></i> Hikâyemiz</span>
-                        <h2 id="czw-ab-h">Çikolata, <em>mutluluğun dili</em></h2>
-                        <p>Choco Zuma, 2018'de İstanbul'da kuruldu. Her reçetemizde seçkin kakao harmanlarını
-                            işliyor; eritilmiş çikolatalarımızı, kruvasan kahvaltılarımızı ve tatlılarımızı her gün
-                            şubelerimizde hazırlıyoruz. Aynı ürünleri merkez mutfağımızdan kafe, restoran ve otellere de ulaştırıyoruz.</p>
-                        <div class="czw-cta czw-cta-c">
-                            <a href="/hakkimizda" class="czw-btn czw-btn-s">Hakkımızda</a>
-                            <a href="/iletisim" class="czw-btn czw-btn-s">İletişim</a>
-                        </div>
-                    </div>
-                </section>
             </div>
         </t>
     </template>

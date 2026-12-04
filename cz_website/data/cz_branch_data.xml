@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Initial branches, copied from the public chocozuma.com/subelerimiz page.
+<!-- Branches shown on the website (Kayaşehir and Metrokent only).
      Phone numbers are not stored in the repository: add them in
      Website > Configuration > Subeler. Updates never overwrite edits. -->
 <odoo noupdate="1">
@@ -23,25 +23,5 @@
         <field name="menu_url">https://qr.finedinemenu.com/choco-zuma-metrokent</field>
         <field name="maps_url">https://maps.app.goo.gl/vXBuXRMb1Xj3zp7x7</field>
         <field name="review_url">https://g.page/r/CZOBged9NJWXEAI/review</field>
-    </record>
-    <record id="branch_golet" model="cz.website.branch">
-        <field name="name">Gölet</field>
-        <field name="slug">golet</field>
-        <field name="sequence">30</field>
-        <field name="district">Başakşehir (Bahçeşehir)</field>
-        <field name="address">Bahçeşehir 1. Kısım Mah. Doğa Parkı Cad. I Blok No:11 Ia, 34488 Başakşehir, İstanbul</field>
-        <field name="hours">Her gün 09:00 - 00:00</field>
-        <field name="menu_url">https://qr.finedinemenu.com/choco-zuma-goelet</field>
-        <field name="maps_url">https://www.google.com/maps/search/?api=1&amp;query=Choco+Zuma+G%C3%B6let</field>
-    </record>
-    <record id="branch_atakent" model="cz.website.branch">
-        <field name="name">Atakent</field>
-        <field name="slug">atakent</field>
-        <field name="sequence">40</field>
-        <field name="district">Küçükçekmece (Halkalı)</field>
-        <field name="address">Halkalı Cad. No:202, Küçükçekmece, İstanbul</field>
-        <field name="hours">Her gün 12:00 - 01:00</field>
-        <field name="menu_url">https://qr.finedinemenu.com/choco-zuma-atakent</field>
-        <field name="maps_url">https://www.google.com/maps/search/?api=1&amp;query=Choco+Zuma+Atakent</field>
     </record>
 </odoo>
