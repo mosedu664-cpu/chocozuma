@@ -12,21 +12,21 @@
 <link rel="stylesheet" href="/web/content/cz_website.live_asset_cz_shop_m_css/cz-shop-m.css?v=3"/>
 <script>{{cz:block:4029-shop-products-top-2.js}}</script></template>
         <div class="s_embed_code_embedded o_not_editable container"><div class="czshop-wrap" lang="tr" style="display:none"/><style>{{cz:block:4029-shop-products-top-1.css}}</style><link rel="stylesheet" href="/web/content/cz_website.live_asset_cz_shop_m_css/cz-shop-m.css?v=3"/>
-<script>{{cz:block:4029-shop-products-top-2.js}}</script></div>
+<script>{{cz:block:4029-shop-products-top-3.js}}</script></div>
     </section><section class="s_embed_code text-center pt64 pb64 o_colored_level" data-snippet="s_embed_code" data-name="Embed Code">
         <template class="s_embed_code_saved">
-<style id="cz-bosluk">{{cz:block:4029-shop-products-top-3.css}}</style></template>
-        <div class="s_embed_code_embedded container o_not_editable"><style id="cz-bosluk">{{cz:block:4029-shop-products-top-3.css}}</style></div>
+<style id="cz-bosluk">{{cz:block:4029-shop-products-top-4.css}}</style></template>
+        <div class="s_embed_code_embedded container o_not_editable"><style id="cz-bosluk">{{cz:block:4029-shop-products-top-4.css}}</style></div>
     </section><section class="s_embed_code pt64 pb64 o_colored_level text-center" data-snippet="s_embed_code" data-name="Embed Code">
         <template class="s_embed_code_saved">
 <div class="czsep-root" lang="tr" style="display:none"/>
-<style>{{cz:block:4029-shop-products-top-4.css}}</style>
-<script>{{cz:block:4029-shop-products-top-5.js}}</script></template>
-        <div class="s_embed_code_embedded container o_not_editable"><div class="czsep-root" lang="tr" style="display:none"/><style>{{cz:block:4029-shop-products-top-4.css}}</style><script>{{cz:block:4029-shop-products-top-5.js}}</script></div>
+<style>{{cz:block:4029-shop-products-top-5.css}}</style>
+<script>{{cz:block:4029-shop-products-top-6.js}}</script></template>
+        <div class="s_embed_code_embedded container o_not_editable"><div class="czsep-root" lang="tr" style="display:none"/><style>{{cz:block:4029-shop-products-top-5.css}}</style><script>{{cz:block:4029-shop-products-top-6.js}}</script></div>
     </section><section class="s_embed_code pt64 pb64 o_colored_level text-center" data-snippet="s_embed_code" data-name="Embed Code">
         <template class="s_embed_code_saved">
 <div class="czmer-root" lang="tr">
-<style>{{cz:block:4029-shop-products-top-6.css}}</style>
+<style>{{cz:block:4029-shop-products-top-7.css}}</style>
 
 <div class="czmer-bar" id="czmerBar">
   <div class="czmer-ic">
@@ -47,10 +47,10 @@
   </div>
 </div>
 
-<script>{{cz:block:4029-shop-products-top-7.js}}</script>
+<script>{{cz:block:4029-shop-products-top-8.js}}</script>
 </div></template>
         <div class="s_embed_code_embedded container o_not_editable"><div class="czmer-root" lang="tr">
-<style>{{cz:block:4029-shop-products-top-6.css}}</style>
+<style>{{cz:block:4029-shop-products-top-7.css}}</style>
 
 <div class="czmer-bar" id="czmerBar">
   <div class="czmer-ic">
@@ -71,6 +71,6 @@
   </div>
 </div>
 
-<script>{{cz:block:4029-shop-products-top-7.js}}</script>
+<script>{{cz:block:4029-shop-products-top-8.js}}</script>
 </div></div>
     </section></div></xpath></data>

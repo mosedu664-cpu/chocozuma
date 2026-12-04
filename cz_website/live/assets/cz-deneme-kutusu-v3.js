@@ -9,35 +9,52 @@
     { k: "p", ad: "Pasta & Kek", alt: "Dilim dilim, gösterişli" },
     { k: "k", ad: "Kap & Tatlı", alt: "Kapta servis, tabak derdi yok" }
   ];
-  /* ad alanı CRM'deki numune siparişi eşleşmesinde kullanılır — değiştirirken server action 1130 PORSIYON'u da güncelle */
+  /* ad alanı CRM'deki numune teklifi eşleşmesinde kullanılır (server action 1129/1130 NUMUNE). Yeni ürün: önce Odoo'da "Deneme · ..." kit ürünü + NUMUNE satırı, sonra buraya. v4 · 02.12.2026 · 37 lezzet */
   var URUNLER = [
-    { k: "kruv-midi", ad: "Tereyağlı Kruvasan Midi", ds: "%100 tereyağı, çıtır kat kat", kat: "v", img: 15529 },
-    { k: "pain-choc", ad: "Pain au Chocolat", ds: "Çikolata çubuklu Fransız klasiği", kat: "v", img: 15536 },
-    { k: "ny-roll", ad: "New York Roll", ds: "Spiral katlar, kremalı dolgu", kat: "v", img: 15535 },
-    { k: "peyn-midi", ad: "Peynirli Kruvasan Midi", ds: "Erimiş peynir, kahvaltının yıldızı", kat: "v", img: 15530 },
-    { k: "zeyt-midi", ad: "Zeytinli Kruvasan Midi", ds: "Zeytinli, tuzlu vitrinin farkı", kat: "v", img: 15531 },
-    { k: "kruv-mini", ad: "Kruvasan Mini", ds: "Kahve yanına tek lokma", kat: "v", img: 15609 },
-    { k: "peyn-mini", ad: "Peynirli Mini Kruvasan", ds: "Brunch tabağının hızlı satanı", kat: "v", img: 15610 },
-    { k: "lotus-cc", ad: "Lotus Cheesecake", ds: "Lotus Biscoff, kat kat", kat: "c", img: 15544 },
-    { k: "ss-dilim", ad: "San Sebastián Cheesecake", ds: "Yanık yüzey, kremsi iç", kat: "c", img: 15545 },
-    { k: "mini-ss", ad: "Mini San Sebastián", ds: "Tek kişilik, kesmeden servis", kat: "c", img: 15578 },
-    { k: "mini-ss-choc", ad: "Mini Chocolate San Sebastián", ds: "Bitter çikolatalı, akışkan iç", kat: "c", img: 15579 },
-    { k: "black-forest", ad: "Black Forest Cake", ds: "Vişne, çikolata, krema", kat: "p", img: 15612 },
-    { k: "praline", ad: "Praline Mousse Cake", ds: "Fındık pralin, ipeksi mus", kat: "p", img: 15613 },
-    { k: "sacher", ad: "Sacher Torte", ds: "Viyana klasiği, bitter çikolata", kat: "p", img: 15540 },
-    { k: "brownie", ad: "Brownie Cake", ds: "Yoğun çikolata, ılık servis", kat: "p", img: 15616 },
-    { k: "tiramisu", ad: "Chocolate Tiramisu", ds: "Kapta servis, tabak derdi yok", kat: "k", img: 15614 },
-    { k: "magnolia-c", ad: "Magnolia Çilekli", ds: "Çilek, bisküvi, hafif krema", kat: "k", img: 15622 },
-    { k: "magnolia-m", ad: "Magnolia Muzlu", ds: "Muz, bisküvi, vanilyalı krema", kat: "k", img: 15580 },
-    { k: "profiterol", ad: "Kremalı Profiterol", ds: "Crème pâtissière dolgulu", kat: "k", img: 15733 },
-    { k: "tart", ad: "Vanilyalı Tart", ds: "Tereyağlı tart, vanilyalı krema", kat: "k", img: 15621 }
+    { k: "kruv-midi", ad: "Tereyağlı Kruvasan Midi", ds: "%100 tereyağı, çıtır kat kat · 1 adet", kat: "v", img: 15529 },
+    { k: "pain-choc", ad: "Pain au Chocolat", ds: "Çikolata çubuklu Fransız klasiği · 1 adet", kat: "v", img: 15536 },
+    { k: "ny-roll", ad: "New York Roll", ds: "Spiral katlar, kremalı dolgu · 1 adet", kat: "v", img: 15535 },
+    { k: "peyn-midi", ad: "Peynirli Kruvasan Midi", ds: "Erimiş peynir, kahvaltının yıldızı · 1 adet", kat: "v", img: 15530 },
+    { k: "zeyt-midi", ad: "Zeytinli Kruvasan Midi", ds: "Zeytinli, tuzlu vitrinin farkı · 1 adet", kat: "v", img: 15531 },
+    { k: "kruv-mini", ad: "Kruvasan Mini", ds: "Kahve yanına tek lokma · 1 adet", kat: "v", img: 15609 },
+    { k: "peyn-mini", ad: "Peynirli Mini Kruvasan", ds: "Brunch tabağının hızlı satanı · 1 adet", kat: "v", img: 15610 },
+    { k: "zeyt-mini", ad: "Zeytinli Mini Kruvasan", ds: "Tuzlu vitrine tek lokma · 1 adet", kat: "v", img: 15611 },
+    { k: "kruv-maxi", ad: "Tereyağlı Kruvasan Maxi", ds: "Büyük boy, sandviç için ideal · 1 adet", kat: "v", img: 15529 },
+    { k: "peyn-maxi", ad: "Peynirli Kruvasan Maxi", ds: "Büyük boy, bol peynirli · 1 adet", kat: "v", img: 15933 },
+    { k: "zeyt-maxi", ad: "Zeytinli Kruvasan Maxi", ds: "Büyük boy, zeytin dolgulu · 1 adet", kat: "v", img: 16145 },
+    { k: "lotus-cc", ad: "Lotus Cheesecake", ds: "Lotus Biscoff, kat kat · 1 dilim", kat: "c", img: 15544 },
+    { k: "ss-dilim", ad: "San Sebastián Cheesecake", ds: "Yanık yüzey, kremsi iç · 1 dilim", kat: "c", img: 15545 },
+    { k: "mini-ss", ad: "Mini San Sebastián", ds: "Tek kişilik, kesmeden servis · 1 adet", kat: "c", img: 15578 },
+    { k: "mini-ss-choc", ad: "Mini Chocolate San Sebastián", ds: "Bitter çikolatalı, akışkan iç · 1 adet", kat: "c", img: 15579 },
+    { k: "mini-classic", ad: "Mini Classic Cheesecake", ds: "Klasik, kremsi tek kişilik · 1 adet", kat: "c", img: 16178 },
+    { k: "mini-blue", ad: "Mini Blueberry Cheesecake", ds: "Yaban mersini soslu · 1 adet", kat: "c", img: 16179 },
+    { k: "mini-rasp", ad: "Mini Raspberry Cheesecake", ds: "Ahududu soslu · 1 adet", kat: "c", img: 16180 },
+    { k: "mini-oreo", ad: "Mini Oreo Cheesecake", ds: "Oreo kırıntılı, çikolatalı · 1 adet", kat: "c", img: 16181 },
+    { k: "black-forest", ad: "Black Forest Cake", ds: "Vişne, çikolata, krema · 1 dilim", kat: "p", img: 15612 },
+    { k: "praline", ad: "Praline Mousse Cake", ds: "Fındık pralin, ipeksi mus · 1 dilim", kat: "p", img: 15613 },
+    { k: "sacher", ad: "Sacher Torte", ds: "Viyana klasiği, bitter çikolata · 1 dilim", kat: "p", img: 15540 },
+    { k: "kalp-pie", ad: "Kalp Cookie Pie", ds: "Kalp şeklinde, ılık servis · 1 dilim", kat: "p", img: 16182 },
+    { k: "brownie", ad: "Brownie Cake", ds: "Yoğun çikolata, ılık servis · 1 dilim", kat: "p", img: 15616 },
+    { k: "fudgy", ad: "Fudgy Brownie", ds: "Islak doku, yoğun çikolata · 1 adet", kat: "p", img: 16183 },
+    { k: "fudgy-visne", ad: "Vişneli Fudgy Brownie", ds: "Vişne parçalı fudgy · 1 adet", kat: "p", img: 16184 },
+    { k: "cookie", ad: "Cookie", ds: "Çikolata parçacıklı, büyük boy · 1 adet", kat: "p", img: 15615 },
+    { k: "tiramisu", ad: "Chocolate Tiramisu", ds: "Kapta servis, tabak derdi yok · 1 kap", kat: "k", img: 15614 },
+    { k: "lotus-cup", ad: "Lotus Cup", ds: "Lotus kreması ve bisküvi · 1 kap", kat: "k", img: 16176 },
+    { k: "bm-cup", ad: "Brownie Mousse Cup", ds: "Brownie üstünde çikolata musu · 1 kap", kat: "k", img: 16177 },
+    { k: "carrot-cup", ad: "Carrot Cake Cup", ds: "Havuçlu kek, krem peynir · 1 kap", kat: "k", img: 15920 },
+    { k: "pist-cup", ad: "Pistachio Cake Cup", ds: "Antep fıstıklı, çikolatalı · 1 kap", kat: "k", img: 15922 },
+    { k: "magnolia-c", ad: "Magnolia Çilekli", ds: "Çilek, bisküvi, hafif krema · 1 kap", kat: "k", img: 15622 },
+    { k: "magnolia-m", ad: "Magnolia Muzlu", ds: "Muz, bisküvi, vanilyalı krema · 1 kap", kat: "k", img: 15580 },
+    { k: "panna", ad: "Panna Cotta", ds: "İtalyan klasiği, kapta servis · 1 kap", kat: "k", img: 15619 },
+    { k: "tart", ad: "Vanilyalı Tart", ds: "Tereyağlı tart, vanilyalı krema · 1 adet", kat: "k", img: 15621 },
+    { k: "profiterol", ad: "Kremalı Profiterol", ds: "Crème pâtissière dolgulu · 3 adet", kat: "k", img: 15733 }
   ];
   /* tarz seçimi yalnız ÖNERİ işaretler, hiçbir ürünü kendiliğinden seçmez */
   var TARZ = [
-    { k: "kahvalti", ad: "Kahvaltı & brunch", t: "Sabah vitrini, tuzlu ağırlıklı", img: 15530, u: ["peyn-midi", "zeyt-midi", "kruv-midi", "peyn-mini", "magnolia-m", "tart", "mini-ss"] },
-    { k: "kahve", ad: "Kahve yanı", t: "Kasada hızlı satanlar", img: 15536, u: ["pain-choc", "kruv-mini", "ny-roll", "brownie", "mini-ss-choc", "lotus-cc", "profiterol"] },
-    { k: "tatli", ad: "Tatlı & pasta", t: "Dilim satışı, tatlı vitrini", img: 15612, u: ["lotus-cc", "ss-dilim", "black-forest", "praline", "sacher", "tiramisu", "magnolia-c"] },
-    { k: "karisik", ad: "Hepsinden biraz", t: "Dengeli, ilk kez deneyenlere", img: 15544, u: ["kruv-midi", "pain-choc", "peyn-midi", "lotus-cc", "mini-ss", "tiramisu", "black-forest"] }
+    { k: "kahvalti", ad: "Kahvaltı & brunch", t: "Sabah vitrini, tuzlu ağırlıklı", img: 15530, u: ["peyn-midi", "zeyt-midi", "kruv-midi", "peyn-maxi", "peyn-mini", "magnolia-m", "mini-classic"] },
+    { k: "kahve", ad: "Kahve yanı", t: "Kasada hızlı satanlar", img: 15536, u: ["pain-choc", "kruv-mini", "ny-roll", "cookie", "fudgy", "lotus-cup", "mini-ss-choc"] },
+    { k: "tatli", ad: "Tatlı & pasta", t: "Dilim satışı, tatlı vitrini", img: 15612, u: ["lotus-cc", "ss-dilim", "black-forest", "praline", "sacher", "tiramisu", "pist-cup"] },
+    { k: "karisik", ad: "Hepsinden biraz", t: "Dengeli, ilk kez deneyenlere", img: 15544, u: ["kruv-midi", "pain-choc", "peyn-midi", "lotus-cc", "mini-ss", "tiramisu", "fudgy"] }
   ];
   var ZONES = {
     A: { ad: "Yakın Halka", gun: ["Çarşamba", "Cuma"], ilce: ["Başakşehir", "Bağcılar", "Küçükçekmece", "Esenler", "Sultangazi", "Gaziosmanpaşa", "Bayrampaşa", "Arnavutköy"] },

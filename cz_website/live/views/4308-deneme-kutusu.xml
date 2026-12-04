@@ -9,7 +9,7 @@
       <div>
         <span class="kick"><i/> Kafe · Restoran · Otel · Pastane</span>
         <h1>Bir ısırık, <em>bir karar.</em></h1>
-        <p class="l">İşletmenize özel <b>ücretsiz deneme kutusu</b>. 20 lezzetten <b>7'sini siz seçin</b>; kutunuz bölgenizin teslimat gününde <b>servise hazır ve soğuk</b> olarak kapınıza gelsin.</p>
+        <p class="l">İşletmenize özel <b>ücretsiz deneme kutusu</b>. 37 lezzetten <b>7'sini siz seçin</b>; kutunuz bölgenizin teslimat gününde <b>servise hazır ve soğuk</b> olarak kapınıza gelsin.</p>
         <a class="dk-cta" href="#dk-sec">Kutumu oluştur →</a>
         <div class="dk-trust">
           <span><b>Sadece</b> işletmelere</span>
@@ -34,7 +34,7 @@
   </section>
   <section class="dk-steps">
     <div class="w row4">
-      <div class="s"><span class="n">1</span><div><b>Kutunuzu seçin</b><span>20 lezzetten 7'si</span></div></div>
+      <div class="s"><span class="n">1</span><div><b>Kutunuzu seçin</b><span>37 lezzetten 7'si</span></div></div>
       <div class="s"><span class="n">2</span><div><b>Formu bırakın</b><span>30 saniye sürer</span></div></div>
       <div class="s"><span class="n">3</span><div><b>WhatsApp'tan onaylayın</b><span>Mesaj hazır, tek dokunuş</span></div></div>
       <div class="s"><span class="n">4</span><div><b>Kapınızda tadın</b><span>Teslimat gününüzde, açılıştan önce</span></div></div>
@@ -121,7 +121,7 @@
     <a href="#dk-form" id="dkMgo" class="dis">7 lezzet seçin</a>
   </div>
 </div>
-      <script src="/web/content/cz_website.live_asset_cz_deneme_kutusu_v3_js/cz-deneme-kutusu-v3.js?v=3" defer="defer"/>
+      <script src="/web/content/cz_website.live_asset_cz_deneme_kutusu_v3_js/cz-deneme-kutusu-v3.js?v=6" defer="defer"/>
     </div>
   </t>
 </t>

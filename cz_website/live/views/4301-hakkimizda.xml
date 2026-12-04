@@ -30,8 +30,8 @@
     <h2><span class="n">4</span>Şirket bilgileri</h2>
     <table class="czl-tbl">
       <tr><th>Ticari unvan</th><td>CHOCO ZUMA GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ</td></tr>
-      <tr><th>Vergi dairesi / VKN</th><td>Başakşehir V.D. · 2091409363</td></tr>
-      <tr><th>Adres</th><td>Başakşehir Mah. Toros Cad. Arterium Sitesi 4. Kısım No: 1/53, 34490 Başakşehir / İstanbul</td></tr>
+      <tr><th>Vergi dairesi / VKN</th><td>Başakşehir V.D. · 2091409363</td></tr><tr><th>MERSİS No</th><td>0209140936300001</td></tr>
+      <tr><th>Adres</th><td>Kayabaşı Mah. Kayaşehir Bul. Avrupa Konutları 1. Etap 1 Blok A Girişi No: 55EE, 34494 Başakşehir / İstanbul</td></tr>
       <tr><th>Telefon / WhatsApp</th><td><a href="tel:+{{cz:whatsapp}}">{{cz:phone}}</a></td></tr>
       <tr><th>E-posta</th><td><a href="mailto:b2b@chocozuma.com">b2b@chocozuma.com</a></td></tr>
     </table>

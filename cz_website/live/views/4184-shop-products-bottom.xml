@@ -9,7 +9,7 @@
                Sepete Ekle sayfadan ayrılmadan çalışır, şerit anında güncellenir.
      AYAR: script başındaki ESIKLER dizisi. -->
 <div class="czmer-root" lang="tr">
-<style>{{cz:block:4029-shop-products-top-6.css}}</style>
+<style>{{cz:block:4029-shop-products-top-7.css}}</style>
 
 <div class="czmer-bar" id="czmerBar">
   <div class="czmer-ic">
@@ -33,7 +33,7 @@
 <script>{{cz:block:4184-shop-products-bottom-1.js}}</script>
 </div></template>
         <div class="s_embed_code_embedded container o_not_editable"><div class="czmer-root" lang="tr">
-<style>{{cz:block:4029-shop-products-top-6.css}}</style>
+<style>{{cz:block:4029-shop-products-top-7.css}}</style>
 
 <div class="czmer-bar" id="czmerBar">
   <div class="czmer-ic">
