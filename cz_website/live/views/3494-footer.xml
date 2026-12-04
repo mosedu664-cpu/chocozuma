@@ -5,7 +5,7 @@
   <div class="czf-cta">
     <div class="czf-cta-tx">
       <div class="czf-kick">TOPTAN İŞ ORTAKLIĞI</div>
-      <h3>Yarın sabah, vitrininizde.</h3>
+      <h3>Açılıştan önce, vitrininizde.</h3>
       <p>Önce tadına bakın: 37 lezzetten 7'sini seçin, ücretsiz deneme kutunuz teslimat gününüzde kapınızda.</p>
     </div>
     <div class="czf-cta-btns">
@@ -16,7 +16,7 @@
 
   <div class="czf-clock" id="czfClock">
     <span class="dot"/>
-    <span class="t" id="czfClockT">Sipariş kapanışı her gün 14:00 · teslimat ertesi gün, bölge gününüzde</span>
+    <span class="t" id="czfClockT">Teslimat ilçenizin sabit gününde, açılıştan önce</span>
     <a href="/b2b#teslimat">Teslimat günlerim →</a>
   </div>
 

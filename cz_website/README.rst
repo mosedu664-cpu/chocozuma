@@ -5,7 +5,13 @@ Choco Zuma Website
 * ``/`` brand homepage (chocolate and brunch) with a strong entrance for
   businesses ("İşletmeler için"). Switched on and off in Website settings,
   block "Choco Zuma", setting "Yeni ana sayfa". It switches on by itself only
-  on neutralized databases (Odoo.sh staging).
+  on neutralized databases (Odoo.sh staging); production is switched on by
+  hand on the domain day.
+* Public B2B prices: setting "Fiyatlar herkese açık" (same block). On: visitors
+  see the list prices of the chosen pricelist ("B2B Base") on /b2b, /shop and
+  product pages, per box and per piece, and cannot add to cart. Logged-in
+  customers keep their own pricelist. Off: visitors get the hidden-price
+  pricelist again and the page scripts mask prices (one-step rollback).
 * ``/b2b`` serves the existing B2B homepage view (the website.page at "/")
   unchanged. No live view is copied or modified. With the switch off, /b2b
   redirects to "/".

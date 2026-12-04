@@ -1,4 +1,5 @@
 from odoo import fields, models
+from odoo.http import request
 
 B2B_MENU_NAME = 'İşletmeler için'
 
@@ -16,6 +17,15 @@ class Website(models.Model):
         help='Ülke koduyla, sadece rakam: 905xxxxxxxxx. Sitedeki WhatsApp bağlantıları ve telefon yazısı bundan gelir.')
     cz_iban = fields.Char('Banka IBAN', help='Havale ile ödemede sipariş onay sayfasında gösterilen IBAN.')
 
+    cz_public_prices = fields.Boolean(
+        'Fiyatlar herkese açık',
+        help='Açık: giriş yapmamış ziyaretçiler B2B bölümünde (/b2b, /shop, ürün sayfaları) '
+             'aşağıdaki fiyat listesinin fiyatlarını görür; sipariş yine yalnız giriş yapan '
+             'müşterilere açıktır. Kapalı: ziyaretçiler fiyat görmez (eski düzen).')
+    cz_public_pricelist_id = fields.Many2one(
+        'product.pricelist', 'Ziyaretçi fiyat listesi',
+        help='Giriş yapmamış ziyaretçilere gösterilen liste fiyatı (B2B Base).')
+
     def write(self, vals):
         res = super().write(vals)
         if 'cz_new_home' in vals:
@@ -24,6 +34,24 @@ class Website(models.Model):
         if {'cz_whatsapp', 'cz_iban'} & set(vals) and not self.env.context.get('cz_live_init'):
             self.env['cz.website.live']._cz_apply_live_site()
         return res
+
+    def _cz_visitor_prices(self):
+        """True when this request is a visitor's and visitors see list prices."""
+        return bool(self.cz_public_prices and self.cz_public_pricelist_id
+                    and self.env.user._is_public())
+
+    def _get_current_pricelist(self):
+        """Visitors (public user) get the public list price pricelist while
+        "Fiyatlar herkese açık" is on. Logged-in customers are untouched: they keep
+        their own pricelist (contract prices stay private to them)."""
+        if self._cz_visitor_prices():
+            return self.cz_public_pricelist_id.sudo()
+        # /shop stores the visitor's pricelist in the session. Once the visitor logs
+        # in, drop it so the customer gets their own pricelist, never the list price.
+        if (request and self.cz_public_pricelist_id and not self.env.user._is_public()
+                and request.session.get('website_sale_current_pl') == self.cz_public_pricelist_id.id):
+            request.session.pop('website_sale_current_pl')
+        return super()._get_current_pricelist()
 
     def _cz_contract_uid(self):
         """The current user's id if their company is a contract customer, else False.
