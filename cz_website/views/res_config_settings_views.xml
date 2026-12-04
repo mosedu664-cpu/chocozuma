@@ -8,12 +8,8 @@
             <block id="website_info_settings" position="after">
                 <block title="Choco Zuma" id="cz_website_settings" invisible="not website_id">
                     <setting id="cz_new_home_setting" string="Yeni ana sayfa"
-                             help="Açık: '/' yeni marka ana sayfasını gösterir, işletme sayfası /b2b adresindedir. Kapatınca eski ana sayfa geri gelir.">
+                             help="Açık: '/' marka ana sayfasını gösterir, bugünkü B2B ana sayfası /b2b adresinde açılır. Kapalı: her şey bugünkü gibi.">
                         <field name="cz_new_home"/>
-                    </setting>
-                    <setting id="cz_whatsapp_setting" string="WhatsApp numarası"
-                             help="Ülke koduyla, boşluksuz (örnek: 905xxxxxxxxx). Boş bırakılırsa WhatsApp butonları gizlenir.">
-                        <field name="cz_whatsapp"/>
                     </setting>
                 </block>
             </block>

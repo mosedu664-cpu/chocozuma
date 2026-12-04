@@ -2,16 +2,15 @@
 <odoo>
     <template id="home" name="Choco Zuma homepage">
         <t t-call="website.layout">
-            <t t-set="head"><t t-call="cz_website.fonts"/></t>
             <div id="wrap" class="czw czw-home">
 
                 <section class="czw-hero">
                     <div class="czw-w czw-hero-g">
                         <div class="czw-hero-tx">
-                            <span class="czw-kick">Choco Zuma · İstanbul · 2018</span>
+                            <span class="czw-kick"><i></i> Choco Zuma · İstanbul · 2018</span>
                             <h1>Çikolata, kahvaltı ve tatlı <em>2018'den beri.</em></h1>
-                            <p class="czw-lead">Her gün taze hazırlanan eritilmiş çikolatalar, kruvasan kahvaltıları,
-                                tatlılar ve sıcak, soğuk içecekler. Size en yakın şubemizde sizi bekliyoruz.</p>
+                            <p class="czw-lead">Eritilmiş çikolatalar, kruvasan kahvaltıları, tatlılar ve sıcak, soğuk
+                                içecekler. Size en yakın şubemizde sizi bekliyoruz.</p>
                             <div class="czw-cta">
                                 <a href="#subeler" class="czw-btn czw-btn-p">Menüyü gör</a>
                                 <a href="/subelerimiz" class="czw-btn czw-btn-s">Şubelerimiz</a>
@@ -29,7 +28,7 @@
                     <div class="czw-w">
                         <div class="czw-pro-card">
                             <div class="czw-pro-tx">
-                                <span class="czw-kick">İşletmeler için</span>
+                                <span class="czw-kick"><i></i> İşletmeler için</span>
                                 <h2 id="czw-pro-h">Kafe, restoran ve otellere <em>toptan viennoiserie ve tatlı</em></h2>
                                 <p>Şubelerimizde her gün servis ettiğimiz ürünler, merkez mutfağımızdan vitrininize.
                                     Fırına verin, 8 dakikada servise hazır.</p>
@@ -41,7 +40,7 @@
                             </div>
                             <div class="czw-pro-cta">
                                 <a href="/b2b" class="czw-btn czw-btn-p czw-btn-lg">İşletmeler için →</a>
-                                <a href="/b2b#deneme" class="czw-btn czw-btn-s">Ücretsiz deneme kutusu</a>
+                                <a href="/deneme-kutusu" class="czw-btn czw-btn-s">Ücretsiz deneme kutusu</a>
                             </div>
                         </div>
                     </div>
@@ -50,7 +49,7 @@
                 <section class="czw-sec" id="subeler" aria-labelledby="czw-br-h">
                     <div class="czw-w">
                         <div class="czw-hd">
-                            <span class="czw-kick">Şubelerimiz</span>
+                            <span class="czw-kick"><i></i> Şubelerimiz</span>
                             <h2 id="czw-br-h">Menü için <em>şubenizi seçin</em></h2>
                         </div>
                         <div class="czw-branches">
@@ -63,11 +62,11 @@
 
                 <section class="czw-sec czw-about" aria-labelledby="czw-ab-h">
                     <div class="czw-w czw-narrow">
-                        <span class="czw-kick">Hikâyemiz</span>
+                        <span class="czw-kick"><i></i> Hikâyemiz</span>
                         <h2 id="czw-ab-h">Çikolata, <em>mutluluğun dili</em></h2>
                         <p>Choco Zuma, 2018'de İstanbul'da kuruldu. Her reçetemizde seçkin kakao harmanlarını
                             işliyor; eritilmiş çikolatalarımızı, kruvasan kahvaltılarımızı ve tatlılarımızı her gün
-                            taze hazırlıyoruz. Aynı ürünleri merkez mutfağımızdan kafe, restoran ve otellere de ulaştırıyoruz.</p>
+                            şubelerimizde hazırlıyoruz. Aynı ürünleri merkez mutfağımızdan kafe, restoran ve otellere de ulaştırıyoruz.</p>
                         <div class="czw-cta czw-cta-c">
                             <a href="/hakkimizda" class="czw-btn czw-btn-s">Hakkımızda</a>
                             <a href="/iletisim" class="czw-btn czw-btn-s">İletişim</a>

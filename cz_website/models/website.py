@@ -1,5 +1,3 @@
-from urllib.parse import quote
-
 from odoo import fields, models
 
 B2B_MENU_NAME = 'İşletmeler için'
@@ -10,12 +8,8 @@ class Website(models.Model):
 
     cz_new_home = fields.Boolean(
         'Choco Zuma new homepage',
-        help='On: "/" shows the new brand homepage and the B2B landing lives at /b2b. '
-             'Off: the previous homepage is shown again.')
-    cz_whatsapp = fields.Char(
-        'WhatsApp number',
-        help='International format without + or spaces, for example 905xxxxxxxxx. '
-             'Used by the WhatsApp buttons. Empty hides the buttons.')
+        help='On: "/" shows the brand homepage and the current B2B homepage is served at /b2b. '
+             'Off: "/" shows the B2B homepage again and /b2b redirects to it.')
 
     def write(self, vals):
         res = super().write(vals)
@@ -48,13 +42,3 @@ class Website(models.Model):
         else:
             menus.filtered(lambda m: m.url == '/b2b#teslimat').write({'url': '/#teslimat'})
             entry.unlink()
-
-    def cz_whatsapp_url(self, text=None):
-        self.ensure_one()
-        number = ''.join(ch for ch in (self.cz_whatsapp or '') if ch.isdigit())
-        if not number:
-            return False
-        url = f'https://wa.me/{number}'
-        if text:
-            url += f'?text={quote(text)}'
-        return url

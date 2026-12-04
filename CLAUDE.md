@@ -56,32 +56,47 @@ Direction (confirm the details in Task 1): one website on Odoo, served on `choco
 - B2B prices stay hidden until login. Today this works through the "Public — Fiyat Gizli" pricelist (0.00 TRY for visitors).
 - Founding year is 2018 everywhere. Do not reuse the old WordPress line about a first branch in 2021.
 
-### Website build (module `cz_website`)
-- Order: A. new brand homepage with a strong "İşletmeler için" entrance; B. B2B landing moved to `/b2b`, content kept, defects fixed; C. short tasting-box form that creates a CRM opportunity in CHOCO ZUMA, WhatsApp button kept; D. proof section with real facts only; E. concrete "Why Choco Zuma".
-- Customer names, logos, Google ratings and every support promise (for example WhatsApp reply time, what happens with a faulty product) are shown only after Mo confirms each one. Never invent them.
-- The new homepage is a switch in Website settings ("Yeni ana sayfa"). It turns on by itself only on neutralized databases (staging). On production it stays off until go-live day; switching it off is the rollback.
-- Branches and delivery zones are records staff edit in Website > Configuration > Choco Zuma. The WhatsApp number is a Website setting, never in the repository.
+### Website decisions (approved by Mo, 2026-12-04, second round)
+- Goal: a simple site. A café owner sees the products, asks for a tasting box, gets an account, orders in two minutes, pays by bank transfer or card, and gets clear emails. Prefer standard Odoo features over custom scripts.
+- One site on `www.chocozuma.com` with B2B inside it. Turkish only: no `/en`, no Arabic pages for now.
+- The existing B2B site keeps working as it is: tasting box builder (`/deneme-kutusu`), CRM, portal, checkout and emails. No new tasting form.
+- `/kakao-hazinesi-kvkk` stays live. It belongs to the branch loyalty program and is linked from WhatsApp messages.
+- Design system of the live B2B site: colour tokens `--ink #231A11`, `--ink2 #4A3A2C`, `--dim #8A7460`, `--amber #E8A33D`, `--deep #C77E1E`, `--cream #FBEFD9`, `--bg1 #FFF7EF`, `--bg2 #FCE4CB`, `--card #FFFDF9`; Playfair Display headings; Jost body text; primary button is an amber-to-deep gradient pill. This replaces the font list in "Brand".
+- Words never used on the site: "taze", "fırından taze", "sağlıklı". No testimonials, customer names, logos, ratings or support promises until Mo confirms each one.
+- Odoo API access: write only to the staging URL (`*.dev.odoo.com`). Never send a write request to `b2b.chocozuma.com` or `chocozuma.odoo.com`; reading their public pages is fine. Payment-provider keys (PayTR) are entered by Mo in Odoo, never in the repository or in chat.
+- Internal handover documents stay out of this public repository.
+
+### Website work order
+Each task ends with a staging link and Mo's approval before the next one starts. Before each task, say in one line whether it can affect live customers or orders. Test as a logged-out visitor and as a logged-in member, at phone width.
+1. Brand homepage with the "İşletmeler için" entrance (module `cz_website`). The homepage is a switch in Website settings ("Yeni ana sayfa"): on by itself only on neutralized databases (staging), off on production until go-live; switching it off is the rollback. When on, `/b2b` serves the existing homepage page unchanged. The module never edits the live views.
+2. Bring the live site into the repository (the database views, CSS and JS attachments, `custom_code_head` and `custom_code_footer`) without changing behaviour. Give the approach and risks first and wait for a yes.
+3. Fix the known live errors (including the Jost font not loading site-wide). Ask before publishing new shelf lives.
+4. PayTR card payment, test mode, on staging. Recommend an existing module or our own first. Contract customers keep ordering on account.
+5. Order rules on the server and product data in fields instead of scripts.
+6. Check every Turkish email end to end with a test customer.
+7. Then the domain switch.
+- Branches are records staff edit in Website > Configuration > Choco Zuma > Şubeler.
 - Report which page uses each photo, and compress every image (WebP).
 
-### Task 2 — B2B selling
+### B2B selling goal
 A business customer can register, be approved, log in, see their own prices, order, and reorder a previous order in a few taps, with WhatsApp as the contact path. Orders land in Odoo as sale orders of CHOCO ZUMA. Propose the flow before building.
 
-### Task 3 — B2C (later, not now)
-Design Tasks 1 and 2 so retail selling can be added without rebuilding.
+### B2C (later, not now)
+Design the website and B2B work so retail selling can be added without rebuilding.
 
 ## How to build website work
 
-- Put pages, snippets, styles and assets in a module in this repo (proposed name `cz_website`) instead of hand-pasted Embed Code, so everything is versioned and reviewable. Explain the trade-off to Mo once before starting, because pages edited later in the Odoo editor can diverge from the module.
+- Put pages, snippets, styles and assets in a module in this repo (`cz_website`) instead of hand-pasted Embed Code, so everything is versioned and reviewable. Explain the trade-off to Mo once before starting, because pages edited later in the Odoo editor can diverge from the module.
 - Use Odoo's own website and eCommerce features first. Write custom code only where they fall short.
 - Mobile first. Most visitors are on phones.
-- Languages: Turkish first, then English and Arabic (right-to-left must be correct).
+- Language: Turkish only for now (see Website decisions).
 - SEO basics on every page: title, description, one H1, alt text, clean URLs, fast load.
 
 ## Brand
 
 - Identity: the luxury of ancient civilisations (Aztec and Mayan heritage), premium chocolate.
 - Look: light colours only, no dark themes. Elegant, compact, no large empty spaces, easy to read.
-- Fonts: Cinzel, Playfair Display and Montserrat for Latin text; Cairo and Reem Kufi for Arabic.
+- Fonts: Playfair Display for headings, Jost for body text (see Website decisions).
 - Use real product and branch photos. Ask Mo for originals; never invent photos, reviews, numbers or customer logos.
 - People in images are dressed modestly.
 - Keep the brand name and logo in one configurable place, not hardcoded across templates.

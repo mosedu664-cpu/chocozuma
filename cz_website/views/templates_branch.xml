@@ -2,12 +2,11 @@
 <odoo>
     <template id="branches" name="Choco Zuma branches">
         <t t-call="website.layout">
-            <t t-set="head"><t t-call="cz_website.fonts"/></t>
             <div id="wrap" class="czw">
                 <section class="czw-sec">
                     <div class="czw-w">
                         <div class="czw-hd">
-                            <span class="czw-kick">Choco Zuma</span>
+                            <span class="czw-kick"><i></i> Choco Zuma</span>
                             <h1>Şubelerimiz</h1>
                             <p>Menüyü görmek, yol tarifi almak veya bizi aramak için şubenizi seçin.</p>
                         </div>
@@ -25,11 +24,10 @@
 
     <template id="branch" name="Choco Zuma branch">
         <t t-call="website.layout">
-            <t t-set="head"><t t-call="cz_website.fonts"/></t>
             <div id="wrap" class="czw">
                 <section class="czw-sec czw-branch-page">
                     <div class="czw-w czw-narrow">
-                        <span class="czw-kick" t-out="branch.district or 'Choco Zuma'"/>
+                        <span class="czw-kick"><i></i> <t t-out="branch.district or 'Choco Zuma'"/></span>
                         <h1>Choco Zuma <em t-out="branch.name"/></h1>
                         <p class="czw-branch-addr" t-if="branch.address" t-out="branch.address"/>
                         <p class="czw-branch-hours" t-if="branch.hours" t-out="branch.hours"/>
